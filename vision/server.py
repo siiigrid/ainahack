@@ -1,22 +1,29 @@
 """
-server.py — HTTPS server for the phone page (VISION.md §10, first iteration).
+server.py — HTTPS server for the phone page and the event stream (VISION.md §10, §11).
 
-Serves the phone page (client/index.html) and the map assets, and computes the calibration
-homography from the landmark taps. Fingertip detection and the vegueria lookup run in the
-phone's browser for now; the server only fits H and logs every calibration.
+  GET  /              phone page (client/index.html)
+  GET  /assets/...    map geometry
+  WS   /ws/track      phone -> keyframe + frames (tracking replies) + fingertip observations
+  WS   /ws/events     app/AI teammates subscribe here: placed / removed / status events
+  POST /api/calibration  landmark calibration (iteration 1, hidden in the UI)
 
 Run:
     ../.venv/bin/python server.py            # https://<this-mac-ip>:8443
+    ../.venv/bin/python server.py --mock     # + scripted events on /ws/events, no camera needed
 Phone: same Wi-Fi, open the printed URL, accept the self-signed certificate once.
+Listen to events:  ../.venv/bin/python events_listen.py
 
-Every calibration is stored in data/calib/<YYYYMMDD-HHMMSS>/ (frame, taps, result, overlay).
+Logs: runs/<YYYYMMDD-HHMMSS>_track/ (frames, track.csv, events.jsonl, meta.json);
+calibrations in data/calib/<YYYYMMDD-HHMMSS>/.
 """
 
 import argparse
+import asyncio
 import json
 import socket
 import subprocess
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import cv2
@@ -44,7 +51,87 @@ GEOMETRY = json.loads((ASSETS / "map_geometry.json").read_text())
 LANDMARKS = {l["id"]: (l["x"], l["y"]) for l in GEOMETRY["landmarks"]}  # map px
 MAP_W = GEOMETRY["size"][0]
 
-app = FastAPI(title="Catalunya Màgica — vision")
+VEGUERIA_SLUGS = {v["slug"] for v in GEOMETRY["vegueries"]}
+
+#: Mock mode (--mock): scripted events on /ws/events, so teammates can work without camera.
+MOCK = False
+MOCK_PERIOD_S = 4.0     # seconds a mock placement lasts before its "removed"
+
+
+# --------------------------------------------------------------------------------------------
+# Event stream (/ws/events)
+# --------------------------------------------------------------------------------------------
+
+EVENT_CLIENTS: set[WebSocket] = set()
+
+
+async def broadcast(ev: dict) -> None:
+    """Send one event to every /ws/events subscriber; drop the ones that went away."""
+    for c in list(EVENT_CLIENTS):
+        try:
+            await c.send_json(ev)
+        except Exception:
+            EVENT_CLIENTS.discard(c)
+
+
+def mock_sequence() -> list[dict]:
+    """
+    Deterministic scripted placements for mock mode: every figurine on several vegueries.
+
+    Returns:
+        [{"figura", "vegueria"}, ...] — each becomes a placed ... removed pair.
+    """
+    script = [("gegant", "catalunya-central"), ("casteller", "camp-de-tarragona"),
+              ("llibre", "alt-pirineu-i-aran"), ("gegant", "comarques-gironines"),
+              ("casteller", "barcelona"), ("llibre", "terres-de-lebre"),
+              ("gegant", "ponent"), ("casteller", "penedes")]
+    return [{"figura": f, "vegueria": v} for f, v in script]
+
+
+async def mock_loop() -> None:
+    """Mock mode: loop over mock_sequence() forever, with status events every second."""
+    frame_id = 0
+    while True:
+        for item in mock_sequence():
+            frame_id += 10
+            await broadcast({"type": "placed", **item, "confianza": 0.95, "frame_id": frame_id,
+                             "ts": round(time.time(), 3)})
+            for _ in range(int(MOCK_PERIOD_S)):
+                await broadcast({"type": "status", "map_visible": True, "fps": 12.0})
+                await asyncio.sleep(1.0)
+            frame_id += 40
+            await broadcast({"type": "removed", **item, "frame_id": frame_id, "ts": round(time.time(), 3)})
+            await asyncio.sleep(1.0)
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    """Start the mock loop when --mock is set."""
+    task = asyncio.create_task(mock_loop()) if MOCK else None
+    yield
+    if task:
+        task.cancel()
+
+
+app = FastAPI(title="Catalunya Màgica — vision", lifespan=lifespan)
+
+
+@app.websocket("/ws/events")
+async def ws_events(ws: WebSocket):
+    """
+    Event stream for the app / AI teammates (contract in VISION.md §11). Server -> client only:
+    {"type": "placed"|"removed", "figura", "vegueria", "confianza" (placed), "frame_id", "ts"}
+    and {"type": "status", "map_visible", "fps"} about once per second while a phone tracks.
+    """
+    await ws.accept()
+    EVENT_CLIENTS.add(ws)
+    try:
+        while True:
+            await ws.receive_text()      # nothing expected; keeps the socket open
+    except WebSocketDisconnect:
+        pass
+    finally:
+        EVENT_CLIENTS.discard(ws)
 
 
 @app.get("/")
@@ -152,9 +239,11 @@ async def calibration(image: UploadFile = File(...), taps: str = Form(...)):
 @app.websocket("/ws/track")
 async def ws_track(ws: WebSocket):
     """
-    Keyframe tracking for the Align guide (iteration 2).
+    Keyframe tracking for the Align guide, plus fingertip observations -> events.
 
     Protocol:
+        text  {"type": "obs", "vegueria": slug | null}  (≤ 10/s in point mode): what is under
+              the fingertip; fed to pipeline.Stability, events go to /ws/events. No reply.
         text  {"type": "keyframe", "H_map2key": 3x3}  (optional, sent just before "K"):
               Align guide in track px (map px -> keyframe px); restricts keyframe features
               to the map region. No reply.
@@ -171,6 +260,27 @@ async def ws_track(ws: WebSocket):
     tracker = pipeline.KeyframeTracker()
     run, log, n, key_bgr, H_map2key = None, None, 0, None, None
     outline = np.float64(GEOMETRY["outline"])     # map px
+    stab = pipeline.Stability()
+    last_ok_t, last_status_t, n_at_status = 0.0, time.time(), 0
+
+    async def emit(events: list[dict]) -> None:
+        """Log events to the session's events.jsonl and broadcast them."""
+        for ev in events:
+            print(f"[event] {ev}")
+            if run:
+                with open(run / "events.jsonl", "a") as f:
+                    f.write(json.dumps(ev, ensure_ascii=False) + "\n")
+            await broadcast(ev)
+
+    async def maybe_status() -> None:
+        """About once per second: status event (map visible = good tracking in the last 1 s)."""
+        nonlocal last_status_t, n_at_status
+        now = time.time()
+        if now - last_status_t >= 1.0:
+            fps = (n - n_at_status) / (now - last_status_t)
+            last_status_t, n_at_status = now, n
+            await broadcast({"type": "status", "map_visible": now - last_ok_t < 1.0, "fps": round(fps, 1)})
+
     try:
         while True:
             m = await ws.receive()
@@ -180,6 +290,11 @@ async def ws_track(ws: WebSocket):
                 meta = json.loads(m["text"])
                 if meta.get("type") == "keyframe" and meta.get("H_map2key") is not None:
                     H_map2key = np.float64(meta["H_map2key"])
+                elif meta.get("type") == "obs":
+                    veg = meta.get("vegueria")
+                    veg = veg if veg in VEGUERIA_SLUGS else None
+                    await emit(stab.update(veg, time.time(), n))
+                    await maybe_status()
                 continue
             msg = m.get("bytes") or b""
             kind, jpeg = msg[:1], msg[1:]
@@ -199,7 +314,7 @@ async def ws_track(ws: WebSocket):
                 cv2.imwrite(str(run / "keyframe.jpg"), bgr)
                 (run / "meta.json").write_text(json.dumps({
                     "H_map2key": H_map2key.tolist() if H_map2key is not None else None,
-                    "keyframe_size": size, "keypoints": nkp}, indent=1))
+                    "keyframe_size": size, "keypoints": nkp, "stability": stab.p}, indent=1))
                 if mask is not None:
                     cv2.imwrite(str(run / "keyframe_mask.png"), mask)
                 H_map2key = None   # a meta message applies to one keyframe only
@@ -216,6 +331,8 @@ async def ws_track(ws: WebSocket):
             ms = (time.perf_counter() - t0) * 1000
             ok = res.H is not None
             n += 1
+            if ok:
+                last_ok_t = time.time()
             if run:
                 (run / "frames" / f"{n:05d}.jpg").write_bytes(jpeg)   # raw, for offline replay
             if log:
@@ -233,9 +350,11 @@ async def ws_track(ws: WebSocket):
                     cv2.imwrite(str(run / f"frame_{n:05d}.jpg"), vis)
             await ws.send_json({"type": "track", "ok": ok, "H": res.H.tolist() if ok else None,
                                 "inliers": res.n_points, "ms": round(ms, 1), "reason": res.reason})
+            await maybe_status()
     except WebSocketDisconnect:
         pass
     finally:
+        await emit(stab.flush(n, time.time()))   # phone gone: whatever was placed is removed
         if log:
             log.close()
 
@@ -269,8 +388,11 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8443)
+    ap.add_argument("--mock", action="store_true", help="also emit scripted events on /ws/events")
     args = ap.parse_args()
+    MOCK = args.mock
     ip = lan_ip()
     key, crt = ensure_cert(ip)
-    print(f"\n  Phone URL:  https://{ip}:{args.port}   (accept the certificate warning once)\n")
+    print(f"\n  Phone URL:  https://{ip}:{args.port}   (accept the certificate warning once)")
+    print(f"  Events:     wss://{ip}:{args.port}/ws/events" + ("   [MOCK MODE]" if MOCK else "") + "\n")
     uvicorn.run(app, host="0.0.0.0", port=args.port, ssl_keyfile=str(key), ssl_certfile=str(crt))

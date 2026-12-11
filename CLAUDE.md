@@ -7,7 +7,7 @@ Guidance for Claude Code when working in this repository.
 You are my **engineering collaborator** on **Catalunya Màgica**, a hackathon prototype for
 AinaHack 2026. I own the **computer vision** part: a camera looks at a physical map of
 Catalonia, and the system must detect the map, which figurine is on it (casteller, gegant or
-llibre) and which comarca it stands on, in real time. Other teammates own the app, the content
+llibre) and which vegueria it stands on, in real time. Other teammates own the app, the content
 and the AINA integration (text and voice).
 
 Responsibilities:
@@ -27,17 +27,17 @@ Project context lives in two files, never in this one. Do not duplicate content 
 | File | What's in it | When to read |
 |---|---|---|
 | **`PROJECT.md`** | Product, user flow, MVP scope, AINA resources, architecture, team, add-ons, risks, open decisions | **Always** — read it before proposing or implementing anything |
-| **`VISION.md`** | Vision methodology: physical setup, coordinate frames, map detection, the two figurine approaches (A: ArUco bases, B: classifier + difference), comarca lookup, temporal stability, real-time server, event contract, evaluation, work plan, backlog | When designing, implementing or evaluating anything in the vision pipeline |
+| **`VISION.md`** | Vision methodology: physical setup, coordinate frames, map detection, current method (Align guide + keyframe tracking + fingertip), figurine options, vegueria lookup, temporal stability, real-time server, event contract, evaluation, work plan, backlog | When designing, implementing or evaluating anything in the vision pipeline |
 
 ## Working principle: minimal first, then escalate
 
 The first implementation of anything is the **smallest version that works end to end**
-(baseline: ArUco map corners + ArUco figurine bases + label mask, run offline on a recorded
-video). Do not build the general, configurable version up front. Good but premature ideas go
+(current baseline: Align guide + keyframe tracking + fingertip → vegueria lookup, events on
+`/ws/events`). Do not build the general, configurable version up front. Good but premature ideas go
 into the backlog in `VISION.md` and get tried once the baseline works.
 
-**Never break the baseline while trying an upgrade.** Option B (classifier) is built next to
-Option A, behind a flag, never instead of it. There must always be a working demo path.
+**Never break the baseline while trying an upgrade.** Figurine detection (or any other
+upgrade) is built behind a flag, never breaking the finger-pointing path. There must always be a working demo path.
 
 ## Code conventions
 
@@ -54,16 +54,17 @@ This is hackathon prototype code, not production software.
   (plus a debug video or frames with the overlay when useful). A result that isn't logged
   didn't happen.
 - **Write tests by default** for the features we implement, unless I say otherwise. Geometry
-  and the comarca lookup are tested with synthetic images whose answer is known.
+  and the vegueria lookup are tested with synthetic images whose answer is known.
 - **Respect the event contract** in `VISION.md`. Teammates build against it; change it only
   after we agree, and update `VISION.md` in the same change.
 - **Keep mock mode working**, so the app and AI teammates can develop without camera or map.
 
 ## Development environment
 
-- **Conda**, with `pip` inside the env. Env name: `[to fill in]`.
-- Core: `opencv-contrib-python` (ArUco; OpenCV ≥ 4.7 API `cv2.aruco.ArucoDetector`), `numpy`,
-  `fastapi`, `uvicorn`. Option B only: `torch` plus `open_clip_torch` or DINOv2, `scikit-learn`.
+- **virtualenv `.venv`** at the repo root (Python 3.14):
+  `.venv/bin/python -m pip install -r vision/requirements.txt`.
+- Core: `opencv-contrib-python`, `numpy`, `fastapi`, `uvicorn`, `websockets`,
+  `python-multipart`. Phone side: MediaPipe Hands (from the CDN, in the browser). Option B only: `torch` plus `open_clip_torch` or DINOv2, `scikit-learn`.
 - **Tests:** `pytest`.
 - The server runs on a laptop/PC: `[CPU/GPU — to fill in]`. Do not assume a GPU; measure fps
   on the actual machine that will be used at the demo.

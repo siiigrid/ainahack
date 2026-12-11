@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Catalunya Màgica — phone page, iteration 2 (VISION.md §5.0, §10).
+  Catalunya Màgica — phone page, iteration 3 (VISION.md §5.0, §10, §11).
 
   1. GUIDE:  live camera + red map of Catalonia. Drag (1 finger) and pinch/rotate (2 fingers)
              to fit the guide onto the drawn map, then press Align.
@@ -97,6 +97,8 @@ let lastOk = 0, nReplies = 0, rateT0 = 0, trackFps = 0, lastInliers = 0;
 let euro = null;                // One-Euro filters, one per corner coordinate (8)
 let gateCount = 0;              // consecutive gated (rejected) replies
 let debug = false;              // show the map overlay / highlight / status after Align
+const OBS_MS = 100;             // send at most 10 observations/s to the server (stability + events)
+let lastObs = 0;
 
 // ------------------------------------------------------------------------------------------
 // Small geometry helpers (3x3 homographies as nested arrays)
@@ -203,7 +205,7 @@ function lookup(xm, ym) {
   const veg = G.vegueries.find(v => v.rings.some(r => inRing(r, xm, ym)));
   if (!veg) return null;
   const com = G.comarques.find(c => c.rings.some(r => inRing(r, xm, ym)));
-  return { veg: veg.name, com: com ? com.name : "" };
+  return { veg: veg.name, slug: veg.slug, com: com ? com.name : "" };
 }
 /** Screen pixels per img pixel (object-fit: contain). */
 function screenScale() {
@@ -465,6 +467,12 @@ function pointStep() {
     hit = lookup(xm, ym);
     ctx.beginPath(); ctx.arc(p[0], p[1], view.width / 80, 0, 7);
     ctx.fillStyle = "#ffeb3b"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
+  }
+  // Raw observation -> server, which runs the stability state machine and emits the
+  // placed/removed events on /ws/events (VISION.md §9, §11).
+  if (ws && ws.readyState === WebSocket.OPEN && now - lastObs >= OBS_MS) {
+    lastObs = now;
+    ws.send(JSON.stringify({ type: "obs", vegueria: hit ? hit.slug : null }));
   }
   // Stability: show a name only after STABLE_FRAMES identical lookups in a row.
   history.push(hit ? hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();

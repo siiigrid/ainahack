@@ -574,3 +574,100 @@ class KeyframeTracker:
         if res.reason:
             res.H = None
         return res
+
+
+# --------------------------------------------------------------------------------------------
+# Temporal stability -> events (VISION.md §9, §11)
+# --------------------------------------------------------------------------------------------
+
+#: Stability parameters, in processed observations (the phone sends ≤ 10 obs/s).
+STABILITY = {
+    "N": 8,     # consecutive identical observations to confirm a placement (~0.8 s)
+    "M": 8,     # hysteresis: consecutive observations of ANOTHER vegueria to switch
+    "K": 10,    # consecutive empty observations (no finger / outside) to emit "removed" (~1 s)
+    "T": 3.0,   # cooldown, seconds: after "removed" of v, a new "placed" of v waits until T
+}
+
+
+class Stability:
+    """
+    Turn per-frame observations (vegueria slug or None) into placed/removed events.
+
+    Rules (VISION.md §9):
+      * placed:   the same vegueria in N consecutive observations;
+      * switch:   while confirmed, another vegueria needs M consecutive observations
+                  -> "removed" (old) then "placed" (new);
+      * removed:  K consecutive empty observations;
+      * cooldown: after "removed" of v, "placed" of v is held back until T seconds passed
+                  (stops rapid on/off re-triggering of the narration).
+    Event dicts follow the contract in VISION.md §11.
+    """
+
+    def __init__(self, params: dict | None = None, figura: str | None = None):
+        """
+        Args:
+            params: overrides for STABILITY (keys N, M, K, T).
+            figura: figurine for the events; None until the figurine method is decided.
+        """
+        self.p = {**STABILITY, **(params or {})}
+        self.figura = figura
+        self.confirmed = None          # confirmed vegueria slug, or None
+        self.cand, self.cand_n = None, 0
+        self.absent = 0
+        self.window = []               # last N observations, for confianza
+        self.removed_at = {}           # slug -> time of its last "removed"
+
+    def _event(self, kind: str, veg: str, frame_id: int, t: float) -> dict:
+        """Build a contract event (VISION.md §11)."""
+        ev = {"type": kind, "figura": self.figura, "vegueria": veg, "frame_id": frame_id, "ts": round(t, 3)}
+        if kind == "placed":
+            ev["confianza"] = round(self.window.count(veg) / max(1, len(self.window)), 2)
+        return ev
+
+    def _remove(self, frame_id, t) -> dict:
+        """Emit "removed" for the confirmed vegueria and clear it."""
+        ev = self._event("removed", self.confirmed, frame_id, t)
+        self.removed_at[self.confirmed] = t
+        self.confirmed = None
+        return ev
+
+    def update(self, veg: str | None, t: float, frame_id: int = 0) -> list[dict]:
+        """
+        Feed one observation.
+
+        Args:
+            veg: vegueria slug under the fingertip, or None (no finger / outside Catalonia).
+            t: time in seconds.
+            frame_id: id of the frame the observation comes from (logged in events).
+        Returns:
+            Events emitted by this observation (usually none).
+        """
+        N, M, K, T = (self.p[k] for k in "NMKT")
+        self.window = (self.window + [veg])[-N:]
+        out = []
+        if veg is None:
+            self.absent += 1
+            self.cand, self.cand_n = None, 0
+            if self.confirmed is not None and self.absent >= K:
+                out.append(self._remove(frame_id, t))
+            return out
+        self.absent = 0
+        if veg == self.confirmed:
+            self.cand, self.cand_n = None, 0
+            return out
+        # A vegueria different from the confirmed one (or none confirmed yet).
+        self.cand_n = self.cand_n + 1 if veg == self.cand else 1
+        self.cand = veg
+        needed = N if self.confirmed is None else M
+        cooling = t - self.removed_at.get(veg, -1e9) < T
+        if self.cand_n >= needed and not cooling:
+            if self.confirmed is not None:
+                out.append(self._remove(frame_id, t))
+            self.confirmed = veg
+            self.cand, self.cand_n = None, 0
+            out.append(self._event("placed", veg, frame_id, t))
+        return out
+
+    def flush(self, frame_id: int, t: float) -> list[dict]:
+        """End of session (phone disconnected): remove whatever is confirmed."""
+        return [self._remove(frame_id, t)] if self.confirmed is not None else []

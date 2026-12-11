@@ -191,12 +191,15 @@ reference capture (re-capture), very oblique camera, hand covering the figurine.
 
 ## 9. Temporal stability
 
-- A placement is **confirmed** when the same *(figura, vegueria)* is seen in **N consecutive
-  processed frames** (start N ≈ 8, ≈ 0.5 s at 15 fps).
-- **Hysteresis:** once confirmed, change vegueria only after M frames of a different one.
-- **Removal:** figurine absent for K frames → `removed` event.
-- **Cooldown:** don't re-emit the same pair within T seconds unless it was removed in between.
-- N, M, K, T live in one config block and are logged with each run.
+Implemented in `pipeline.Stability` (config `pipeline.STABILITY`, logged in each session's
+`meta.json`). Input: one observation (vegueria slug or none) per phone frame, ≤ 10/s.
+
+- **Placed:** the same vegueria in **N = 8** consecutive observations (≈ 0.8 s).
+- **Hysteresis:** once confirmed, switching to another vegueria needs **M = 8** consecutive
+  observations of it → `removed` (old) then `placed` (new). Border flicker never fires.
+- **Removed:** **K = 10** consecutive empty observations (≈ 1 s), or the phone disconnects.
+- **Cooldown:** after `removed` of v, a new `placed` of v waits until **T = 3 s** have passed
+  (stops the narration re-triggering on/off). Other vegueries are not delayed.
 
 ## 10. Real-time server
 
@@ -215,22 +218,27 @@ Phone browser (getUserMedia) ──WebSocket, binary JPEG ~640 px, q≈70, 10–
 
 ## 11. Event contract (agreed with the team — change only by agreement)
 
-Server → client, JSON:
+Agreed with the team on 2026-12-11 (region field = `vegueria`).
+Subscribe to **`wss://<server-ip>:8443/ws/events`** (server → client only, JSON text):
 
 ```json
-{"type": "placed",  "figura": "gegant", "comarca": "solsones", "confianza": 0.93,
- "frame_id": 1234, "ts": 1765467000.123}
-{"type": "removed", "figura": "gegant", "comarca": "solsones", "frame_id": 1301, "ts": ...}
+{"type": "placed",  "figura": null, "vegueria": "ponent", "confianza": 0.93,
+ "frame_id": 1234, "ts": 1797012718.098}
+{"type": "removed", "figura": null, "vegueria": "ponent", "frame_id": 1301, "ts": 1797012722.103}
 {"type": "status",  "map_visible": true, "fps": 12.4}
 ```
 
-- `figura` ∈ {`casteller`, `gegant`, `llibre`}; `comarca` = region slug.
-- `confianza` ∈ [0, 1] (Option A: fraction of stable frames; Option B: classifier score).
-- **Mock mode** (`--mock`): emits a scripted sequence of these events without camera, so the
-  app and AI teammates can develop in parallel from day one.
-- **Pending team agreement:** regions are now vegueries. Proposal: rename the field `comarca`
-  → `vegueria` (slug from `vegueries.json`). Until agreed, the field keeps its name and carries
-  the vegueria slug.
+- `vegueria` = slug from `assets/vegueries.json`: `alt-pirineu-i-aran`, `barcelona`,
+  `camp-de-tarragona`, `catalunya-central`, `comarques-gironines`, `ponent`, `penedes`,
+  `terres-de-lebre`.
+- `figura` ∈ {`casteller`, `gegant`, `llibre`}, or **`null` until the figurine method is
+  decided** (finger pointing has no figurine yet). Mock mode already sends real values.
+- `confianza` ∈ [0, 1]: fraction of the last N observations that agreed.
+- `status` about once per second while a phone tracks; `map_visible` = good tracking in the
+  last second; `fps` = tracking replies per second.
+- **Mock mode:** `python server.py --mock` loops a scripted sequence (all 3 figurines on
+  several vegueries, a placement every ~5 s) on the same endpoint, no camera needed.
+  `python events_listen.py` prints the stream.
 
 ## 12. Debug overlay
 

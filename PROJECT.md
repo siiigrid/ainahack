@@ -97,7 +97,7 @@ Notes:
 
 ```
 Phone (browser camera) ──JPEG frames──▶ Vision server (PC: OpenCV, FastAPI, WebSocket)
-                                              │ event {figura, comarca, confianza}
+                                              │ event {figura, vegueria, confianza}
                                               ▼
                               Backend / content (cards JSON, Salamandra, AINA TTS)
                                               │ text + audio
@@ -120,9 +120,9 @@ client; Python + FastAPI for the servers; JSON for content in the MVP.
 
 ## 7. Content cards
 
-One card per *(comarca, figurine)* pair. Proposed fields:
+One card per *(vegueria, figurine)* pair. Proposed fields:
 
-- `comarca`, `figura`
+- `vegueria` (slug, as in the vision events: `VISION.md` §11), `figura`
 - `titol`, `text_base` (documented, longer text)
 - `tipus_relat`: fet històric / tradició / llegenda (never present a legend as fact)
 - `fonts`: sources and entities that validate it
@@ -180,7 +180,8 @@ One card per *(comarca, figurine)* pair. Proposed fields:
 4. Client: web page vs native app.
 5. Is the experience interactive (questions) or narrative only for the MVP?
 6. Check AinaHack rules on what can be prepared before the event (map, markers, content).
-7. Event contract: rename `comarca` → `vegueria`? (`VISION.md` §11, needs team agreement).
+7. ~~Event contract field name~~ — decided: `vegueria` (`VISION.md` §11). Events stream on
+   `/ws/events`; mock mode for development.
 
 ## 12. Deliverables
 
