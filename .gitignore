@@ -2,12 +2,25 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Editors / OS
+.DS_Store
+.idea/
 
 # Logs
 *.log
 
-# Dev HTTPS cert (private key)
+# Dev HTTPS certs (private keys)
 web/.cert/
+vision/certs/
+
+# Vision: local data and per-run logs (frames, tracks)
+vision/data/
+vision/runs/
+
+# Media
+*.heic
 
 # Windows download markers
 *:Zone.Identifier

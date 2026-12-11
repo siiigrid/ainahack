@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Catalunya Màgica — phone page: map-2 (guide gestures + server tracking) fused with the photos of map.
-  Served by https_server.py (HTTPS for the camera, /api proxy, /ws/track tracker).
+  Catalunya Màgica — phone page, iteration 3 (VISION.md §5.0, §10, §11).
 
   1. GUIDE:  live camera + red map of Catalonia. Drag (1 finger) and pinch/rotate (2 fingers)
              to fit the guide onto the drawn map, then press Align.
@@ -10,8 +9,10 @@
              phone moves. MediaPipe Hands finds the index fingertip; fingertip (img px) -> H^-1 ->
              map px -> point-in-polygon -> vegueria + comarca. Tapping the screen also works.
   3. PHOTOS:  while a vegueria is shown, my photos sit in a column on the left and other users'
-             photos orbit the fingertip (from the API: /api/vegueries/{id}/images).
-             Who "me" is: ?user=<name or id>, else the name saved by the login page.
+             photos orbit the fingertip. They come from the data API (api/main.py) through the
+             server's /api proxy: /api/vegueries/{id}/images. "Me" = ?user=<name or id>, else the
+             name saved by the web/ login page. Photos are display only: they never touch the
+             /ws/events contract.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
   Frames: "img"   = pixels of the camera video (the canvas has the same size);
@@ -56,7 +57,7 @@
 <div id="bar"></div>
 
 <script>
-  // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS dev server (port 8443).
+  // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS server (port 8443).
   if (location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(location.hostname))
     location.replace("https://" + location.hostname + ":8443" + location.pathname + location.search);
 </script>
@@ -70,7 +71,6 @@ const STABLE_FRAMES = 5;        // same vegueria in N consecutive detections bef
 const GUIDE_FILL = 0.8;         // initial guide: map fills 80 % of the frame
 const TRACK_W = 640;            // width of the frames sent to the server (track px)
 const LOST_MS = 1000;           // no good tracking reply for this long -> "lost"
-const IN_FLIGHT = 2;            // frames sent to the server without a reply yet (hides network latency)
 // Smoothing of the tracked homography (One-Euro filter on the 4 projected map corners, img px):
 // strong smoothing when still (low cutoff), less lag when moving (cutoff grows with speed).
 const EURO_MIN_CUTOFF = 0.3;    // Hz, cutoff when still: lower = smoother but laggier (tuned: still sd 2.9 -> 1.0 px)
@@ -104,20 +104,24 @@ let shown = null;               // currently displayed {veg, com}
 let ws = null;
 const tcan = document.createElement("canvas");  // track-px canvas used to encode frames
 let lastOk = 0, nReplies = 0, rateT0 = 0, trackFps = 0, lastInliers = 0;
-let inFlight = 0, lastSrvMs = 0, lastRtt = 0, sentAt = [];   // pipeline + timing (debug status)
 let euro = null;                // One-Euro filters, one per corner coordinate (8)
 let gateCount = 0;              // consecutive gated (rejected) replies
 let debug = false;              // show the map overlay / highlight / status after Align
+const OBS_MS = 100;             // send at most 10 observations/s to the server (stability + events)
+let lastObs = 0;
+const IN_FLIGHT = 2;            // frames sent to /ws/track without a reply yet (hides network latency;
+                                // replies are relative to the keyframe, so order does not matter). 1 = old behaviour.
+let inFlight = 0, lastSrvMs = 0, lastRtt = 0, sentAt = [];   // pipeline + timing (debug status)
 
-// Photos (Python API through the /api proxy): mine in a column, other users orbiting the finger
+// Photos (data API through the /api proxy): mine in a column, other users orbiting the finger
 const QS = new URLSearchParams(location.search);
-const API = QS.get("api") ? "http://" + QS.get("api") + ":8000" : location.origin + "/api";
+const API = location.origin + "/api";
 const ORBIT_MAX = 8;            // max photos orbiting the fingertip
 const MINE_MAX = 4;             // max photos in my column
 const ORBIT_KEEP_MS = 600;      // keep orbiting the last fingertip this long after losing it
-let vegIds = {};                // normalised vegueria name -> API id
-let meId = null;                // API id of the current user
-let photos = {};                // API vegueria id -> {mine: [Image], others: [Image]} | "loading"
+let vegIds = {};                // normalised vegueria name -> data API id
+let meId = null;                // data API id of the current user
+let photos = {};                // data API vegueria id -> {mine: [Image], others: [Image]} | "loading"
 let lastP = null, lastPAt = 0;  // last fingertip (img px) and when it was seen
 const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -221,13 +225,12 @@ function inRing(ring, x, y) {
   }
   return inside;
 }
-/** Map px -> {veg, com} names, or null outside Catalonia. Comarca first; its vegueria comes
- *  from the comarca -> vegueria mapping (more robust than the dissolved vegueria outlines). */
+/** Map px -> {veg, com} names, or null outside Catalonia. */
 function lookup(xm, ym) {
-  const com = G.comarques.find(c => c.rings.some(r => inRing(r, xm, ym)));
-  if (com && com.vegueria) return { veg: com.vegueria, com: com.name };
   const veg = G.vegueries.find(v => v.rings.some(r => inRing(r, xm, ym)));
-  return veg ? { veg: veg.name, com: com ? com.name : "" } : null;
+  if (!veg) return null;
+  const com = G.comarques.find(c => c.rings.some(r => inRing(r, xm, ym)));
+  return { veg: veg.name, slug: veg.slug, com: com ? com.name : "" };
 }
 /** Screen pixels per img pixel (object-fit: contain). */
 function screenScale() {
@@ -455,8 +458,9 @@ async function sendCalib() {
 window.startCalib = startCalib;   // reachable from the JS console for experiments
 
 // ------------------------------------------------------------------------------------------
-// Photos
+// Photos (display only)
 // ------------------------------------------------------------------------------------------
+/** Load vegueria ids and find "me" in the data API. Failure only disables the photos. */
 async function loadApi() {
   try {
     const [vegs, users] = await Promise.all([
@@ -466,8 +470,8 @@ async function loadApi() {
     if (!me) { try { me = JSON.parse(localStorage.getItem("user")); } catch {} }
     const u = users.find(u => u.id === me || norm(u.name) === norm(me));
     meId = u ? u.id : null;
-    if (me && !u) console.warn("user not found in the API:", me);
-  } catch (e) { console.warn("API unreachable", API, e); }
+    if (me && !u) console.warn("user not found in the data API:", me);
+  } catch (e) { console.warn("data API unreachable (photos off)", API, e); }
 }
 /** Photos of a vegueria (fetched once), split into mine / others, as decoded Image objects. */
 function ensurePhotos(vegName) {
@@ -494,7 +498,7 @@ function drawPhoto(im, cx, cy, size) {
   ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(2, size / 24);
   ctx.strokeRect(cx - size / 2, cy - size / 2, size, size);
 }
-/** Mine: fixed column on the left. Others: orbit the fingertip p (img px), if any. */
+/** Mine: fixed column on the left (img px). Others: orbit the fingertip p (img px), if any. */
 function drawPhotos(vegName, p, now) {
   const set = ensurePhotos(vegName);
   if (!set) return;
@@ -551,6 +555,12 @@ function pointStep() {
     ctx.beginPath(); ctx.arc(p[0], p[1], view.width / 80, 0, 7);
     ctx.fillStyle = "#ffeb3b"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
   }
+  // Raw observation -> server, which runs the stability state machine and emits the
+  // placed/removed events on /ws/events (VISION.md §9, §11).
+  if (ws && ws.readyState === WebSocket.OPEN && now - lastObs >= OBS_MS) {
+    lastObs = now;
+    ws.send(JSON.stringify({ type: "obs", vegueria: hit ? hit.slug : null }));
+  }
   // Stability: show a name only after STABLE_FRAMES identical lookups in a row.
   history.push(hit ? hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();
   if (history.length === STABLE_FRAMES && history.every(h => h === history[0])) {
@@ -558,7 +568,7 @@ function pointStep() {
   }
   if (shown && debug) {
     const v = G.vegueries.find(v => v.name === shown.veg);
-    if (v) strokeRings(v.rings, H, "#ffeb3b", view.width / 250, "rgba(255,235,59,0.25)");
+    strokeRings(v.rings, H, "#ffeb3b", view.width / 250, "rgba(255,235,59,0.25)");
   }
   if (p) { lastP = p; lastPAt = now; }
   if (shown) drawPhotos(shown.veg, p || (now - lastPAt < ORBIT_KEEP_MS ? lastP : null), now);
