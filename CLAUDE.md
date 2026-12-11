@@ -22,11 +22,12 @@ Responsibilities:
 
 ## Where the project context lives
 
-Project context lives in two files, never in this one. Do not duplicate content here.
+Project context lives in these files, never in this one. Do not duplicate content here.
 
 | File | What's in it | When to read |
 |---|---|---|
 | **`PROJECT.md`** | Product, user flow, MVP scope, AINA resources, architecture, team, add-ons, risks, open decisions | **Always** — read it before proposing or implementing anything |
+| **`USERXP.md`** | Game design: the ruc companion (tamagotchi, phases, mood, regression), home and outdoor loops, conquests, rewards, demo must-haves, variants considered | When designing or implementing anything the child sees or plays |
 | **`VISION.md`** | Vision methodology: physical setup, coordinate frames, map detection, current method (Align guide + keyframe tracking + fingertip), figurine options, vegueria lookup, temporal stability, real-time server, event contract, evaluation, work plan, backlog | When designing, implementing or evaluating anything in the vision pipeline |
 
 ## Working principle: minimal first, then escalate

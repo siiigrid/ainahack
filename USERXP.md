@@ -1,0 +1,204 @@
+# USERXP.md — Catalunya Màgica user experience
+
+*Agreed design for the game loop and the companion character, plus the variants we considered.
+Decided 2026-12-11 in a team brainstorm. Numbers marked "start" are starting values, to tune
+after playtesting.*
+
+Product context: `PROJECT.md`. Vision (map, figurine, vegueria detection): `vision/VISION.md`.
+The vision event contract (`{figura, vegueria}` on `/ws/events`) does **not** change with this design.
+
+---
+
+## 1. Pitch and audience
+
+- **Single player**, children of **6–8 years** (target, not a strict range).
+- Every text is available **both as text and as audio** (Matxa TTS), so non-readers can play.
+- The **physical board is the logbook** of Catalonia (8 vegueries). The **ruc** (a little
+  Catalan donkey) is the companion who guides the child. **Family trips** to real places
+  complete the map.
+- Goal: get children familiar with Catalan culture (castells, gegants, stories and folklore) through a
+  physical object, and get them **out to visit** the places. Visiting is what makes the game last.
+
+## 2. Core loops
+
+### Home loop (minutes, any day)
+1. The child places a figurine (casteller, gegant, llibre) on a vegueria of the board.
+2. The vision pipeline detects it. The **ruc announces it**: *"Has posat el Gegant al Pirineu!"*
+3. The ruc **narrates a story** for that (vegueria, figura) pair: random among the available
+   ones, **unheard ones first**. The text is shown at the same time.
+4. At the end the ruc **asks one question** with 2–3 picture answers. The child answers by voice
+   or by tapping a picture.
+5. The ruc reacts and gains XP and mood (§3). If the cell is not conquered yet, the ruc ends with
+   a **trip hint**: *"Si vols conèixer-me de debò, vine a veure'm a Solsona!"*
+
+Stories are **never locked**: the home loop always works, even with zero conquests.
+
+### Outdoor loop (weeks, with the family)
+1. The ruc proposes a trip to a **curated site** for a cell (§7).
+2. The family goes there. A **parent takes the photo inside the app** (the parent step is
+   "mode família": a long-press, so the child doesn't get lost in the camera and gallery).
+3. The app reads the browser **geolocation at the moment of the photo**. If it falls inside the
+   vegueria, the cell (vegueria × figura) is **conquered**.
+4. Back home, the ruc celebrates, evolves if it has earned it (§3), and remembers the trip in later
+   stories: *"Recordes quan vam anar a veure els castells a Valls?"*
+
+## 3. The ruc (companion, tamagotchi-like)
+
+**Memory.** The ruc knows the child's name and what they have done together (stories heard,
+cells conquered, vegueries completed) and uses it when it talks: *"Hola Laia! Ja tenim 5
+territoris. Avui on anem?"*
+
+**What feeds it** (gives XP and raises its mood). The numbers are starting values:
+
+| Action | XP |
+|---|---|
+| Listen to or read a full story | +10 |
+| Answer the ruc's question | +5 |
+| Complete a challenge (§7) | +20 |
+| Outdoor conquest | +100 |
+
+**Mood** depends on the days since the last interaction (start values):
+0–1 days → *content*, 2–4 → *avorrit*, ≥ 5 → *adormit*. Any interaction brings it back to
+*content*. Mood changes only the ruc's face and phrases, never the progress.
+
+**Phases (evolution).** There are 3 phases. The XP thresholds are starting values:
+
+| Phase | Reached at | Floor (can't regress below it) once the child has |
+|---|---|---|
+| Ruquet | start | — |
+| Ruc | 150 XP | 3 conquests |
+| Ruc savi | 500 XP | 8 conquests |
+
+**Style branch by dominant figurine.** Each figurine adds points to its own branch (stories,
+answers and conquests of that figurine). When the ruc reaches the Ruc and Ruc savi phases, it
+takes the style of the figurine with the most points:
+- **casteller**: strong and acrobatic (faixa-style look);
+- **gegant**: tall and festive;
+- **llibre**: wise and magical.
+
+So the ruc looks different depending on how the child has played. Ties keep the current style.
+
+**Regression.** After about 14 days without playing (start value), the ruc goes down one phase,
+and one more for every further 14 days. It **never goes below the floor** set by the outdoor
+conquests, and it **never loses accessories** (§5). When the child comes back, the ruc says it
+missed them, and a little play brings back its mood.
+
+## 4. Conquest
+
+- **Unit: the cell** (vegueria × figura), so the board has **24 cells**.
+- **Check:** browser geolocation (`navigator.geolocation`, needs HTTPS) taken **when the photo
+  is shot in the app**. The point is mapped to a vegueria with `find_vegueria_by_point`
+  (`api/main.py`, comarca polygons in Mongo). We do **not** check what is in the photo.
+- The conquest is stored in `conquestes` (user, vegueria, photo) together with the figurine.
+  The figurine is the cell being pursued: the one on the board or picked from the hint.
+
+## 5. Completing a vegueria
+
+When all 3 cells of a vegueria are conquered, the child gets:
+- an **accessory** for the ruc, one per vegueria, which it wears from then on (examples, to
+  decide: a faixa for Camp de Tarragona, a wool cap for Alt Pirineu i Aran, a barretina, …);
+- an **easter egg**: a funny fact or curiosity about the place, narrated by the ruc;
+- a **badge** in the territory list.
+
+Accessories are how evolution shows on top of the phases, and they are permanent.
+
+## 6. Territory list
+
+One screen listing the 8 vegueries, each with its 3 figurine icons marked conquered or pending,
+its badge if completed, and the **next trip hint** for a pending cell. It is the "what's left"
+view, so the child can see the long-term goal.
+
+## 7. Challenges and trip hints
+
+- Proposed by the ruc from **fixed templates**, for example:
+  - home: *"Escolta 2 històries de Ponent"*, *"Respon 3 preguntes del Gegant"*;
+  - outdoors: *"Visita la plaça del Blat de Valls per conquerir el Casteller del Camp de
+    Tarragona"*.
+- The sites come from a **hand-curated list of 1–3 sites per cell**, taken from the archive
+  place names (`data/localitzacions.json`, used by `api/ingest.py`) and reviewed by a person.
+  Each cell mixes places that can be visited **any day** (a square, a casa dels gegants, the lake
+  of a legend) with optional **festes** on specific dates. **No AI-invented places.**
+
+## 8. Voice interaction
+
+- **MVP: only the ruc asks.** One question per story, 2–3 picture answers, answered by voice
+  (Whisper) or by tapping a picture. Tapping always works, so a failed transcription never blocks.
+- **Later:** the child can ask the ruc ("Pregunta al ruc"), reusing the `ask` action of
+  `api/assistant.py` (answers limited to our stories). Whisper has not been measured on
+  children's voices yet.
+- The ruc has a single Matxa voice, which is what makes it a character.
+
+## 9. Art
+
+First pass **AI-generated** with one fixed style: 3 phases × 3 styles (only the base look in the
+Ruquet phase), mood variants (content / avorrit / adormit), and accessories as transparent PNG
+layers placed on top. A teammate may redraw by hand later.
+
+## 10. Demo (~3 min)
+
+Seeded demo user with a name, a few conquests and one vegueria at 2 of 3 cells. All four of
+these must be shown:
+1. **Detects and narrates:** the ruc greets the child by name, detects figurine + vegueria and
+   narrates the story with text on screen, then asks its question.
+2. **Live conquest:** a photo with geolocation taken at the hackathon venue conquers a cell of
+   that vegueria (Barcelona, to confirm).
+3. **Live evolution:** that conquest completes the vegueria, so the ruc puts on the accessory
+   (and/or changes phase) and tells the easter egg. The badge appears in the list.
+4. **Passing of time:** a debug "time travel" control jumps days ahead, so the ruc gets bored,
+   falls asleep and regresses a phase (down to its floor), then recovers when the child plays.
+
+## 11. Data and content needed
+
+| What | Where | Notes |
+|---|---|---|
+| Ruc state: name of the child, phase, style, XP per figurine, last interaction, accessories, story ids heard | `users` doc (new `ruc` field) | Mood and regression are computed from the last interaction date when the user is read, so no background job |
+| Stories, several per (vegueria, figura) pair | `stories` (exists) | `GET /users/{id}/story` exists; change it to prefer unheard stories |
+| 1 question per story, 2–3 picture answers, the correct one | `stories` (new field) | ALIA draft + human review |
+| 1–3 curated sites per cell | new JSON/collection | name, comarca, coordinates, photo, always-open or festa date |
+| 1 accessory + 1 easter egg per vegueria | new JSON | easter egg reviewed by a person, like the stories |
+| Conquests | `conquestes` (exists) | add `figura` |
+| Narration | `/assistant/speak` (Matxa, exists) | cache the fixed phrases of the ruc |
+
+## 12. Privacy
+
+- Store **the vegueria only**, not the child's lat/lon. Today `images` stores `lat`/`lon`:
+  this has to change (or the values have to be rounded).
+- No open chat in the MVP. The ruc only asks its own questions.
+- No photos of other children are shown. The galleries show the archive plus the child's own photos.
+
+## 13. Variants considered (log)
+
+Kept for reference. Not in the agreed design unless noted.
+
+| Topic | Variant | Why not (now) |
+|---|---|---|
+| Decay | Pure tamagotchi: back to the initial state | Family trips are weeks apart, so the child would lose everything between trips and quit |
+| Decay | Regression without a floor | Outdoor conquests are the hardest effort and should never be undone |
+| Decay | Fast pace (hours/days) | Too much pressure for 6–8 years |
+| Evolution | By home vs outdoor play (storyteller / explorer) | Less tied to the culture content; possible later as a second axis |
+| Evolution | Linear, one branch | Simplest art, but the child's choices wouldn't show |
+| Evolution | Only accessories, no phases | Phases + accessories chosen: phases follow activity, accessories mark completions |
+| Character | Robot / bestiari creature (drac, follet) / child picks | The ruc català is a Catalan symbol; picking multiplies the art |
+| Character | One of the 3 figurines as narrator | A neutral companion who reacts to all 3 figurines works better |
+| Progression | 3 levels per cell (discover / home challenge / trip) | Simplified: stories are always free, the trip conquers |
+| Progression | Collectible card album from archive photos | Could become the gallery of a conquered cell |
+| Progression | Mission chain across vegueries (narrative quest) | Lots of hand-written content; maybe one scripted mission later |
+| Conquest | Per vegueria (8) instead of per cell (24) | Too fast and less specific |
+| Conquest | Must be within ~2 km of a curated site | Stricter, needs coordinates per site and frustrates near misses |
+| Conquest | Old gallery photos with EXIF GPS (fills the map on day 1) | iOS Safari often strips GPS on upload: test on real phones first |
+| Conquest | Check what is in the photo (CLIP etc.) | Not reliable with children's photos |
+| Challenges | Generated by ALIA | Risk of invented places; maybe ALIA only phrases a curated item |
+| Interaction | Open "Pregunta al ruc" | Planned for after the MVP (§8) |
+| Board | Conquests and the child's trip photos drawn over the board in AR | Good fit with "board = logbook"; homography and vegueria mask already exist; after the MVP |
+| Board | Physical stickers on conquered vegueries | Must avoid the base colours (cyan, royal blue, magenta) and not cover the map texture used for tracking |
+| Outdoor | Calendar of castells and festes ("this Saturday in Valls") | Strong reason for families to go out; add-on |
+| Social | Leaderboard / other children's photos | Privacy and moderation for minors |
+
+## 14. Open questions
+
+1. The ruc's name: fixed, or chosen by the child at the start?
+2. Which accessory and which easter egg for each of the 8 vegueries.
+3. The curated site list (1–3 per cell): who builds and reviews it.
+4. Who writes and reviews the question for each story.
+5. XP thresholds, mood and regression timings: tune after a playtest with a child.
+6. The demo vegueria (hackathon venue) and the seeded demo user's state.

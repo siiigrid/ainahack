@@ -44,13 +44,18 @@ by moving a figurine across a map.
 
 ### User flow
 
-1. The child places a figurine on a vegueria of the physical map.
-2. The camera (phone pointed at the map) detects the map, the figurine and the vegueria.
-3. After a short stability check, the system fires one event: *(figurine, vegueria)*.
-4. The backend retrieves the verified content card for that pair.
-5. Salamandra summarises and adapts the text (age, length, tone).
-6. The text appears on screen and is narrated with an AINA Catalan voice.
-7. The child moves the figurine (or swaps it) and discovers something new.
+The full game design (companion, progression, conquests, demo, variants) is in **`USERXP.md`**.
+In short:
+
+1. The child places a figurine on a vegueria; the vision pipeline fires *(figurine, vegueria)*.
+2. A companion character, **the ruc** (a tamagotchi-like Catalan donkey), announces it, narrates
+   a story of that pair (text + AINA voice) and asks one question.
+3. Playing feeds the ruc: it evolves in 3 phases, styled by the child's dominant figurine. Mood
+   drops when the child doesn't play; after long absences it regresses, never below the floor
+   set by conquests.
+4. **Family trips** conquer cells (vegueria × figurine): a photo taken in the app with
+   geolocation inside the vegueria. Completing a vegueria gives the ruc an accessory, a narrated
+   easter egg and a badge.
 
 ## 4. MVP for AinaHack (24 h)
 
@@ -72,7 +77,8 @@ Regions are **vegueries** (large, so a figurine never straddles two in normal us
 (to validate): **Comarques Centrals** (gegants), **Camp de Tarragona** (castells),
 **Alt Pirineu i Aran** (legends).
 
-Out of the MVP: interactive questions, passport, calendar (see add-ons).
+Game layer and demo must-haves (ruc narrates, live conquest, live evolution, time travel):
+`USERXP.md` §10. Out of the MVP: open questions from the child to the ruc, calendar (see add-ons).
 
 ## 5. Use of AI
 
@@ -241,7 +247,8 @@ One card per *(vegueria, figurine)* pair. Proposed fields:
    3–4 cm per figurine: cyan = casteller, royal blue = llibre, magenta/pink = gegant
    (`VISION.md` §3, §6). The map must not use these colours.
 4. Client: web page vs native app.
-5. Is the experience interactive (questions) or narrative only for the MVP?
+5. ~~Interactive or narrative only~~ — decided: the ruc asks one question per story; the child
+   asking freely comes later (`USERXP.md` §8). Remaining game-design questions: `USERXP.md` §14.
 6. Check AinaHack rules on what can be prepared before the event (map, markers, content).
 7. ~~Event contract field name~~ — decided: `vegueria` (`VISION.md` §11). Events stream on
    `/ws/events`; mock mode for development.
