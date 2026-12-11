@@ -26,6 +26,13 @@
              Display/audio only: never touches the /ws/events contract.
   5. MIC:     the 🎤 button shows live captions of what is said (client/mic.js: browser VAD ->
              /api/assistant/transcribe -> Whisper). Captions only, never touches /ws/events.
+  6. ENRUC:   (default; ?enruc=0 falls back to plain story narration) the kid's donkey, home loop
+             of USERXP.md §2: a new stable (figurine, vegueria) -> POST /api/assistant/enruc/place:
+             "Has posat el Gegant a l'Alt Pirineu i Aran!" + a story of that pair (never locked,
+             unheard first) -> at the end of the story /enruc/heard -> ONE question, answered by
+             tapping A / B / C / "No me'n recordo" (/enruc/answer). Lines read with Matxa via
+             /api/assistant/speak. State per kid in Mongo (api/main.py `enruc`).
+             Display/audio only: never touches the /ws/events contract.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
   Frames: "img"   = pixels of the camera video (the canvas has the same size);
@@ -77,6 +84,21 @@
   #caption { position: fixed; top: 70px; left: 12px; right: 78px; font-size: 20px; line-height: 1.3;
              padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.65); display: none; }
   #caption .interim { opacity: .6; font-style: italic; }
+  /* Enruc (placeholder art: emoji donkey + mood face; real drawing later) */
+  #enruc { position: fixed; left: 8px; top: 130px; display: none; align-items: flex-start; gap: 8px;
+           right: 78px; pointer-events: none; }
+  #enruc-av { position: relative; width: 68px; height: 68px; border-radius: 50%; flex: none;
+              background: #f5e6c8; border: 3px solid #8d6e63; font-size: 44px; line-height: 68px;
+              text-align: center; pointer-events: auto; }
+  #enruc-av.talking { animation: bob .35s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(0) } to { transform: translateY(-5px) } }
+  #enruc-bubble { background: #fff; color: #222; border-radius: 12px; padding: 7px 10px; font-size: 15px;
+                  line-height: 1.3; max-height: 40vh; overflow: auto; display: none; pointer-events: auto; }
+  #enruc-quiz { position: fixed; left: 12px; right: 12px; bottom: 140px; display: none; gap: 6px; flex-wrap: wrap; }
+  #enruc-quiz button { flex: 1 1 30%; padding: 14px 4px; font-size: 17px; border: 0; border-radius: 10px;
+                       background: #fff; color: #222; font-weight: 600; }
+  #enruc-quiz button.right { background: #4caf50; color: #fff; }
+  #enruc-quiz button.wrong { background: #e53935; color: #fff; }
 </style>
 </head>
 <body>
@@ -92,6 +114,8 @@
 <div id="bar"></div>
 <button id="mic" aria-label="Micròfon">🎤</button>
 <div id="caption"></div>
+<div id="enruc"><div id="enruc-av">🫏</div><div id="enruc-bubble"></div></div>
+<div id="enruc-quiz"></div>
 
 <script>
   // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS server (port 8443).
@@ -138,6 +162,7 @@ let hands = null;               // MediaPipe HandLandmarker (null until loaded)
 let tapPoint = null, tapUntil = 0;  // debug: screen tap acts as a fingertip for 2 s
 let history = [];               // recent lookups, for stability
 let shown = null;               // currently displayed {veg, com}
+let shownFig = null;            // figurine of the shown pair (casteller | gegant | llibre)
 // Tracking state
 let ws = null;
 const tcan = document.createElement("canvas");  // track-px canvas used to encode frames
@@ -426,6 +451,7 @@ function align() {
   euro = null; gateCount = 0;
   setMode("point");
   startTracking();
+  if (ENRUC) enrucHello();       // audio was just unlocked by this tap
 }
 
 // ------------------------------------------------------------------------------------------
@@ -637,7 +663,8 @@ narr.addEventListener("ended", () => { narrVeg = null; storyEl.style.display = "
  * story and play it. The audio is fetched as a blob (not as narr.src = url) because iOS Safari
  * wants HTTP Range replies for media URLs, which the /api proxy does not give.
  */
-async function onVegueriaChange(vegName) {
+async function onVegueriaChange(vegName, fig) {
+  if (ENRUC) return enrucPlace(vegName, fig);   // Enruc: announce, story, question
   if (vegName === narrVeg) return;          // same vegueria re-pointed while its story plays
   stopStory();
   const vid = vegIds[norm(vegName)];
@@ -666,6 +693,144 @@ async function onVegueriaChange(vegName) {
     if (seq === narrSeq) { narrVeg = null; storyEl.style.display = "none"; }
   }
 }
+
+// ------------------------------------------------------------------------------------------
+// Enruc: the kid's donkey (data API /assistant/enruc/*, state per kid in Mongo). Placeholder art.
+// Home loop (USERXP.md §2): stable (figura, vegueria) -> /place -> Enruc announces it and tells a
+// story (never locked) -> story heard to the end -> /heard -> ONE question, tapped -> /answer.
+// ------------------------------------------------------------------------------------------
+const ENRUC = QS.get("enruc") !== "0";
+const enrucEl = document.getElementById("enruc"), enrucAv = document.getElementById("enruc-av");
+const enrucBubble = document.getElementById("enruc-bubble"), enrucQuizEl = document.getElementById("enruc-quiz");
+let enrucQuiz = null;             // the open question (public part, no answer), or null
+let enrucVoice = "4";
+const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+async function enrucPost(path, body) {
+  const r = await fetch(`${API}/assistant/enruc/${path}`, { method: "POST",
+    headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`enruc ${path} ${r.status}`);
+  return r.json();
+}
+/** Show Enruc's bubble (html already escaped); empty hides it. */
+function enrucSay(html) {
+  enrucEl.style.display = "flex";
+  enrucBubble.innerHTML = html; enrucBubble.style.display = html ? "block" : "none";
+}
+
+/**
+ * Play a WAV blob on the shared (unlocked) `narr` element. Resolves true when it ends, false if
+ * something else stopped it (stopStory, a newer request). `seq` is the narrSeq of the caller.
+ */
+function playBlob(blob, seq) {
+  return new Promise(resolve => {
+    if (seq !== narrSeq) return resolve(false);
+    if (narrUrl) URL.revokeObjectURL(narrUrl);
+    narrUrl = URL.createObjectURL(blob);
+    narr.src = narrUrl;
+    const done = ok => { narr.removeEventListener("ended", onEnd); narr.removeEventListener("pause", onPause);
+                         enrucAv.classList.remove("talking"); resolve(ok); };
+    const onEnd = () => done(true);
+    const onPause = () => { if (!narr.ended) done(false); };
+    // Listeners only once playing: changing src fires a queued "pause" for the previous clip.
+    narr.play().then(() => {
+      if (seq !== narrSeq) return done(false);
+      narr.addEventListener("ended", onEnd); narr.addEventListener("pause", onPause);
+      enrucAv.classList.add("talking");
+    }).catch(() => done(false));
+  });
+}
+/** Enruc says `text` aloud (Matxa, cached on the server). No TTS (no key/offline) -> text only. */
+async function enrucSpeak(text, seq) {
+  try {
+    const r = await fetch(API + "/assistant/speak", { method: "POST", headers: { "content-type": "application/json" },
+                                                      body: JSON.stringify({ text, voice: enrucVoice }) });
+    if (!r.ok) throw new Error(r.status);
+    return await playBlob(await r.blob(), seq);
+  } catch (e) { console.warn("enruc speak", e); return seq === narrSeq; }
+}
+/** Answer buttons for question q (A/B/C + "No me'n recordo"); null hides them. */
+function enrucQuizButtons(q) {
+  enrucQuiz = q;
+  enrucQuizEl.innerHTML = "";
+  if (!q) { enrucQuizEl.style.display = "none"; return; }
+  [...q.options.map((o, i) => [`${"ABC"[i]}: ${o}`, i]), ["🤷 No me'n recordo", -1]].forEach(([label, i]) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.dataset.choice = i;
+    b.addEventListener("click", () => enrucAnswer(i));
+    enrucQuizEl.appendChild(b);
+  });
+  enrucQuizEl.style.display = "flex";
+}
+
+/** After Align: Enruc says hello (by the kid's first name). */
+async function enrucHello() {
+  try {
+    const st = await fetch(`${API}/assistant/enruc/${encodeURIComponent(meId || "-")}`).then(r => r.json());
+    enrucVoice = st.voice || enrucVoice;
+    enrucSay(esc(st.say));
+    stopStory(); await enrucSpeak(st.say, narrSeq);
+  } catch (e) { console.warn("enruc hello", e); }
+}
+
+/** The figurine `fig` stood still on vegName: announce, story, then the question. */
+async function enrucPlace(vegName, fig) {
+  const pair = vegName + "|" + fig;
+  if (pair === narrVeg) return;              // same pair re-detected while its story plays
+  stopStory();
+  enrucQuizButtons(null);                    // a new placement drops an unanswered question
+  if (!meId) return enrucHello();
+  const seq = narrSeq;
+  narrVeg = pair;
+  try {
+    const j = await enrucPost("place", { user: meId, vegueria: vegName, figura: fig });
+    if (seq !== narrSeq) return;
+    enrucSay(esc(j.say));
+    // Fetch the story audio while Enruc announces (Matxa is ~6 s cold for a story).
+    const storyBlob = j.story ? fetch(API + j.story.audio_url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }) : null;
+    const spoke = await enrucSpeak(j.say, seq);
+    if (!j.story || !spoke) { if (seq === narrSeq) narrVeg = null; return; }
+    showStoryCaption(`⏳ ${esc(j.story.title)}`);
+    const blob = await storyBlob;
+    if (seq !== narrSeq) return;
+    showStoryCaption(`🔊 ${esc(j.story.title)} <small>(toca per aturar)</small>`);
+    const heard = await playBlob(blob, seq);
+    storyEl.style.display = "none";
+    if (!heard) return;                      // interrupted: no question, not counted as heard
+    const h = await enrucPost("heard", { user: meId, story_id: j.story.id });
+    if (seq !== narrSeq) return;
+    if (h.kind === "question") {
+      enrucQuizButtons(h.quiz);
+      enrucSay(`Ara una pregunta!<br><b>${esc(h.quiz.sentence)}</b>`);
+    } else enrucSay(esc(h.say));
+    await enrucSpeak(h.say, seq);
+  } catch (e) {
+    console.warn("enruc place", vegName, fig, e);
+  } finally {
+    if (seq === narrSeq) narrVeg = null;     // done: placing the same pair again starts over
+  }
+}
+
+/** The kid tapped an answer: 0..2 = A..C, -1 = "No me'n recordo". */
+async function enrucAnswer(choice) {
+  if (!enrucQuiz || !meId) return;
+  stopStory();                        // stop Enruc mid-question if the kid already knows
+  enrucQuiz = null;                   // one answer per question (no double taps)
+  const seq = narrSeq;
+  const bs = [...enrucQuizEl.querySelectorAll("button")];
+  bs.forEach(b => b.disabled = true);
+  try {
+    const j = await enrucPost("answer", { user: meId, choice });
+    enrucSay(esc(j.say));
+    if (j.kind !== "no_quiz") {
+      bs.find(b => +b.dataset.choice === j.answer)?.classList.add("right");
+      if (j.kind === "wrong") bs.find(b => +b.dataset.choice === j.choice)?.classList.add("wrong");
+    }
+    setTimeout(() => { if (!enrucQuiz) enrucQuizButtons(null); }, 4000);
+    await enrucSpeak(j.say, seq);
+  } catch (e) { console.warn("enruc answer", e); }
+}
+enrucBubble.addEventListener("click", stopStory);   // tap the bubble to make Enruc stop talking
 
 // ------------------------------------------------------------------------------------------
 // Main loop
@@ -730,8 +895,9 @@ function showStable(hit, fig, p, now) {
   history.push(hit ? fig + "|" + hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();
   if (history.length === STABLE_FRAMES && history.every(h => h === history[0])) {
     // A new stable vegueria may start a story; pointing at nothing (hit null) keeps it playing.
-    if (hit && (!shown || shown.veg !== hit.veg)) onVegueriaChange(hit.veg);
-    shown = hit;
+    // Enruc reacts to a new (figurine, vegueria) pair; the plain stories only to a new vegueria.
+    if (hit && (!shown || shown.veg !== hit.veg || (ENRUC && shownFig !== fig))) onVegueriaChange(hit.veg, fig);
+    shown = hit; shownFig = hit ? fig : null;
     nameEl.innerHTML = hit ? `${FIGURES[fig] ? FIGURES[fig].label + " · " : ""}${hit.veg}<span id="sub">${hit.com}</span>` : "";
   }
   if (shown && debug) {

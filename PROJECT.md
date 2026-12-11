@@ -78,7 +78,8 @@ Regions are **vegueries** (large, so a figurine never straddles two in normal us
 **Alt Pirineu i Aran** (legends).
 
 Game layer and demo must-haves (ruc narrates, live conquest, live evolution, time travel):
-`USERXP.md` §10. Out of the MVP: open questions from the child to the ruc, calendar (see add-ons).
+`USERXP.md` §10, implemented as Enruc (§6.2). Out of the MVP: open questions from the child to
+the ruc, calendar (see add-ons).
 
 ## 5. Use of AI
 
@@ -181,6 +182,39 @@ Measured 2026-12-11 (`vision/eval_mic.py`, Matxa voice as the speaker, run
 4 segments, 100 % words, Whisper 0.4 s; with background chatter 6–12 dB below the speaker,
 sentences merge into fewer segments (pauses are filled by other voices) but 92 % of words are
 right and the chatter is never captioned. Not yet tried on a real phone, mic or child's voice.
+
+### 6.2 Enruc, the kid's donkey (the ruc of `USERXP.md`)
+
+Enruc is the companion of `USERXP.md`, built in slices. **Slice 1 (done): the home loop of
+`USERXP.md` §2.** Placeholder art on the phone page: 🫏 + a speech bubble. Each kid has their own
+Enruc: one document per user in the Mongo collection `enruc` (stories heard, questions solved,
+the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints in `api/main.py`:
+
+| Endpoint | In | Out |
+|---|---|---|
+| `GET /assistant/enruc/{user}` | user id or name | hello line ("Hola Laia! …") |
+| `POST /assistant/enruc/place` | `{user, vegueria, figura}` (figura: casteller / gegant / llibre) | `kind`: `story` / `nothing` / `no_user`, `say`, `story?` |
+| `POST /assistant/enruc/heard` | `{user, story_id}` (story played to the end) | the question: `say` + `quiz` (no answer) |
+| `POST /assistant/enruc/answer` | `{user, choice}`: 0–2 = A–C, −1 = "No me'n recordo" | `correct` / `wrong` / `dont_know`, the right answer, reaction line |
+
+- A new stable **(figurine, vegueria)** pair on the phone page (coloured bases, or finger +
+  chosen figurine) → Enruc announces it ("Has posat el Gegant a l'Alt Pirineu i Aran!") and tells
+  a story of that pair (figurine → culture type). Unheard stories come first (random among them),
+  then he retells the one heard longest ago. **Stories are never locked** by conquests.
+- When the story ends, he asks **one question** about it. Answers are **taps** (A/B/C +
+  "No me'n recordo"), so no model has to interpret them. Right → "Iii-haaa!", wrong →
+  "Bueno… tal. Era …". He always says the right answer. A new placement drops an open question.
+- **Questions are not generated:** each is a sentence of the reviewed story, with a place or
+  year blanked out. Wrong options are other places from the facts, or years 4–30 years away
+  (seeded). 2026-12-11: 255 questions from the 59 stories, every story has ≥ 1. This stands in for
+  the ALIA-drafted, human-reviewed question per story of `USERXP.md` §11.
+- **Voice:** Enruc's lines are read by Matxa through `/assistant/speak`, now disk-cached by
+  (text, voice) like the stories (1.0 s cold, 4 ms cached). Voice: `ENRUC_VOICE`.
+- Phone page: on by default, `?enruc=0` gives back the plain story narration.
+
+Next slices (`USERXP.md`), each on its own: XP + phases + style (§3); mood by days, regression and
+the "time travel" demo control (§3, §10); conquest per cell with `figura`, celebration and
+accessories (§4, §5); trip hints from the curated sites (§7).
 
 ## 7. Content cards
 

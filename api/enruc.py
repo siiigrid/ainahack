@@ -1,0 +1,287 @@
+"""Enruc: the kid's little Catalan donkey on the map (USERXP.md §2 home loop, §3 memory).
+
+Slice 1 — the home loop (USERXP.md §2). When the kid places a figurine (casteller, gegant,
+llibre) on a vegueria and vision reports the stable pair (figura, vegueria):
+
+    1. Enruc announces it:      "Has posat el Gegant a l'Alt Pirineu i Aran!"
+    2. tells a story of that pair (culture type of the figurine), unheard ones first (random
+       among them); when all are heard he retells the least recently heard one ("Recordes...?").
+       Stories are NEVER locked: the home loop works with zero conquests.
+    3. when the story has been listened to the end, asks ONE question about it, with 3 answers
+       the kid taps (A / B / C, or "No me'n recordo"); right -> "Iii-haaa!", wrong ->
+       "Bueno... tal". He always says the right answer.
+
+Not in this slice (USERXP.md, later slices): XP, phases and style (§3), mood by days and
+regression, conquest per cell with celebration and accessories (§4, §5), trip hints (§7).
+
+Questions are never generated: each is a sentence of the reviewed story the kid just heard, with
+the place or year blanked out (USERXP.md §11 plans one ALIA-drafted, human-reviewed question per
+story; this is the stand-in until those exist). Answers are taps, so no model interprets them.
+
+Why no LangGraph / free LLM chat: the conversation is a few fixed moves with a known right
+answer. An explicit decision function is deterministic, testable and can't derail in a demo.
+
+No Mongo here (main.py loads the data): everything is pure and tested offline.
+"""
+from __future__ import annotations
+
+import os
+import random
+import re
+from dataclasses import asdict, dataclass
+from typing import Optional
+
+import assistant
+from assistant import norm
+
+# --------------------------------------------------------------------------- #
+# Configuration
+# --------------------------------------------------------------------------- #
+SEED = 20261211          # story choice, quiz option order, distractors, line variants
+VOICE = os.getenv("ENRUC_VOICE", assistant.DEFAULT_VOICE)   # Matxa voice of Enruc ("0".."7")
+CURRENT_YEAR = 2026      # year distractors never go past this
+MAX_SENTENCE = 240       # longer story sentences are not used as questions (too long to hear)
+
+# Figurines (vision slugs, VISION.md event contract) -> story culture type and how Enruc names them.
+FIGURES = {
+    "casteller": {"culture": "Castellers", "name": "el Casteller", "stories": "de castellers"},
+    "gegant":    {"culture": "Gegants",    "name": "el Gegant",    "stories": "de gegants"},
+    "llibre":    {"culture": "Histories",  "name": "el Llibre",    "stories": "de llegendes"},
+}
+
+# --------------------------------------------------------------------------- #
+# Enruc's lines (Catalan, short, read aloud by Matxa). Variants are picked with a seeded RNG.
+# --------------------------------------------------------------------------- #
+HELLO = "Hola {kid}! Sóc l'Enruc, el teu ruc. Posa una figura al mapa i t'explicaré una història!"
+HELLO_ANON = "Hola! Sóc l'Enruc, el teu ruc. Encara no sé qui ets: entra amb el teu nom i juguem."
+ANNOUNCE = "Has posat {fig} {a_veg}!"
+STORY_NEW = ["Ohhh... ara me'n recordo d'una història. Escolta!",
+             "Mmm... això em porta records. T'explico una història!"]
+STORY_RETELL = "Recordes «{title}»? T'agrada tant que te la torno a explicar!"
+STORY_NONE = "Mmm, encara no sé cap història {stories} {de_veg}. Prova amb una altra figura!"
+QUESTION = "Ara una pregunta! Et vaig dir que {sentence}. {ask} {opts}?"
+QUIZ_ASK = {"lloc": "A quin lloc era?", "any": "Quin any era?"}
+HEARD_NO_QUESTION = "I així va ser! T'ha agradat?"
+CORRECT = ["Iii-haaa! Molt bé! Era {ans}!", "Iii-haaa! Ho has encertat: {ans}! Quina memòria!"]
+WRONG = ["Bueno... tal. Era {ans}. La pròxima segur que l'encertes!",
+         "Bueno... tal. No era aquesta: era {ans}. Ja la saps per a la pròxima!"]
+DONT_KNOW_LINES = ["Cap problema! Era {ans}. Ara ja ho saps!",
+                   "No passa res, a mi també se m'obliden les coses. Era {ans}!"]
+NO_QUIZ = "Ara no t'he fet cap pregunta. Posa una figura al mapa i t'explico una història!"
+LETTERS = "ABC"
+
+
+def pick_line(options: list[str], key: str) -> str:
+    """One variant of a line, chosen deterministically from `key` (same key -> same line)."""
+    return random.Random(f"{SEED}:{key}").choice(options)
+
+
+# Catalan article of each vegueria name ("anar al Penedès", "història de les Terres de l'Ebre").
+# Names as in the `vegueries` collection; unknown names get no article.
+VEG_ARTICLE = {"Penedès": "el ", "Camp de Tarragona": "el ", "Alt Pirineu i Aran": "l'",
+               "Comarques Gironines": "les ", "Catalunya Central": "la ", "Terres de l'Ebre": "les "}
+
+
+def veg_forms(veg: str) -> dict[str, str]:
+    """{el_veg, a_veg, de_veg}: 'el Penedès' / 'al Penedès' / 'del Penedès', 'a Ponent' / 'de Ponent'."""
+    art = VEG_ARTICLE.get(veg, "")
+    el = art + veg
+    a = "al " + veg if art == "el " else "a " + el
+    if art == "el ":
+        de = "del " + veg
+    elif not art and norm(veg)[:1] in "aeiou":
+        de = "d'" + veg
+    else:
+        de = "de " + el
+    return {"veg": veg, "el_veg": el, "a_veg": a, "de_veg": de}
+
+
+def fmt(template: str, veg: str, **kw) -> str:
+    """Fill a line template with the vegueria in all its article forms (+ extra fields)."""
+    return template.format(**veg_forms(veg), **kw)
+
+
+def fix_place(name: str) -> str:
+    """Archive style 'Fatarella, la' -> 'la Fatarella', "Espluga, l'" -> "l'Espluga"."""
+    m = re.match(r"^(.+?),\s*(la|el|les|els|l')$", (name or "").strip(), re.IGNORECASE)
+    if not m:
+        return (name or "").strip()
+    art = m.group(2).lower()
+    return (art if art == "l'" else art + " ") + m.group(1)
+
+
+# Story sentences that don't make a good "et vaig dir que ..." question (addressing the kid).
+SKIP_SENTENCE = re.compile(r"^(imagina|sabies|escolta|mira|saps|recorda)", re.IGNORECASE)
+
+
+# --------------------------------------------------------------------------- #
+# Quizzes: a sentence Enruc told, with the place or year blanked out, + 3 options
+# --------------------------------------------------------------------------- #
+@dataclass
+class Quiz:
+    """One multiple-choice question about a story the kid has just heard."""
+    key: str                 # stable id "story_id:kind:answer" (to avoid repeating solved ones)
+    story_id: str
+    story_title: str
+    kind: str                # "lloc" | "any"
+    sentence: str            # the story sentence with the answer as "___" (shown on screen)
+    spoken: str              # the same sentence with the answer as "un lloc" / "un cert any"
+    options: list[str]       # 3 options, shuffled
+    answer: int              # index of the right option
+
+    def public(self) -> dict:
+        """What the phone may see before the answer (no `answer`)."""
+        d = asdict(self)
+        d.pop("answer")
+        return d
+
+
+def split_sentences(text: str) -> list[str]:
+    """Story text -> sentences (split on . ! ? … followed by space, and on blank lines)."""
+    out = []
+    for para in re.split(r"\n\s*\n|\n", text or ""):
+        out += [s.strip() for s in re.split(r"(?<=[.!?…])\s+", para) if s.strip()]
+    return out
+
+
+def _place_re(lloc: str) -> re.Pattern:
+    """Whole-word, case-insensitive match of a place name inside a sentence."""
+    return re.compile(rf"(?<!\w)(de |d')?{re.escape(lloc)}(?!\w)", re.IGNORECASE)
+
+
+def _year_re(year: int) -> re.Pattern:
+    """A year with the words that usually lead it ("a l'any 1970", "el 1985", "en 2001")."""
+    return re.compile(rf"(?:\b(?:a|en|el) )?(?:l'any |any )?(?<!\d){year}(?!\d)", re.IGNORECASE)
+
+
+def _spoken_place(m: re.Match) -> str:
+    """'de Valls' -> "d'un lloc", 'Valls' -> 'un lloc' (keeps the sentence speakable)."""
+    return "d'un lloc" if m.group(1) else "un lloc"
+
+
+def _lower_first(s: str) -> str:
+    """Lowercase the first letter, so the sentence reads after 'Et vaig dir que'."""
+    return s[:1].lower() + s[1:] if s else s
+
+
+def build_quizzes(story: dict, place_pool: list[str]) -> list[Quiz]:
+    """
+    All quizzes for one story, built ONLY from sentences of its (reviewed) text.
+
+    story: {"_id"/"id", "title", "content", "facts": [{lloc, any, ...}]} as stored in Mongo.
+    place_pool: place names to draw wrong options from (all facts' llocs, all stories).
+
+    A fact gives a "lloc" quiz if its place appears, whole-word, in a story sentence (the review
+    may have deleted the sentence that used it), and a "any" quiz if its year does. Wrong options:
+    2 other places that are not in that sentence / 2 years 4..30 away. Everything random is seeded
+    by (SEED, story id), so a story always gets the same quizzes.
+    """
+    sid = str(story.get("_id", story.get("id", "")))
+    title = story.get("title", "")
+    sentences = [s for s in split_sentences(story.get("content", ""))
+                 if 20 <= len(s) <= MAX_SENTENCE and not SKIP_SENTENCE.match(s)]
+    rng = random.Random(f"{SEED}:{sid}")
+    quizzes: dict[str, Quiz] = {}
+
+    def add(kind: str, answer: str, sentence: str, blank: str, spoken: str, wrong: list[str]) -> None:
+        """Shuffle the options and keep the quiz (first one wins per key)."""
+        key = f"{sid}:{kind}:{norm(answer)}"
+        if key in quizzes:
+            return
+        opts = [answer] + wrong
+        rng.shuffle(opts)
+        quizzes[key] = Quiz(key, sid, title, kind, blank, spoken, opts, opts.index(answer))
+
+    for fact in story.get("facts") or []:
+        lloc = fix_place(fact.get("lloc") or "")
+        if len(lloc) >= 2:
+            pat = _place_re(lloc)
+            sent = next((s for s in sentences if pat.search(s)), None)
+            if sent:
+                seen, wrong = {norm(lloc)}, []
+                cands = sorted({fix_place(p) for p in place_pool if p and p.strip()})
+                rng.shuffle(cands)
+                for p in cands:
+                    if norm(p) in seen or norm(p) in norm(sent):   # already used / in the sentence
+                        continue
+                    seen.add(norm(p))
+                    wrong.append(p)
+                    if len(wrong) == 2:
+                        break
+                if len(wrong) == 2:
+                    blank = pat.sub(lambda m: (m.group(1) or "") + "___", sent)
+                    add("lloc", lloc, sent, blank, pat.sub(_spoken_place, sent), wrong)
+        year = fact.get("any")
+        if isinstance(year, int) and 1000 < year <= CURRENT_YEAR:
+            pat = _year_re(year)
+            sent = next((s for s in sentences if pat.search(s)), None)
+            if sent:
+                deltas = [d for d in range(-30, 31) if abs(d) >= 4 and year + d <= CURRENT_YEAR]
+                rng.shuffle(deltas)
+                wrong = [str(year + d) for d in deltas[:2]]
+                if len(wrong) == 2:
+                    blank = re.sub(rf"(?<!\d){year}(?!\d)", "___", sent)
+                    spoken = pat.sub("un cert any", sent)   # "A l'any 1970, ..." -> "un cert any, ..."
+                    add("any", str(year), sent, blank, spoken, wrong)
+    # Place questions first: years are hard for small kids.
+    return sorted(quizzes.values(), key=lambda q: (q.kind != "lloc", q.key))
+
+
+def question_speech(q: Quiz) -> str:
+    """The question as Enruc says it right after the story: blanked sentence + the 3 options."""
+    opts = ". ".join(f"{LETTERS[i]}, {o}" for i, o in enumerate(q.options))
+    return QUESTION.format(sentence=_lower_first(q.spoken.rstrip(".")), ask=QUIZ_ASK[q.kind], opts=opts)
+
+
+def pick_question(quizzes: list[Quiz], solved: set[str]) -> Optional[Quiz]:
+    """The question for a story: its first one not solved yet (places first), else its first."""
+    fresh = [q for q in quizzes if q.key not in solved]
+    return (fresh or quizzes or [None])[0]
+
+
+# --------------------------------------------------------------------------- #
+# Answers: the kid taps a button (A / B / C, or "No me'n recordo")
+#
+# Answers are taps, not speech: the app knows exactly which option was chosen, so there is
+# nothing to interpret (no Whisper, no CatDecide) and nothing can be misheard in a noisy room.
+# --------------------------------------------------------------------------- #
+DONT_KNOW = -1           # choice value of the "No me'n recordo" button
+
+
+def verdict(choice: int, q: Quiz) -> str:
+    """'correct' | 'wrong' | 'dont_know' for a tapped choice (caller checked it is valid)."""
+    if choice == DONT_KNOW:
+        return "dont_know"
+    return "correct" if choice == q.answer else "wrong"
+
+
+def verdict_line(kind: str, q: Quiz, key: str) -> str:
+    """Enruc's reaction to a verdict (always says the right answer)."""
+    lines = {"correct": CORRECT, "wrong": WRONG, "dont_know": DONT_KNOW_LINES}[kind]
+    return pick_line(lines, key).format(ans=q.options[q.answer])
+
+
+# --------------------------------------------------------------------------- #
+# The decision when a figurine lands on a vegueria (USERXP.md §2, steps 2-3)
+# --------------------------------------------------------------------------- #
+def decide_place(veg: str, figura: str, unheard: list[dict], heard_oldest: Optional[dict],
+                 key: str = "") -> dict:
+    """
+    What Enruc does when `figura` lands on `veg` (pure; main.py gathers the inputs):
+
+    unheard:      stories of (veg, figura's culture) the kid has not heard yet.
+    heard_oldest: the least recently heard story of the pair (for a retell), or None.
+    key:          seeds the random choice among unheard stories and the line variant.
+
+    -> {"kind": "story"|"nothing", "say": announce + intro, "story"?: story, "retell"?: bool}
+    Never locked: conquests don't gate stories (USERXP.md §2).
+    """
+    f = FIGURES[figura]
+    say = fmt(ANNOUNCE, veg, fig=f["name"]) + " "
+    if unheard:
+        story = random.Random(f"{SEED}:{key}").choice(unheard)
+        return {"kind": "story", "say": say + pick_line(STORY_NEW, key), "story": story, "retell": False}
+    if heard_oldest:
+        return {"kind": "story", "say": say + STORY_RETELL.format(title=heard_oldest.get("title", "")),
+                "story": heard_oldest, "retell": True}
+    return {"kind": "nothing", "say": say + fmt(STORY_NONE, veg, stories=f["stories"])}

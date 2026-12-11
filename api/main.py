@@ -9,8 +9,12 @@ images       : {user_id -> users, vegueria_id -> vegueries, data_base64, lat, lo
 stories      : {title, content, vegueria_id -> vegueries, culture_type in Gegants|Castellers|Histories}
 conquestes   : {user_id -> users, vegueria_id -> vegueries, image_base64, conquered_at}
                (a user may have many conquestes in the same vegueria)
+enruc        : one per user, the kid's own Enruc (the ruc of USERXP.md, see enruc.py):
+               {user_id (unique), name, created_at, heard: [{story_id, vegueria_id, at}],
+                solved: [quiz key], pending: question|None, stats: {stories, correct, wrong}}
 
 assistant    : POST /assistant, /assistant/listen, /assistant/speak (see assistant.py)
+enruc        : GET /assistant/enruc/{user}, POST /assistant/enruc/place|heard|answer
 
 Run:  uvicorn main:app --reload      (from the api/ folder)
 Env:  MONGO_URI (default mongodb://localhost:27017), MONGO_DB (default ainahack),
@@ -33,6 +37,7 @@ from pydantic import BaseModel, Field
 from pymongo import ASCENDING, DESCENDING, MongoClient
 
 import assistant  # voice/text assistant (CatDecide routing, Whisper, Matxa, ALIA)
+import enruc      # Enruc, the kid's donkey: home loop, story memory, questions (pure logic)
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 MONGO_DB = os.getenv("MONGO_DB", "ainahack")
@@ -55,7 +60,7 @@ class CultureType(str, Enum):
 
 
 def init_db() -> None:
-    for name in ("users", "vegueries", "comarques", "images", "stories", "conquestes"):
+    for name in ("users", "vegueries", "comarques", "images", "stories", "conquestes", "enruc"):
         if name not in db.list_collection_names():
             db.create_collection(name)
     db.users.create_index("email", unique=True, sparse=True)
@@ -67,6 +72,7 @@ def init_db() -> None:
     db.stories.create_index([("vegueria_id", ASCENDING), ("culture_type", ASCENDING)])
     db.conquestes.create_index([("user_id", ASCENDING), ("conquered_at", DESCENDING)])
     db.conquestes.create_index([("vegueria_id", ASCENDING), ("conquered_at", DESCENDING)])
+    db.enruc.create_index("user_id", unique=True)   # exactly one Enruc per kid
 
 
 @app.on_event("startup")
@@ -759,8 +765,205 @@ def assistant_speak(body: SpeakIn):
     """Text -> Catalan speech (audio/wav). Catalan only; write dates as words (guide tip)."""
     if not assistant.has_key():
         raise HTTPException(503, "Text to speech needs AINA_API_KEY (api/.env)")
+    # Disk cache by (text, voice): Enruc repeats his lines and quiz questions, Matxa takes ~0.7 s.
+    import hashlib
+    path = TTS_CACHE / f"say_{hashlib.sha1(f'{body.voice}|{body.text}'.encode()).hexdigest()}.wav"
+    if path.exists():
+        return Response(path.read_bytes(), media_type="audio/wav")
     try:
         wav = assistant.speak(body.text, body.voice)
     except Exception as e:
         raise HTTPException(502, f"speech synthesis failed: {e!r}"[:300])
+    try:
+        TTS_CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(wav)
+        tmp.replace(path)   # atomic, as for the stories
+    except OSError:
+        pass                # caching must never break speech
     return Response(wav, media_type="audio/wav")
+
+
+# --------------------------------------------------------------------------- #
+# Enruc: each kid's own donkey (logic in enruc.py, state in the `enruc` collection)
+# Slice 1 = the home loop of USERXP.md §2: announce (figura, vegueria) -> story -> one question.
+#
+#   GET  /assistant/enruc/{user}   -> {name, stats, say: hello line}
+#   POST /assistant/enruc/place    {user, vegueria, figura}  a figurine stood still on a vegueria
+#                                  -> {kind: story|nothing|no_user, say, story?}
+#   POST /assistant/enruc/heard    {user, story_id}  story listened to the end -> the question
+#   POST /assistant/enruc/answer   {user, choice}    tapped answer: 0..2, or -1 = "no me'n recordo"
+#
+# Under /assistant so the phone reaches them through the vision server's /api/assistant* proxy.
+# Every call is appended to <ASSISTANT_LOG dir>/enruc.jsonl.
+# --------------------------------------------------------------------------- #
+Figura = Literal["casteller", "gegant", "llibre"]   # vision slugs (VISION.md event contract)
+
+
+def utc(t: Optional[datetime]) -> Optional[datetime]:
+    """Mongo gives naive UTC datetimes back: make them tz-aware so they compare with now()."""
+    if t is None or t.tzinfo is not None:
+        return t
+    return t.replace(tzinfo=timezone.utc)
+
+
+def enruc_doc(user_oid: ObjectId) -> dict:
+    """The kid's Enruc, created on first use (upsert: two concurrent first calls make one)."""
+    new = {"user_id": user_oid, "name": "Enruc", "created_at": now(),
+           "heard": [],        # [{story_id, vegueria_id, at}]: what he has told this kid
+           "solved": [],       # quiz keys answered right (they are not asked again first)
+           "pending": None,    # the open question {quiz (with answer), story_id, asked_at}
+           "stats": {"stories": 0, "correct": 0, "wrong": 0}}
+    db.enruc.update_one({"user_id": user_oid}, {"$setOnInsert": new}, upsert=True)
+    return db.enruc.find_one({"user_id": user_oid})
+
+
+def enruc_log(entry: dict) -> None:
+    """Append one Enruc interaction to the run log (never raises)."""
+    try:
+        log = ASSISTANT_LOG.with_name("enruc.jsonl")
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": now().isoformat(), **entry}, ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass
+
+
+def resolve_vegueria(v: str) -> Optional[dict]:
+    """Vegueria doc from an id or a name (accent/case-insensitive)."""
+    if ObjectId.is_valid(v):
+        doc = db.vegueries.find_one({"_id": ObjectId(v)})
+        if doc:
+            return doc
+    return next((d for d in db.vegueries.find() if assistant.norm(d["name"]) == assistant.norm(v)), None)
+
+
+def place_pool() -> list[str]:
+    """All places named in any story's facts (wrong options for the 'lloc' questions)."""
+    return [f.get("lloc") for s in db.stories.find({}, {"facts.lloc": 1}) for f in (s.get("facts") or [])]
+
+
+def story_out(s: dict) -> dict:
+    """Story as the phone needs it (text for the caption, URL of the cached Matxa audio)."""
+    sid = str(s["_id"])
+    return {"id": sid, "title": s.get("title", ""), "content": s.get("content", ""),
+            "culture_type": s.get("culture_type"), "audio_url": f"/stories/{sid}/audio"}
+
+
+def first_name(u: dict) -> str:
+    """'Laia Vilaseca' -> 'Laia' (Enruc calls the kid by the first name)."""
+    return (u.get("name") or "").split(" ")[0]
+
+
+class EnrucPlaceIn(BaseModel):
+    user: str                         # user id or name
+    vegueria: str                     # vegueria id or name (the phone sends the name)
+    figura: Figura                    # which figurine stands there
+
+
+class EnrucHeardIn(BaseModel):
+    user: str
+    story_id: str
+
+
+class EnrucAnswerIn(BaseModel):
+    user: str
+    choice: int = Field(ge=-1, le=2)  # button tapped: 0..2 = A..C, -1 = "No me'n recordo"
+
+
+@app.get("/assistant/enruc/{user}", tags=["enruc"])
+def enruc_get(user: str):
+    """The kid's Enruc: name, counters and a hello line to say (unknown kid -> anonymous hello)."""
+    u = resolve_user(user)
+    if not u:
+        return {"name": "Enruc", "stats": {}, "say": enruc.HELLO_ANON, "voice": enruc.VOICE}
+    doc = enruc_doc(u["_id"])
+    return {"name": doc["name"], "stats": doc["stats"], "voice": enruc.VOICE,
+            "say": enruc.HELLO.format(kid=first_name(u))}
+
+
+@app.post("/assistant/enruc/place", tags=["enruc"])
+def enruc_place(body: EnrucPlaceIn):
+    """
+    A figurine stood still on a vegueria (bases, or the finger + chosen figurine). Enruc
+    announces it and tells a story of that (vegueria, figura) pair: unheard first, else a retell.
+    Never locked by conquests. Placing anything drops a question left unanswered.
+    """
+    u = resolve_user(body.user)
+    if not u:
+        return {"kind": "no_user", "say": enruc.HELLO_ANON, "voice": enruc.VOICE}
+    veg = resolve_vegueria(body.vegueria)
+    if not veg:
+        raise HTTPException(404, f"vegueria {body.vegueria!r} not found")
+    doc = enruc_doc(u["_id"])
+    culture = enruc.FIGURES[body.figura]["culture"]
+    stories = list(db.stories.find({"vegueria_id": veg["_id"], "culture_type": culture}).sort("_id", 1))
+    last_heard: dict = {}   # story id -> last time this kid heard it
+    for h in doc.get("heard", []):
+        t = utc(h["at"])
+        last_heard[h["story_id"]] = max(t, last_heard.get(h["story_id"], t))
+    unheard = [s for s in stories if s["_id"] not in last_heard]
+    heard = sorted([s for s in stories if s["_id"] in last_heard], key=lambda s: last_heard[s["_id"]])
+    r = enruc.decide_place(veg["name"], body.figura, unheard, heard[0] if heard else None,
+                           key=f"{u['_id']}:{veg['_id']}:{body.figura}:{len(doc.get('heard', []))}")
+    db.enruc.update_one({"_id": doc["_id"]}, {"$set": {"pending": None}})
+    out = {"kind": r["kind"], "say": r["say"], "vegueria": veg["name"], "figura": body.figura,
+           "voice": enruc.VOICE}
+    if r["kind"] == "story":
+        out["story"] = story_out(r["story"])
+        out["retell"] = r["retell"]
+    enruc_log({"call": "place", "user": str(u["_id"]), "vegueria": veg["name"], "figura": body.figura,
+               "kind": out["kind"], "story": out.get("story", {}).get("id")})
+    return out
+
+
+@app.post("/assistant/enruc/heard", tags=["enruc"])
+def enruc_heard(body: EnrucHeardIn):
+    """
+    The kid listened to a story to the end: remember it, then ask ONE question about it
+    (USERXP.md §2 step 4). -> {kind: question|done, say, quiz? (without the answer)}
+    """
+    u = resolve_user(body.user)
+    if not u:
+        raise HTTPException(404, "user not found")
+    story = must_exist("stories", body.story_id)
+    doc = enruc_doc(u["_id"])
+    q = enruc.pick_question(enruc.build_quizzes(story, place_pool()), set(doc.get("solved", [])))
+    pending = None
+    if q:
+        from dataclasses import asdict
+        pending = {"quiz": asdict(q), "story_id": story["_id"], "asked_at": now()}
+    db.enruc.update_one({"_id": doc["_id"]}, {
+        "$push": {"heard": {"story_id": story["_id"], "vegueria_id": story["vegueria_id"], "at": now()}},
+        "$set": {"pending": pending}, "$inc": {"stats.stories": 1}})
+    out = {"voice": enruc.VOICE}
+    if q:
+        out.update(kind="question", say=enruc.question_speech(q), quiz=q.public())
+    else:
+        out.update(kind="done", say=enruc.HEARD_NO_QUESTION)
+    enruc_log({"call": "heard", "user": str(u["_id"]), "story": body.story_id, "quiz": q.key if q else None})
+    return out
+
+
+@app.post("/assistant/enruc/answer", tags=["enruc"])
+def enruc_answer(body: EnrucAnswerIn):
+    """Tapped answer to the open question: Enruc reacts and always says the right answer."""
+    u = resolve_user(body.user)
+    if not u:
+        raise HTTPException(404, "user not found")
+    doc = enruc_doc(u["_id"])
+    pending = doc.get("pending")
+    if not pending:
+        return {"kind": "no_quiz", "say": enruc.NO_QUIZ, "voice": enruc.VOICE}
+    q = enruc.Quiz(**pending["quiz"])
+    kind = enruc.verdict(body.choice, q)
+    upd: dict = {"$set": {"pending": None},
+                 "$inc": {f"stats.{'correct' if kind == 'correct' else 'wrong'}": 1}}
+    if kind == "correct":
+        upd["$addToSet"] = {"solved": q.key}
+    db.enruc.update_one({"_id": doc["_id"]}, upd)
+    n = sum(doc["stats"].get(k, 0) for k in ("correct", "wrong"))
+    out = {"kind": kind, "choice": body.choice, "answer": q.answer, "voice": enruc.VOICE,
+           "say": enruc.verdict_line(kind, q, key=f"{u['_id']}:{q.key}:{n}")}
+    enruc_log({"call": "answer", "user": str(u["_id"]), "choice": body.choice, "quiz": q.key, "kind": kind})
+    return out

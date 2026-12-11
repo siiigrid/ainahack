@@ -1,0 +1,211 @@
+"""
+Tests for Enruc, slice 1 = the home loop of USERXP.md §2 (api/enruc.py logic + the
+/assistant/enruc/* endpoints in api/main.py): announce (figura, vegueria) -> story (never locked,
+unheard first) -> one question after it -> tapped answer.
+
+Pure tests (needs, quizzes, answer matching, decision) need nothing. Endpoint tests run against
+the throwaway database `ainahack_test` on the local MongoDB and are skipped without it. No AINA
+calls: the API key is blanked (answers are taps, so nothing needs a model).
+Quizzes and line variants are seeded inside enruc.py (enruc.SEED), so results are repeatable.
+"""
+from datetime import datetime, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+from pymongo import MongoClient
+from pymongo.errors import PyMongoError
+
+import assistant
+import enruc
+
+TEST_DB = "ainahack_test"
+
+# A story in the stored Mongo shape: two places and two years that appear in its text, one
+# place (Reus) that only appears in the facts (the review deleted its sentence).
+STORY = {
+    "_id": "S1", "title": "Castells de Valls",
+    "content": ("Imagina't una plaça plena de gent a Valls.\n\n"
+                "A l'any 1970, a Valls, la colla va fer un castell molt alt davant de tothom.\n\n"
+                "L'any 1985 els castellers de Tarragona van ballar a la plaça de la Font."),
+    "facts": [{"text": "Castell", "lloc": "Valls", "any": 1970},
+              {"text": "Ball", "lloc": "Tarragona", "any": 1985},
+              {"text": "Esborrat", "lloc": "Reus", "any": 1999}],
+}
+POOL = ["Valls", "Tarragona", "Reus", "Sort", "Berga", "Fatarella, la"]
+
+
+# ------------------------------------------------------------------------------------------
+# Quizzes
+# ------------------------------------------------------------------------------------------
+def test_quizzes_only_from_story_sentences():
+    qs = enruc.build_quizzes(STORY, POOL)
+    keys = {q.key for q in qs}
+    assert "S1:lloc:valls" in keys and "S1:lloc:tarragona" in keys
+    assert "S1:any:1970" in keys and "S1:any:1985" in keys
+    assert not any("reus" in k or "1999" in k for k in keys)        # not in the text -> no quiz
+    assert all(not q.sentence.startswith("Imagina") for q in qs)    # skipped opening
+    assert qs[0].kind == "lloc"                                     # places first
+
+
+def test_quiz_options_are_valid_and_deterministic():
+    a = enruc.build_quizzes(STORY, POOL)
+    b = enruc.build_quizzes(STORY, POOL)
+    assert [q.options for q in a] == [q.options for q in b]          # seeded
+    for q in a:
+        assert len(q.options) == 3 and len({enruc.norm(o) for o in q.options}) == 3
+        ans = q.options[q.answer]
+        assert "___" in q.sentence and ans not in q.sentence
+        if q.kind == "lloc":
+            # no wrong option may be in the sentence (it would give the answer away / be ambiguous)
+            assert all(enruc.norm(o) not in enruc.norm(q.sentence) for o in q.options)
+            assert "un lloc" in q.spoken
+        else:
+            assert "un cert any" in q.spoken and all(int(o) <= enruc.CURRENT_YEAR for o in q.options)
+
+
+def test_fix_place_and_vegueria_articles():
+    assert enruc.fix_place("Fatarella, la") == "la Fatarella"
+    assert enruc.fix_place("Espluga, l'") == "l'Espluga"
+    assert enruc.veg_forms("Penedès")["a_veg"] == "al Penedès"
+    assert enruc.veg_forms("Terres de l'Ebre")["de_veg"] == "de les Terres de l'Ebre"
+    assert enruc.veg_forms("Ponent")["a_veg"] == "a Ponent"
+
+
+def test_question_speech_has_sentence_and_letters():
+    q = enruc.build_quizzes(STORY, POOL)[0]
+    s = enruc.question_speech(q)
+    assert s.startswith("Ara una pregunta!") and "un lloc" in s
+    assert "A, " in s and "B, " in s and "C, " in s
+
+
+def test_pick_question_prefers_unsolved():
+    qs = enruc.build_quizzes(STORY, POOL)
+    assert enruc.pick_question(qs, set()) is qs[0]
+    assert enruc.pick_question(qs, {qs[0].key}) is qs[1]
+    assert enruc.pick_question(qs, {q.key for q in qs}) is qs[0]     # all solved: ask again
+    assert enruc.pick_question([], set()) is None
+
+
+# ------------------------------------------------------------------------------------------
+# Tapped answers
+# ------------------------------------------------------------------------------------------
+def test_verdict_and_lines_always_give_the_answer():
+    q = enruc.build_quizzes(STORY, POOL)[0]
+    right = q.options[q.answer]
+    assert enruc.verdict(q.answer, q) == "correct"
+    assert enruc.verdict((q.answer + 1) % 3, q) == "wrong"
+    assert enruc.verdict(enruc.DONT_KNOW, q) == "dont_know"
+    for kind in ("correct", "wrong", "dont_know"):
+        assert right in enruc.verdict_line(kind, q, key="k")
+    assert enruc.verdict_line("wrong", q, key="k").startswith("Bueno... tal")
+
+
+# ------------------------------------------------------------------------------------------
+# Decision on place
+# ------------------------------------------------------------------------------------------
+def test_decide_place_announces_and_is_never_locked():
+    s2 = {"_id": "S2", "title": "Una altra"}
+    r = enruc.decide_place("Alt Pirineu i Aran", "gegant", [STORY, s2], None, key="k")
+    assert r["kind"] == "story" and r["story"] in (STORY, s2) and not r["retell"]
+    assert r["say"].startswith("Has posat el Gegant a l'Alt Pirineu i Aran!")
+    # same key -> same choice (seeded)
+    assert enruc.decide_place("Penedès", "gegant", [STORY, s2], None, key="k")["story"] is r["story"]
+    r = enruc.decide_place("Penedès", "casteller", [], STORY)
+    assert r["kind"] == "story" and r["retell"] and "«Castells de Valls»" in r["say"]
+    r = enruc.decide_place("Ponent", "llibre", [], None)
+    assert r["kind"] == "nothing" and "de llegendes de Ponent" in r["say"]
+
+
+# ------------------------------------------------------------------------------------------
+# Endpoints (MongoDB)
+# ------------------------------------------------------------------------------------------
+@pytest.fixture()
+def api(monkeypatch, tmp_path):
+    """Test DB: 2 vegueries, a kid with NO conquests, STORY (castellers) in Camp de Tarragona."""
+    try:
+        cli = MongoClient("mongodb://localhost:27017", serverSelectionTimeoutMS=500)
+        cli.admin.command("ping")
+    except PyMongoError:
+        pytest.skip("MongoDB not running (docker compose up -d)")
+    import main
+    cli.drop_database(TEST_DB)
+    d = cli[TEST_DB]
+    monkeypatch.setattr(main, "db", d)
+    monkeypatch.setattr(main, "TTS_CACHE", tmp_path / "tts")
+    monkeypatch.setattr(main, "ASSISTANT_LOG", tmp_path / "run" / "decisions.jsonl")
+    monkeypatch.setattr(assistant, "API_KEY", "")          # offline: no AINA calls
+    main.init_db()
+    camp = d.vegueries.insert_one({"name": "Camp de Tarragona"}).inserted_id
+    pen = d.vegueries.insert_one({"name": "Penedès"}).inserted_id
+    d.users.insert_one({"name": "Laia Vilaseca"})
+    d.users.insert_one({"name": "Other"})
+    st = {k: v for k, v in STORY.items() if k != "_id"}
+    sid = d.stories.insert_one({**st, "vegueria_id": camp, "culture_type": "Castellers"}).inserted_id
+    d.stories.insert_one({"title": "Gegants", "content": "Res.", "facts": [], "vegueria_id": camp,
+                          "culture_type": "Gegants"})
+    yield TestClient(main.app), d, {"story": str(sid), "camp": str(camp), "pen": str(pen)}
+    cli.drop_database(TEST_DB)
+
+
+def place(c, veg="Camp de Tarragona", fig="casteller", user="Laia Vilaseca"):
+    """POST /assistant/enruc/place and return the JSON."""
+    return c.post("/assistant/enruc/place", json={"user": user, "vegueria": veg, "figura": fig}).json()
+
+
+def test_hello_and_one_enruc_per_kid(api):
+    c, d, _ = api
+    assert c.get("/assistant/enruc/Laia Vilaseca").json()["say"].startswith("Hola Laia!")
+    c.get("/assistant/enruc/laia vilaseca")
+    c.get("/assistant/enruc/Other")
+    assert d.enruc.count_documents({}) == 2                       # one per kid, never duplicated
+    assert c.get("/assistant/enruc/Ningú").json()["say"] == enruc.HELLO_ANON
+
+
+def test_home_loop_story_question_answer(api):
+    c, d, ids = api
+    # No conquests at all, and still a story: never locked.
+    r = place(c, veg="camp de tarragona")
+    assert r["kind"] == "story" and r["story"]["id"] == ids["story"] and not r["retell"]
+    assert r["say"].startswith("Has posat el Casteller al Camp de Tarragona!")
+    # The figurine picks the culture type: the gegant gets the Gegants story, not STORY.
+    assert place(c, fig="gegant")["story"]["title"] == "Gegants"
+
+    r = c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]}).json()
+    assert r["kind"] == "question" and "answer" not in r["quiz"] and r["say"].startswith("Ara una pregunta!")
+    pending = d.enruc.find_one({})["pending"]["quiz"]
+    assert pending["key"] == r["quiz"]["key"]
+
+    r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": pending["answer"]}).json()
+    assert r["kind"] == "correct" and r["say"].startswith("Iii-haaa")
+    doc = d.enruc.find_one({})
+    assert doc["pending"] is None and pending["key"] in doc["solved"] and doc["stats"]["correct"] == 1
+    assert c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": 0}).json()["kind"] == "no_quiz"
+
+    # Heard -> next placement retells it; the next question is a different (unsolved) one.
+    r = place(c)
+    assert r["kind"] == "story" and r["retell"] and r["story"]["id"] == ids["story"]
+    r = c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]}).json()
+    assert r["quiz"]["key"] != pending["key"]
+    ans = d.enruc.find_one({})["pending"]["quiz"]["answer"]
+    r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": (ans + 1) % 3}).json()
+    assert r["kind"] == "wrong" and r["say"].startswith("Bueno... tal")
+
+
+def test_dont_know_bad_choice_and_moving_drops_question(api):
+    c, d, ids = api
+    c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]})
+    assert c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": 3}).status_code == 422
+    r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": -1}).json()
+    assert r["kind"] == "dont_know" and d.enruc.find_one({})["pending"] is None
+    c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]})
+    place(c, veg="Penedès")                                       # placed elsewhere: question dropped
+    assert d.enruc.find_one({})["pending"] is None
+
+
+def test_no_story_and_bad_input(api):
+    c, _, _ = api
+    r = place(c, veg="Penedès", fig="llibre")
+    assert r["kind"] == "nothing" and "del Penedès" in r["say"]
+    assert place(c, user="Ningú")["kind"] == "no_user"
+    assert c.post("/assistant/enruc/place", json={"user": "Laia Vilaseca", "vegueria": "Penedès",
+                                                  "figura": "drac"}).status_code == 422
