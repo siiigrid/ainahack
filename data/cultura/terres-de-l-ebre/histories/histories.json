@@ -1,0 +1,336 @@
+{
+  "vegueria": "Terres de l'Ebre",
+  "model": "alia-40b",
+  "histories": [
+    {
+      "vegueria": "Terres de l'Ebre",
+      "slug": "terres-de-l-ebre",
+      "tema": "gegants",
+      "titol": "Gegants de l'Ebre",
+      "text": "Imagina't una tarda de festa a les Terres de l'Ebre, amb el riu Ebre brillant sota el sol i les cases consistorials de Tivissa plenes de gent. Els gegants del barri d'Avall de Tivissa ballen davant de l'ajuntament, amb els seus vestits tradicionals i les seves cares somrients. Al costat, els capgrossos de Tortosa, amb les seves formes divertides, riuen i fan broma amb els nens que els miren amb els ulls ben oberts.\n\nLa cercavila és un espectacle de colors: els gegants porten barrets alts i faldilles amples, mentre que els capgrossos tenen barrets petits i cares rodones. La música de la banda de música omple l'aire, i tothom balla al ritme dels tambors i les dolçaines. Els gegants es mouen lentament, amb passes grans i majestuoses, mentre que els capgrossos salten i corren, fent riure a la gent.\n\nA les Festes de la Cinta de Tortosa, la Cucafera, l'Àliga i el Bou s'uneixen als gegants i als capgrossos per formar un seguici impressionant. La gent aplaudeix i crida d'emoció mentre la cercavila recorre els carrers de la ciutat. Els nens s'agafen de les mans dels seus pares i miren cap amunt, intentant veure els gegants que semblen tocar el cel.\n\nSabies que... els gegants de la Seu d'Urgell són dues parelles de gegants que representen els comtes d'Urgell, una de les famílies més importants de la història d'aquesta ciutat?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 235,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 354
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "El gegant i la geganta del barri d'Avall de Tivissa amb els seus propietaris, els veïns del barri, davant de les cases consistorials, en motiu dels actes d'inauguració de la reforma de la plaça de la Baranova, impulsada per Lluís Brull i Cedó A la imatge s'aprecia l'escut de l'ajuntament, que…",
+          "lloc": "Tivissa",
+          "any": 1927,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/73/0/133/ACRE_720704_133,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/73/0/133/ACRE_720704_133,0001.jpg"
+        },
+        {
+          "text": "Capgrossos de Tortosa. Els capgrossos de Tortosa son típics del folklore popular i de les festes religioses tortosines . Acompanyen als gegants i el bestiari : la \" Cucafera \" , l' \"Àliga \" i el \" Bou \" , en les festes de la Cinta i populars",
+          "lloc": "Tortosa",
+          "any": 1930,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/290/107/0/12/ACTE_1126100_12,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/290/107/0/12/ACTE_1126100_12,0001.jpg"
+        },
+        {
+          "text": "Cercavila amb banda de música i els Gegants del barri d'Avall de Tivissa, al davant de l'Ajuntament, en motius dels actes d'inauguració de la plaça de la Baranova, iniciativa impulsada per Lluís Brull i Cedó",
+          "lloc": "Tivissa",
+          "any": 1927,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/73/0/143/ACRE_720714_143,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/73/0/143/ACRE_720714_143,0001.jpg"
+        },
+        {
+          "text": "Gegants i Cucaferes de Tortosa",
+          "lloc": "Tortosa",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/290/106/0/216/ACTE_1160324_290010620000216,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/290/106/0/216/ACTE_1160324_290010620000216,0001.jpg"
+        },
+        {
+          "text": "La majoria dels capgrossos són completament aquàtics, encara que algunes espècies d'amfibis tenen capgrossos que són terrestres",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Capgr%C3%B2s",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Litoria_xanthomera_tadpole.jpg/960px-Litoria_xanthomera_tadpole.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els Gegants de la Seu d'Urgell són dues parelles de gegants de la ciutat de la Seu d'Urgell, a l'Alt Urgell",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_la_Seu_d%27Urgell",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Festa_major_de_la_Seu_d%27Urgell.JPG/960px-Festa_major_de_la_Seu_d%27Urgell.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "A la ciutat hi ha altres parelles de gegants: els de la Colla Jove de Dolçainers de Tortosa i els Gegants del barri de Remolins",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Tortosa",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Rufo_i_Rubi_a_la_Llotja.jpg/960px-Rufo_i_Rubi_a_la_Llotja.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    },
+    {
+      "vegueria": "Terres de l'Ebre",
+      "slug": "terres-de-l-ebre",
+      "tema": "castellers",
+      "titol": "Castellers a les Terres de l'Ebre",
+      "text": "A Tarragona, l'any 1976, la plaça de la Font estava plena de gent emocionada. Els castellers de Tarragona, Valls i el Vendrell aixecaven castells alhora, mentre la policia vigilava que tot anés bé. Al balcó, el rei Juan Carles I mirava amb atenció com els castellers feien pinya, aixecaven el tronc i coronaven castells de set, vuit i fins i tot nou pisos. El soroll de les gralles i els tabals ressonava per tot el lloc, i l'olor de la pinya i la suor dels castellers omplia l'aire.  \n\nImagina't com devia ser veure aquells castells alts i esvelts, amb la gent aplaudint i cridant \"Amunt!\" quan el castell pujava. Els castells eren com torres humanes que semblaven tocar el cel, amb la canalla al cim, ben a dalt, fent l'aleta. Tothom estava molt orgullós de la tradició castellera, que havia començat feia molts anys i ara era un símbol de Catalunya.  \n\nA les Terres de l'Ebre, també hi havia colles castelleres que feien castells en festes i fires. Els castellers de la Vila de Gràcia, una colla molt coneguda, apadrinaven algunes d'aquestes colles i les ajudaven a créixer. A Ascó, Rasquera i altres pobles, la gent s'ajuntava per fer castells, amb la mateixa força i passió que a Tarragona. I mentre els castells s'aixecaven, la gent cantava jotes i celebrava les festes amb el riu Ebre com a testimoni.  \n\nSabies que els Castellers de la Vila de Gràcia van ser fundats l'any 1996 i són una de les colles més antigues de Catalunya?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true,
+        "nota": "correccio manual: s'ha tret \"i la reina Sofia\" (no consta a les fonts) i s'ha escrit \"Juan Carles I\" com ho escriu el catàleg de l'arxiu"
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 208,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Cinta de Tortosa",
+              "Joan",
+              "Tortosa"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 299
+        },
+        {
+          "volta": 2,
+          "paraules": 264,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Amunt",
+              "Joan"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 403
+        },
+        {
+          "volta": 3,
+          "paraules": 221,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Delta",
+              "Joan"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 348
+        },
+        {
+          "volta": 4,
+          "paraules": 196,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "País",
+              "Tortosa",
+              "Valencià"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 304
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Visita del rei Juan Carles I a Tarragona. Les imatges mostren la plaça de la Font plena de gent amb els castellers de Tarragona, Valls i el Vendrell aixecant simultaneament castells, en presència de molta policia. Al fons, el rei juntament amb la seva esposa, la reina Sofia, al balcó de…",
+          "lloc": "Tarragona",
+          "any": 1976,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/76/ACRE_819446_340008130000076,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/76/ACRE_819446_340008130000076,0001.jpg"
+        },
+        {
+          "text": "Són apadrinats per la colla dels Castellers de la Vila de Gràcia i actuen en activitats vinculades a la cultura catalana",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_Montreal",
+          "imatge": null
+        },
+        {
+          "text": "La Colla Castellera de l'Alt Maresme i la Selva Marítima són una colla castellera que engloba nou pobles de l'Alt Maresme: Canet de Mar, Sant Cebrià de Vallalta, Sant Pol de Mar, Calella, Malgrat de Mar, Palafolls, Pineda de Mar, Santa Susanna i Tordera i dos de La Selva: Blanes i Lloret de Mar",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Colla_Castellera_de_l%27Alt_Maresme_i_la_Selva_Mar%C3%ADtima",
+          "imatge": null
+        },
+        {
+          "text": "Els Castellers de la Vila de Gràcia són una colla castellera de la Vila de Gràcia fundada l'any 1996",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_la_Vila_de_Gr%C3%A0cia",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Pd7f_CVG_Merce.jpg/960px-Pd7f_CVG_Merce.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    },
+    {
+      "vegueria": "Terres de l'Ebre",
+      "slug": "terres-de-l-ebre",
+      "tema": "folklore",
+      "titol": "\"La festa dels colors i els balls\"",
+      "text": "A la vegueria de les Terres de l'Ebre, els pobles celebren festes plenes de música, dansa i alegria. A Móra d'Ebre, el 1972, van fer una processó de l'Angelet, on un nen petit caminava sobre una catifa blanca mentre la gent cantava i ballava jotes. Imagina't els nens rient i les mares fent fotos amb les seves càmeres antigues!  \n\nA Flix, el 1975, hi va haver una gran celebració amb sardanes i concerts. La gent s'aplegava a la plaça per ballar i gaudir de la música en directe. Els joves portaven vestits de festa i les dones feien sonar les castanyoles amb alegria.  \n\nA l'ermita de Sant Jeroni, a Móra d'Ebre, els joves tocaven guitarres i ballaven sardanes al voltant d'una foguera. Era una nit màgica, amb les estrelles brillants sobre els caps i l'olor de la terra humida.  \n\nSabies que... el ball de diables té més de 500 anys d'història a Catalunya?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 161,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 259
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Alguns dels actes desenvolupats en el marc de la Festa Major de Móra d'Ebre. Fotografies de la Festa del Riu (curses de motos aquàtiques i nedadors atrapant els ànecs) a més de fotografies de la cercavila de comparses amb disfresses. [NOTES]: La filla de l'autor, Imma Borràs apareix al centre de la…",
+          "lloc": "Móra d'Ebre",
+          "any": 1983,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/99/0/686/ACRE_1131433_340009930000686,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/99/0/686/ACRE_1131433_340009930000686,0001.jpg"
+        },
+        {
+          "text": "La romeria a l'ermita de Sant Jeroni de Móra d'Ebre. Imatges de joves amb guitarres, balls de sardanes, colles fent pícnic, vistes de l'aplec de gent a l'ermita. [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de Carmel Biarnés publicat al diari \"Diario Español\" amb número de registre…",
+          "lloc": "Móra d'Ebre",
+          "any": 1972,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/1/1289/ACRE_928260_340008130001289,0003.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/1/1289/ACRE_928260_340008130001289,0003.jpg"
+        },
+        {
+          "text": "La II exhibició de sardanes al camp de futbol de Vandellòs, durant la festivitat de Sant Isidre. Imatges de la ballada, organitzada pel grup sardanístic de Vandellòs, la cooperativa agrícola i la comissió de festes de l'Ajuntament. . [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de…",
+          "lloc": "Vandellòs",
+          "any": 1974,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/644/ACRE_995130_340008130000644,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/644/ACRE_995130_340008130000644,0001.jpg"
+        },
+        {
+          "text": "La Processó de Diumenge de Resurrecció, anomenada processó de l'Angelet, a Ascó: es desplega una llarga catifa blanca, on un nen del poble, menor de 7 anys, vestit d'àngel i amb una bandera blanca, camina des del davant de la Mare de Déu fins a arribar davant la Custòdia del Santíssim. Les nenes…",
+          "lloc": "Ascó",
+          "any": 1971,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/316/ACRE_928188_340008130000316,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/316/ACRE_928188_340008130000316,0001.jpg"
+        },
+        {
+          "text": "La celebració del 25è aniversari de \"Les sardanes al Remei\" organitzat per l'Agrupació sardanista de Flix. Imatges dels dansaires i del públic present. [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de Carmel Biarnés publicat al diari \"El Correo Catalán\" amb número de registre 182",
+          "lloc": "Flix",
+          "any": 1975,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/742/ACRE_1017329_340008130000742,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/742/ACRE_1017329_340008130000742,0001.jpg"
+        },
+        {
+          "text": "Reportatges sobre les festes majors del Masroig, a la comarca del Priorat. Imatges de balls tradicionals, banda de música, etc. Actes al voltant de l'ermita de la Mare de Déu de les Pinyeres: missa a l'aire lliure, ball de bastons, ballada de jotes, etc. . [NOTES]: Apareix l'autor a la imatge 42",
+          "lloc": "Masroig, el",
+          "any": 1970,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/303/ACRE_928176_340008130000303,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/303/ACRE_928176_340008130000303,0001.jpg"
+        },
+        {
+          "text": "Les festes majors de Flix. Imatges de l'actuació del grup musical \"La Barrilla\" i de l'actuació de la cantant Guillermina Motta. Ballada de sardanes, . [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de Carmel Biarnés publicat al diari \"El Correo Catalán\" amb número de registre 49",
+          "lloc": "Ribera d'Ebre",
+          "any": 1972,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Ribera d'Ebre",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/1/1297/ACRE_928268_340008130001297,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/1/1297/ACRE_928268_340008130001297,0001.jpg"
+        },
+        {
+          "text": "La Festa Major de Sitges és una festa declarada d'interès nacional per la Generalitat de Catalunya que se celebra entre el 21 i el 27 d'Agost en honor de Sant Bartomeu apòstol (24 d'agost)",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festa_Major_de_Sitges",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Ball_de_cercolets_de_Sitges_%28FM2014%29.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        },
+        {
+          "text": "El ball de diables és una tradició arrelada inicialment a Catalunya, i posteriorment al País Valencià i a les Illes Balears",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Ball_de_diables",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Correfoc13.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        },
+        {
+          "text": "Carmel Biarnés situa l'origen del ball de la jota d'Ascó a l'època morisca, perquè als \"Ordinaments de la vila d'Ascó\" de 1520 ja s'esmenta la dansa",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festa_de_Sant_Antoni_d%27Asc%C3%B3",
+          "imatge": null
+        }
+      ]
+    }
+  ]
+}

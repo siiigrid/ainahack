@@ -1,0 +1,105 @@
+{
+  "vegueria": "Penedès",
+  "slug": "penedes",
+  "comarques": [
+    "Alt Penedès",
+    "Anoia",
+    "Baix Penedès",
+    "Garraf"
+  ],
+  "introduccio": "Vinyes, cava i la festa major més famosa: a Vilafranca els castells pugen fins a deu pisos i els gegants, els nans i el drac ballen davant de la basílica. I a Vilanova, un carnaval amb guerra de caramels!",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 2219,
+      "fotografies_aptes_infants": 1001,
+      "destacats": 80,
+      "articles_wikipedia": 24,
+      "curiositats": 120,
+      "municipis_top": [
+        "Vilafranca del Penedès",
+        "Alt Penedès",
+        "Vilanova i la Geltrú",
+        "Bisbal del Penedès, la",
+        "Baix Penedès",
+        "Sant Sadurní d'Anoia",
+        "Arboç, l'",
+        "Sitges",
+        "Igualada",
+        "Llorenç del Penedès"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 6864,
+      "fotografies_aptes_infants": 4570,
+      "destacats": 80,
+      "articles_wikipedia": 13,
+      "curiositats": 115,
+      "municipis_top": [
+        "Vilafranca del Penedès",
+        "Alt Penedès",
+        "Vilanova i la Geltrú",
+        "Arboç, l'",
+        "Tarragona",
+        "Vendrell, el",
+        "Tarragonès",
+        "Baix Penedès",
+        "Bisbal del Penedès, la",
+        "Sant Sadurní d'Anoia"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 14513,
+      "fotografies_aptes_infants": 11374,
+      "destacats": 80,
+      "articles_wikipedia": 46,
+      "curiositats": 120,
+      "municipis_top": [
+        "Vilafranca del Penedès",
+        "Alt Penedès",
+        "Sant Sadurní d'Anoia",
+        "Gelida",
+        "Igualada",
+        "Vilanova i la Geltrú",
+        "Garraf",
+        "Arboç, l'",
+        "Barcelona",
+        "Sitges"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 13418,
+        "danses-i-musica": 2060,
+        "foc-i-diables": 1225,
+        "bestiari": 824
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "vegueria": "Penedès",
+  "slug": "penedes",
+  "comarques": [
+    {
+      "codi": "03",
+      "nom": "Alt Penedès",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "06",
+      "nom": "Anoia",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "12",
+      "nom": "Baix Penedès",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "17",
+      "nom": "Garraf",
+      "tipus": "comarca"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 2219,
+      "anys": [
+        1801,
+        2003
+      ],
+      "municipis_top": [
+        {
+          "nom": "Vilafranca del Penedès",
+          "items": 1437
+        },
+        {
+          "nom": "Alt Penedès",
+          "items": 1316
+        },
+        {
+          "nom": "Vilanova i la Geltrú",
+          "items": 379
+        },
+        {
+          "nom": "Bisbal del Penedès, la",
+          "items": 200
+        },
+        {
+          "nom": "Baix Penedès",
+          "items": 198
+        },
+        {
+          "nom": "Sant Sadurní d'Anoia",
+          "items": 108
+        },
+        {
+          "nom": "Arboç, l'",
+          "items": 92
+        },
+        {
+          "nom": "Sitges",
+          "items": 77
+        },
+        {
+          "nom": "Igualada",
+          "items": 75
+        },
+        {
+          "nom": "Llorenç del Penedès",
+          "items": 15
+        },
+        {
+          "nom": "Catalunya",
+          "items": 11
+        },
+        {
+          "nom": "Vendrell, el",
+          "items": 9
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "alt penedes": 1369,
+        "garraf": 359,
+        "Alt Penedès": 201,
+        "Baix Penedès": 116,
+        "Garraf": 94,
+        "anoia": 43,
+        "Anoia": 37
+      }
+    },
+    "castellers": {
+      "items": 6864,
+      "anys": [
+        1860,
+        2006
+      ],
+      "municipis_top": [
+        {
+          "nom": "Vilafranca del Penedès",
+          "items": 4384
+        },
+        {
+          "nom": "Alt Penedès",
+          "items": 3042
+        },
+        {
+          "nom": "Vilanova i la Geltrú",
+          "items": 859
+        },
+        {
+          "nom": "Arboç, l'",
+          "items": 548
+        },
+        {
+          "nom": "Tarragona",
+          "items": 321
+        },
+        {
+          "nom": "Vendrell, el",
+          "items": 241
+        },
+        {
+          "nom": "Tarragonès",
+          "items": 213
+        },
+        {
+          "nom": "Baix Penedès",
+          "items": 81
+        },
+        {
+          "nom": "Bisbal del Penedès, la",
+          "items": 62
+        },
+        {
+          "nom": "Sant Sadurní d'Anoia",
+          "items": 51
+        },
+        {
+          "nom": "Igualada",
+          "items": 49
+        },
+        {
+          "nom": "Barcelonès",
+          "items": 44
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "alt penedes": 4106,
+        "Alt Penedès": 1024,
+        "Baix Penedès": 773,
+        "garraf": 740,
+        "Garraf": 169,
+        "anoia": 34,
+        "Anoia": 18
+      }
+    },
+    "folklore": {
+      "items": 14513,
+      "anys": [
+        1872,
+        2008
+      ],
+      "municipis_top": [
+        {
+          "nom": "Vilafranca del Penedès",
+          "items": 9302
+        },
+        {
+          "nom": "Alt Penedès",
+          "items": 8103
+        },
+        {
+          "nom": "Sant Sadurní d'Anoia",
+          "items": 1404
+        },
+        {
+          "nom": "Gelida",
+          "items": 1398
+        },
+        {
+          "nom": "Igualada",
+          "items": 872
+        },
+        {
+          "nom": "Vilanova i la Geltrú",
+          "items": 241
+        },
+        {
+          "nom": "Garraf",
+          "items": 135
+        },
+        {
+          "nom": "Arboç, l'",
+          "items": 128
+        },
+        {
+          "nom": "Barcelona",
+          "items": 93
+        },
+        {
+          "nom": "Sitges",
+          "items": 89
+        },
+        {
+          "nom": "Barcelonès",
+          "items": 73
+        },
+        {
+          "nom": "Maresme",
+          "items": 72
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 13418,
+        "danses-i-musica": 2060,
+        "foc-i-diables": 1225,
+        "bestiari": 824
+      },
+      "comarques": {
+        "alt penedes": 11516,
+        "Alt Penedès": 1498,
+        "anoia": 839,
+        "Garraf": 188,
+        "Anoia": 183,
+        "garraf": 152,
+        "Baix Penedès": 137
+      }
+    }
+  }
+}

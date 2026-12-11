@@ -1,0 +1,367 @@
+{
+  "vegueria": "Ponent",
+  "model": "alia-40b",
+  "histories": [
+    {
+      "vegueria": "Ponent",
+      "slug": "ponent",
+      "tema": "gegants",
+      "titol": "Gegants de Ponent",
+      "text": "Imagina't una tarda de festa major a Cervera, on els gegants Negre, Guillem i Almodis surten de l'ajuntament i es dirigeixen cap al carrer de Santa Anna. Al seu costat, tres portaestendards amb l'escut de la ciutat brodat obren pas a la comitiva. La gent s'aplega als carrers per veure la cercavila, i els nens corren al costat dels gegants, emocionats. \n\nA Mollerussa, l'any 1980, els gegants Lo Pagès i la Pagesa Vella ballen al Mercadal, acompanyats per la banda de música. Els capgrossos, amb les seves cares divertides, fan riure als més petits, mentre els pintors Borràs Farràs i Ollé Pinell els observen amb admiració. \n\nA Balaguer, la Trobada de Gegants es converteix en una tradició cada dos anys, on colles d'arreu es reuneixen per celebrar la festa. Els gegants de Manlleu, apadrinats pels Gegants de l'Agrupació de Colles Geganteres de Catalunya, ballen al so de la gralla i el timbal. A Tàrrega, el 1988, les colles sardanistes desfilen pels carrers, i els gegants i capgrossos acompanyen la festa amb la seva presència alegre.\n\nSabies que... la Geganta de Cervera, Almodis, va ser una de les figures més estimades durant la Festa Major de 1910?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "afirmacions_no_documentades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 200,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": true
+          },
+          "tokens": 330
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Gegants de Cervera (Negre, Guillem i Almodis) i capgrossos desfilant per la plaça de la Universitat en direcció al carrer de Santa Anna amb motiu de la celebració de la Festa Major, precedits per tres portaestendards amb un pany amb l'escut de la ciutat brodat; a la dreta de la imatge, el tendall…",
+          "lloc": "Cervera",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2702/ANC_537136_397327.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2702/ANC_537136_397327.jpg"
+        },
+        {
+          "text": "Banda de música tocant al carrer amb motiu de la benedicció de la bandera de la Guàrdia Civil durant la Festa Major. En segon pla, la Geganta de Cervera, dita Almodis. A la placa de vidre positiva una inscripció manuscrita diu: \"1910. Set. Cervera. Festa Major. Benedicció de la bandera de la G.C",
+          "lloc": "Cervera",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2674/ANC_535969_396181.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2674/ANC_535969_396181.jpg"
+        },
+        {
+          "text": "Infants amb bicicleta a la plaça Manuel Bertrand; discurs de l'alcalde Magí Carné des del balcó de l'Ajuntament amb les banderes i faldons; fotografies de la plaça des del balcó de l'Ajuntament, gegants al mig de la plaça, gent amb paraigües a la plaça; xaranga tocant; els regidors Josep Grau,…",
+          "lloc": "Mollerussa",
+          "any": 1980,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla d'Urgell",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/2/0/67/ACPU_495780_67,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/2/0/67/ACPU_495780_67,0001.jpg"
+        },
+        {
+          "text": "Cercavila pel c/ Ferrer i Busquets amb les colles sardanistes, la junta de l'Agrupació sardanista de Mollerussa, els gegants i cap grossos, banda musical, pla general de l'antic camp de futbol (ctra N-II), retrats de grup dels balladors de les colles",
+          "lloc": "Mollerussa",
+          "any": 1953,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla d'Urgell",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/8/ACPU_1139796_8,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/8/ACPU_1139796_8,0001.jpg"
+        },
+        {
+          "text": "Els pintors Francesc Borràs Farràs i Antoni Ollé Pinell acompanyats dels gegants \"Lo Pagès\" i la \"Pagesa vella\"",
+          "lloc": "Balaguer",
+          "any": 1930,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Noguera",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/200/100/3/3182/ACN_442312_200010030003182.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/200/100/3/3182/ACN_442312_200010030003182.jpg"
+        },
+        {
+          "text": "El capgròs \"El Gordo\" durant la ballada de gegants i capgrossos de la festa major del Sant Crist, al Mercadal",
+          "lloc": "Balaguer",
+          "any": 1985,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Noguera",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/200/100/3/3214/ACN_445378_200010030003214.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/200/100/3/3214/ACN_445378_200010030003214.jpg"
+        },
+        {
+          "text": "Trobada de Gegants a Tàrrega amb els de Manlleu, Tàrrega i Collbató, entre d'altres",
+          "lloc": "Tàrrega",
+          "any": 1988,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8256/ANC_1070596_908256,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8256/ANC_1070596_908256,0001.jpg"
+        },
+        {
+          "text": "La presentació i bateig dels gegants va ser apadrinada pels Gegants de l'Agrupació de Colles Geganteres de Catalunya, que aquell any 2007 portaven la colla de Sant Joan Despí",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Sana%C3%BCja",
+          "imatge": null
+        },
+        {
+          "text": "Cada dos anys organitzen la trobada de gegants Biennal de Gegants i Capgrossos Ciutat de Balaguer",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Balaguer",
+          "imatge": null
+        },
+        {
+          "text": "Són portats per la Colla de Geganters i Grallers de Vilanova de Bellpuig, que també tenen un grup de capgrossos",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Vilanova_de_Bellpuig",
+          "imatge": null
+        }
+      ]
+    },
+    {
+      "vegueria": "Ponent",
+      "slug": "ponent",
+      "tema": "castellers",
+      "titol": "El castell que va pujar al cel de Balaguer",
+      "text": "Imagina't la plaça plena de gent, amb el soroll de les gralles i el repic dels tambors. És la festa major del Sant Crist, i avui els Castellers de Lleida han vingut a fer una actuació al Pont Nou. Els nens s'agafen fort a les mans mentre la pinya es forma amb els veïns, formant una gran base de gent que canta i crida. El tronc del castell comença a pujar, pis a pis, com si volgués tocar el cel blau de les Garrigues.\n\nEls grallers fan sonar la música amb força, i els enxanetes pugen amb valentia fins a dalt de tot. Tothom aguanta la respiració mentre el castell es forma, amb els dosos, els acotxadors i l'enxaneta que fa l'aleta amb un crit de alegria. El castell es descarrega amb èxit, i la plaça esclata en aplaudiments i crits de celebració. És un moment màgic, ple de tradició i esforç compartit.\n\nSabies que... els Castellers de Lleida van ser fundats l'any 1995, i la seva primera actuació va ser al Pont Nou de Balaguer durant la festa major del Sant Crist?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "afirmacions_no_documentades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 266,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Paeria"
+            ],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": false
+          },
+          "tokens": 389
+        },
+        {
+          "volta": 2,
+          "paraules": 147,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Aire",
+              "Volar"
+            ],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": false
+          },
+          "tokens": 238
+        },
+        {
+          "volta": 3,
+          "paraules": 184,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [
+              "1998"
+            ],
+            "noms_no_verificats": [
+              "Marraco"
+            ],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [
+              "A Arbeca, els castellers fan pinya amb els veïns, i a Lleida, els Castellers de Lleida van",
+              "Sabies que els castellers de Lleida van fer el primer castell de vuit a la vegueria de Pon"
+            ],
+            "ok": false
+          },
+          "tokens": 283
+        },
+        {
+          "volta": 4,
+          "paraules": 193,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": true
+          },
+          "tokens": 265
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Actuació castellera al Pont Nou amb motiu de la festa major del Sant Crist",
+          "lloc": "Balaguer",
+          "any": 1991,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Noguera",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/200/100/3/3354/ACN_445975_200010030003354.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/200/100/3/3354/ACN_445975_200010030003354.jpg"
+        },
+        {
+          "text": "Una diada castellera sol convocar-se a la plaça o carrer més important o emblemàtic del poble o ciutat on s'organitza l'actuació, habitualment on hi té la seu l'ajuntament",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Places_i_diades_castelleres",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Pilar_de_5.JPG/960px-Pilar_de_5.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els Castellers de Lleida són una colla castellera de Lleida fundada l'any 1995",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_Lleida",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Pla%C3%A7a_de_Braus_de_Tarragona_-_Concurs_2012_-_Castellers_de_Lleida._3_de_8_-_01.jpg/960px-Pla%C3%A7a_de_Braus_de_Tarragona_-_Concurs_2012_-_Castellers_de_Lleida._3_de_8_-_01.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els Castellers de l'Hospitalet va ser una colla castellera de l'Hospitalet de Llobregat, al Barcelonès fundada l'any 1996 i dissolta el 2005",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_l%27Hospitalet",
+          "imatge": null
+        }
+      ]
+    },
+    {
+      "vegueria": "Ponent",
+      "slug": "ponent",
+      "tema": "folklore",
+      "titol": "Festa Major a Cervera!",
+      "text": "A la vila de Cervera, l'any 1910, la gent es va reunir per celebrar la Festa Major amb balls i música. Imagina't els carrers plens de vida, amb la multitud seguint la desfilada dels Cors Clavé i l'Orfeó Gracienc. Els balladors movien els peus amb força, fent sonar les sardanes que omplien l'aire de música alegre. A la plaça, les rotllanes de gent giraven al ritme de la cobla, mentre el sol brillava sobre els camps de la vegueria de Ponent.\n\nA la mateixa època, a Tàrrega, la creu de terme del segle XVI era testimoni de les danses tradicionals. Les noies de la colla l'Anella d'Urgell ballaven jotes, amb els seus vestits plens de colors vius, mentre la gent les aplaudia des de la plaça. La festa era una barreja de tradició i alegria, amb els gegants i les bèsties de festa que feien riure als més petits.\n\nA Lleida, la Festa Major era tot un espectacle. Els sardanistes ballaven al parc municipal, amb la cobla juvenil de Bellpuig i la cobla de Tàrrega tocant juntes. La música sonava forta, com si la ciutat sencera ballés. A la Fira de Sant Miquel, la gent mirava els productes agraris i la maquinària agrícola, mentre els nens corrien entre les parades.\n\nSabies que... la creu de terme de Tàrrega, del segle XVI, és una de les més ben conservades de la vegueria de Ponent?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 238,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 343
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Multitud seguint la desfilada de l'Orfeó Gracienc pels carrers de la vila a la qual va anar amb motiu de la celebració de la seva Festa Major, a la que també van participar els Cors Clavé. A la placa de vidre positiva una nota manuscrita diu: \"1910. Set. Cervera. Festa Major. L'Orfeó Gracienc\"",
+          "lloc": "Cervera",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2681/ANC_537020_397239.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2681/ANC_537020_397239.jpg"
+        },
+        {
+          "text": "Reproducció, a partir d'una làmina, de la imatge d'un fragment de la base de la creu de teme, amb la figura central d'un àngel, amb un drac als peus, i les figures laterals de dues noies a les que sembla protegir; la creu de terme de la plaça Major de Tàrrega és obra de l'escultor Pere Joan",
+          "lloc": "Tàrrega",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2777/ANC_537975_398182.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2777/ANC_537975_398182.jpg"
+        },
+        {
+          "text": "Multitud seguint la desfilada dels Cors Clavé pels carrers de la vila a la qual van anar amb motiu de la celebració de la seva Festa Major, a la que també va participar l'Orfeó Gracienc. A la placa de vidre positiva una nota manuscrita diu: \"1910. Set. Cervera. Festa Major. Coros de Clavé\"",
+          "lloc": "Cervera",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2682/ANC_537035_397238.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2682/ANC_537035_397238.jpg"
+        },
+        {
+          "text": "Pla general dels sardanistes al parc municipal (c/ Tarragona), cobla juvenil de Bellpuig, dinar popular a l'arbreda del parc, pla general de les rotllanes a la pista de la SCR l'Amistat (c/ Ferrer i Busquets), la cobla juvenil de Bellpuig i la cobla deTàrrega tocant juntes",
+          "lloc": "Mollerussa",
+          "any": 1985,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla d'Urgell",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/43/ACPU_1160119_43,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/43/ACPU_1160119_43,0001.jpg"
+        },
+        {
+          "text": "Assistents a la misa de sardanistes a la parròquia de Sant Jaume de Mollerussa, la pubilla Maria del Carme Ferrer i Bosch i altres balladores de la colla l'Anella d'Urgell a la porta de l'Ajutament de Mollerussa",
+          "lloc": "Mollerussa",
+          "any": 1970,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla d'Urgell",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/19/ACPU_1143120_19,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/19/ACPU_1143120_19,0001.jpg"
+        },
+        {
+          "text": "La visita de Jordi Pujol, president de la Generalitat, acompanyat d'altres personalitats polítiques, a la Fira de Sant Miquel de Lleida, en la qual s'ofereixen productes agraris i maquinària agrícola",
+          "lloc": "Lleida",
+          "any": 1980,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/180/0/271/ANC_641551_704271,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/180/0/271/ANC_641551_704271,0001.jpg"
+        },
+        {
+          "text": "Un capellà instal·lat en un púlpit muntat a una plaça de la vida, adreçant-se als vilatans que l'envolten asseguts en cadires; a la dreta de la imatge, un escenari ocupat per una cobla",
+          "lloc": "Vilagrassa",
+          "any": 1916,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2724/ANC_538273_398480.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2724/ANC_538273_398480.jpg"
+        },
+        {
+          "text": "Valeri Serra i Boldú (Castellserà, l'Urgell, 1875 - Barcelona, 1938) ha estat un dels més destacats estudiosos del folklore català i el seu treball publicat ha permès la salvació d'una part important del llegat cultural popular de les terres de parla catalana",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Valeri_Serra_i_Bold%C3%BA",
+          "imatge": null
+        },
+        {
+          "text": "La Festa Major de Solsona és una festa tradicional i popular que se celebra a la ciutat de Solsona, capital de la comarca del Solsonès, durant la festivitat de la Mare de Déu del Claustre, patrona de Solsona",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festa_Major_de_Solsona",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Festa_Major_de_Solsona_-_Nans.JPG/960px-Festa_Major_de_Solsona_-_Nans.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "La jota pot presentar-se com a peça ballada, cantada o instrumental",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Jota",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/4/43/Arag%C3%B3n._La_jota%2C_por_Joaqu%C3%ADn_Sorolla.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        }
+      ]
+    }
+  ]
+}

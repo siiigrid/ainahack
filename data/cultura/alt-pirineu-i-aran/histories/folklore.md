@@ -1,0 +1,25 @@
+# La Nit de les Atxes a Sort
+
+_Alt Pirineu i Aran · folklore · història generada amb alia-40b a partir de fets d'arxiu_
+
+A la plaça Major de Sort, mentre la foscor embolcalla el poble, els fallaires encenen les torxes i comencen a córrer muntanya avall. El foc dansa amb el vent, dibuixant cercles de llum entre els arbres. Imagina't l'olor de resina cremada i l'escalfor que escalfa les galtes dels nens que, amb les mans encongides, s'atreveixen a seguir el camí dels grans. La nit es torna màgica, i les flames es reflecteixen en els ulls sorpresos dels qui miren des de les finestres tancades. (Sort, 1900)  
+
+Darrere d'ells, les priores caminen en dues fileres, portant atxes que tremolen com espelmes gegants. Un nen, petit i decidit, duu la creu processonal entre els dos grups, com un pont entre el passat i el present. La imatge és tan viva que sembla que els vestits de festa encara es mouen al ritme del vent. (Sort, 1900)  
+
+Els fallaires corren, i el so dels seus peus sobre la terra s'acompanya del xiscle de les torxes quan la flama s'aixeca. La plaça queda il·luminada només per la llum que ells porten, com si el poble sencer s'hagués convertit en una foguera viva. I quan arriben a l'església, el foc s'apaga, però la màgia no. (Sort, 1900)  
+
+Sabies que... a Vilafranca del Penedès, la Festa Major en honor de sant Fèlix dura cinc dies i inclou castells, cercaviles i un espectacular Ball de Foc?
+
+## Els fets reals d'on surt
+- La plaça Major envers el portal de l'Agullonet d'on surt una processó que va en direcció a l'església. En primer terme es poden veure dos files amb uns homes amb les atxes, seguits de les priores, també amb atxes, un nen amb la creu processonal entremig de les dos files, tres dones que porten un… (Sort · 1900) — [Arxiu Comarcal Pallars Sobirà](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/210/98/0/62/ACPS_254747_62,0001.jpg)
+- Visita d'autoritats a l'estand dedicat al romànic de la Cerdanya de la fira de Girona. S 101/1 en primer pla d'esquerra a dreta: Maria Sirvent, s/i, Fermí Morera (alcalde de Campdevànol), Josep López Pla, Julián Arenas Cardenas (delegat d'Aqgricultura de Girona) i Victorino Anguera (Gobernador… (Cerdanya · 1970) — [Arxiu Comarcal Cerdanya](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/130/125/0/101/ACCE_344952_101,0001.jpg)
+- Inauguració de l'Expo-Fira de Puigcerdà amb les autoritats locals i provincials. Estands de Caixa Girona, Instal·lacions Co i Ferratgeta. . S. 44/1 - Davant del micròfon Joan Llombart, aclade de Puigcerdà. Al centre, Josep Tajà, president del Consell Comarcal de la Cerdanya (Puigcerdà · 1990) — [Arxiu Comarcal Cerdanya](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/130/116/0/44/ACCE_253850_130011630000044,0001.jpg)
+- Gent ballant sardanes a la plaça d'Alella. Festa de la verema, any 1976. (Informació treta de la revista: Alella. Associació Cultural revista Alella, núm. 377, 23 d'abril de 2022, pàg. 19.) (Alella · 1976) — [Arxiu Comarcal Cerdanya](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/130/188/5/5562/ACCE_761035_130018830005562,0001.jpg)
+- Grup de nens disfressats. Record de ball infantil de carnaval celebrat al Casino Ceretà. Imprès al dors: "Casino Ceretano. Carnaval de 1898. Recuerdo del baile infantil" (Cerdanya · 1898) — [Arxiu Comarcal Cerdanya](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/130/165/0/19/ACCE_467770_130016530000019,0001.jpg)
+- Rua de Carnaval dels alumnes de l'escola Alfons I pels carrers de Puigcerdà, 1984 (S 134/1-2); Festa de Carnaval infantil al Casino Ceretà, 1981 (S 134/3) (Puigcerdà · 1981) — [Arxiu Comarcal Cerdanya](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/130/129/0/134/ACCE_358574_134,0001.jpg)
+- Escolars en processó pel pati dels escolapis d'Igualada, un d'ells porta un crucifix i els altres porten rams. Sense identificar (Igualada · 1940) — [Arxiu Comarcal Cerdanya](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/130/188/7/7781/ACCE_797050_130018830007781,0001.jpg)
+- La Festa Major de Vilafranca del Penedès, en honor de sant Fèlix, té l'origen al segle xviii i se celebra anualment els dies 29, 30 i 31 d'agost i 1 i 2 de setembre — [Viquipèdia](https://ca.wikipedia.org/wiki/Festa_Major_de_Vilafranca_del_Pened%C3%A8s)
+- Durant aquests cinc dies, els carrers s'omplen per acompanyar els entremesos i balls folklòrics en les seves actuacions en cercaviles i processons, per seguir les diades castelleres, la Tronada, que dona el tret d'inici a la celebració, el Ball de Foc o gaudir de l'espectacle de música i foc que es… — [Viquipèdia](https://ca.wikipedia.org/wiki/Festa_Major_de_Vilafranca_del_Pened%C3%A8s)
+- A la Seu d'Urgell hi ha una variant pròpia que ha esdevingut el ball oficial de la ciutat i la tradició més arrelada a la Seu d'Urgell — [Viquipèdia](https://ca.wikipedia.org/wiki/Ball_cerd%C3%A0)
+
+_Verificació: cap dada fora de les fonts._

@@ -1,0 +1,93 @@
+{
+  "vegueria": "Terres de l'Ebre",
+  "slug": "terres-de-l-ebre",
+  "comarques": [
+    "Baix Ebre",
+    "Montsià",
+    "Ribera d'Ebre",
+    "Terra Alta"
+  ],
+  "introduccio": "El riu Ebre marca el ritme: llaguts que pujaven i baixaven el riu, jotes cantades a plena veu, les Festes de la Cinta de Tortosa i tradicions compartides amb el País Valencià.",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 93,
+      "fotografies_aptes_infants": 7,
+      "destacats": 7,
+      "articles_wikipedia": 21,
+      "curiositats": 60,
+      "municipis_top": [
+        "Capçanes",
+        "Ribera d'Ebre",
+        "Móra d'Ebre",
+        "Tivissa",
+        "Tortosa"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 62,
+      "fotografies_aptes_infants": 35,
+      "destacats": 3,
+      "articles_wikipedia": 16,
+      "curiositats": 42,
+      "municipis_top": [
+        "Tarragona",
+        "Ascó",
+        "Rasquera"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 9770,
+      "fotografies_aptes_infants": 7123,
+      "destacats": 80,
+      "articles_wikipedia": 43,
+      "curiositats": 120,
+      "municipis_top": [
+        "Ascó",
+        "Móra d'Ebre",
+        "Ribera d'Ebre",
+        "Fatarella, la",
+        "Tivissa",
+        "Torre de l'Espanyol, la",
+        "Espluga de Francolí, l'",
+        "Vimbodí",
+        "Tortosa",
+        "Ampolla, l'"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 9194,
+        "danses-i-musica": 1579,
+        "foc-i-diables": 537,
+        "bestiari": 66
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

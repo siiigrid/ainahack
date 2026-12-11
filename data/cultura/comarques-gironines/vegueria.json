@@ -1,0 +1,108 @@
+{
+  "vegueria": "Comarques Gironines",
+  "slug": "comarques-gironines",
+  "comarques": [
+    "Alt Empordà",
+    "Baix Empordà",
+    "Garrotxa",
+    "Gironès",
+    "Pla de l'Estany",
+    "Ripollès",
+    "Selva"
+  ],
+  "introduccio": "Terra de sardanes i de cobles, de processons misterioses com la de Verges, amb la dansa de la mort, i de gegants que surten a ballar per les fires d'Olot i de Girona.",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 1484,
+      "fotografies_aptes_infants": 1064,
+      "destacats": 80,
+      "articles_wikipedia": 38,
+      "curiositats": 120,
+      "municipis_top": [
+        "Bisbal d'Empordà, la",
+        "Figueres",
+        "Olot",
+        "Banyoles",
+        "Girona",
+        "Vilafant",
+        "Navata",
+        "Roses",
+        "Cabanes",
+        "Castelló d'Empúries"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 275,
+      "fotografies_aptes_infants": 191,
+      "destacats": 80,
+      "articles_wikipedia": 17,
+      "curiositats": 120,
+      "municipis_top": [
+        "Figueres",
+        "Bisbal d'Empordà, la",
+        "Tàrrega",
+        "Jonquera, la",
+        "Banyoles",
+        "Cruïlles, Monells i Sant Sadurní de l'Heura",
+        "Alt Empordà",
+        "Garriguella",
+        "Terrades",
+        "Agullana"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 15521,
+      "fotografies_aptes_infants": 8523,
+      "destacats": 80,
+      "articles_wikipedia": 64,
+      "curiositats": 120,
+      "municipis_top": [
+        "Bisbal d'Empordà, la",
+        "Figueres",
+        "Banyoles",
+        "Cruïlles, Monells i Sant Sadurní de l'Heura",
+        "Ripoll",
+        "Girona",
+        "Torroella de Fluvià",
+        "Roses",
+        "Portbou",
+        "Castelló d'Empúries"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 12558,
+        "danses-i-musica": 3519,
+        "bestiari": 854,
+        "foc-i-diables": 476
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

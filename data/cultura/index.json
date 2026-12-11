@@ -1,0 +1,625 @@
+{
+  "projecte": "Diari de viatge cultural de Catalunya per a infants",
+  "idioma": "ca",
+  "estructura": "data/cultura/<vegueria>/<tema>/",
+  "temes": {
+    "gegants": "Gegants i capgrossos",
+    "castellers": "Castells i colles castelleres",
+    "folklore": "Folklore, festes i tradicions"
+  },
+  "fonts": [
+    {
+      "nom": "Arxius en Línia (Departament de Cultura, Generalitat de Catalunya)",
+      "us": "fotografies històriques i les seves descripcions de catàleg"
+    },
+    {
+      "nom": "Viquipèdia en català",
+      "llicencia": "CC BY-SA",
+      "us": "textos explicatius i imatges"
+    }
+  ],
+  "vegueries": {
+    "Alt Pirineu i Aran": {
+      "slug": "alt-pirineu-i-aran",
+      "comarques": [
+        "Alta Ribagorça",
+        "Alt Urgell",
+        "Cerdanya",
+        "Pallars Jussà",
+        "Pallars Sobirà",
+        "Aran"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 330,
+          "fotografies_aptes_infants": 244,
+          "destacats": 44,
+          "articles_wikipedia": 37,
+          "curiositats": 120,
+          "municipis_top": [
+            "Vall d'Aran",
+            "Sort",
+            "Andorra",
+            "Japó",
+            "Alp",
+            "Puigcerdà",
+            "Llavorsí",
+            "Rialp",
+            "Vilaller",
+            "Illes Canàries"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 57,
+          "fotografies_aptes_infants": 33,
+          "destacats": 9,
+          "articles_wikipedia": 19,
+          "curiositats": 58,
+          "municipis_top": [
+            "Sort",
+            "Alt Àneu",
+            "Alemanya"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 4380,
+          "fotografies_aptes_infants": 1355,
+          "destacats": 80,
+          "articles_wikipedia": 72,
+          "curiositats": 120,
+          "municipis_top": [
+            "Sort",
+            "Puigcerdà",
+            "Rialp",
+            "Bellver de Cerdanya",
+            "Llavorsí",
+            "Soriguera",
+            "Andorra",
+            "Alins de Vallferrera",
+            "Tírvia",
+            "França"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 3466,
+            "danses-i-musica": 1059,
+            "bestiari": 103,
+            "foc-i-diables": 99
+          }
+        }
+      }
+    },
+    "Barcelona": {
+      "slug": "barcelona",
+      "comarques": [
+        "Baix Llobregat",
+        "Barcelonès",
+        "Maresme",
+        "Vallès Occidental",
+        "Vallès Oriental"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 2879,
+          "fotografies_aptes_infants": 2306,
+          "destacats": 80,
+          "articles_wikipedia": 32,
+          "curiositats": 120,
+          "municipis_top": [
+            "Barcelona",
+            "Sabadell",
+            "Matadepera",
+            "Sant Feliu de Llobregat",
+            "Terrassa",
+            "Sant Celoni",
+            "Granollers",
+            "Calella",
+            "Sant Vicenç dels Horts",
+            "Vilassar de Dalt"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 2289,
+          "fotografies_aptes_infants": 1908,
+          "destacats": 80,
+          "articles_wikipedia": 17,
+          "curiositats": 120,
+          "municipis_top": [
+            "Barcelona",
+            "Terrassa",
+            "Sant Feliu de Llobregat",
+            "Gavà",
+            "Cerdanyola del Vallès",
+            "Santa Coloma de Gramenet",
+            "Esparreguera",
+            "Sant Vicenç dels Horts",
+            "Granollers",
+            "Vallirana"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 27854,
+          "fotografies_aptes_infants": 18127,
+          "destacats": 80,
+          "articles_wikipedia": 67,
+          "curiositats": 120,
+          "municipis_top": [
+            "Barcelona",
+            "Sant Feliu de Llobregat",
+            "Vallirana",
+            "Sabadell",
+            "Sant Joan Despí",
+            "Casa dels Canonges.)",
+            "Granollers",
+            "Sant Boi de Llobregat",
+            "Molins de Rei",
+            "Cervelló"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 24398,
+            "danses-i-musica": 3510,
+            "foc-i-diables": 881,
+            "bestiari": 549
+          }
+        }
+      }
+    },
+    "Camp de Tarragona": {
+      "slug": "camp-de-tarragona",
+      "comarques": [
+        "Alt Camp",
+        "Baix Camp",
+        "Conca de Barberà",
+        "Priorat",
+        "Tarragonès"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 569,
+          "fotografies_aptes_infants": 354,
+          "destacats": 80,
+          "articles_wikipedia": 29,
+          "curiositats": 120,
+          "municipis_top": [
+            "Valls",
+            "Tarragona",
+            "Montblanc",
+            "Reus",
+            "Rocafort de Queralt",
+            "Espluga de Francolí, l'"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 2619,
+          "fotografies_aptes_infants": 1847,
+          "destacats": 80,
+          "articles_wikipedia": 20,
+          "curiositats": 120,
+          "municipis_top": [
+            "Valls",
+            "Tarragona",
+            "Reus",
+            "Torredembarra",
+            "Calafell",
+            "Santa Coloma de Queralt",
+            "Aiguamúrcia",
+            "Salou",
+            "Altafulla",
+            "Cambrils"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 4771,
+          "fotografies_aptes_infants": 3084,
+          "destacats": 80,
+          "articles_wikipedia": 50,
+          "curiositats": 120,
+          "municipis_top": [
+            "Tarragona",
+            "Montblanc",
+            "Espluga de Francolí, l'",
+            "Reus",
+            "Constantí",
+            "Calafell",
+            "Valls",
+            "Gratallops",
+            "Vilella Baixa, la",
+            "Molar, el"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 3654,
+            "danses-i-musica": 740,
+            "bestiari": 531,
+            "foc-i-diables": 106
+          }
+        }
+      }
+    },
+    "Catalunya Central": {
+      "slug": "catalunya-central",
+      "comarques": [
+        "Bages",
+        "Berguedà",
+        "Lluçanès",
+        "Moianès",
+        "Osona",
+        "Solsonès"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 717,
+          "fotografies_aptes_infants": 554,
+          "destacats": 80,
+          "articles_wikipedia": 27,
+          "curiositats": 120,
+          "municipis_top": [
+            "Sallent de Llobregat",
+            "Berga",
+            "Cardona",
+            "Manresa",
+            "Moià",
+            "Tona",
+            "Oristà",
+            "Solsona",
+            "Centelles",
+            "Monistrol de Montserrat"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 56,
+          "fotografies_aptes_infants": 27,
+          "destacats": 4,
+          "articles_wikipedia": 21,
+          "curiositats": 59,
+          "municipis_top": [
+            "Monistrol de Montserrat",
+            "Sant Vicenç de Castellet",
+            "Cardona",
+            "Berga",
+            "Manresa",
+            "Rupit i Pruit"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 3023,
+          "fotografies_aptes_infants": 1126,
+          "destacats": 80,
+          "articles_wikipedia": 63,
+          "curiositats": 120,
+          "municipis_top": [
+            "Cardona",
+            "Vic",
+            "Manresa",
+            "Monistrol de Montserrat",
+            "Berga",
+            "Moià",
+            "Viladrau",
+            "Castellterçol",
+            "Bagà",
+            "Estany, l'"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 2802,
+            "danses-i-musica": 299,
+            "foc-i-diables": 25,
+            "bestiari": 7
+          }
+        }
+      }
+    },
+    "Comarques Gironines": {
+      "slug": "comarques-gironines",
+      "comarques": [
+        "Alt Empordà",
+        "Baix Empordà",
+        "Garrotxa",
+        "Gironès",
+        "Pla de l'Estany",
+        "Ripollès",
+        "Selva"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 1484,
+          "fotografies_aptes_infants": 1064,
+          "destacats": 80,
+          "articles_wikipedia": 38,
+          "curiositats": 120,
+          "municipis_top": [
+            "Bisbal d'Empordà, la",
+            "Figueres",
+            "Olot",
+            "Banyoles",
+            "Girona",
+            "Vilafant",
+            "Navata",
+            "Roses",
+            "Cabanes",
+            "Castelló d'Empúries"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 275,
+          "fotografies_aptes_infants": 191,
+          "destacats": 80,
+          "articles_wikipedia": 17,
+          "curiositats": 120,
+          "municipis_top": [
+            "Figueres",
+            "Bisbal d'Empordà, la",
+            "Tàrrega",
+            "Jonquera, la",
+            "Banyoles",
+            "Cruïlles, Monells i Sant Sadurní de l'Heura",
+            "Alt Empordà",
+            "Garriguella",
+            "Terrades",
+            "Agullana"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 15521,
+          "fotografies_aptes_infants": 8523,
+          "destacats": 80,
+          "articles_wikipedia": 64,
+          "curiositats": 120,
+          "municipis_top": [
+            "Bisbal d'Empordà, la",
+            "Figueres",
+            "Banyoles",
+            "Cruïlles, Monells i Sant Sadurní de l'Heura",
+            "Ripoll",
+            "Girona",
+            "Torroella de Fluvià",
+            "Roses",
+            "Portbou",
+            "Castelló d'Empúries"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 12558,
+            "danses-i-musica": 3519,
+            "bestiari": 854,
+            "foc-i-diables": 476
+          }
+        }
+      }
+    },
+    "Ponent": {
+      "slug": "ponent",
+      "comarques": [
+        "Garrigues",
+        "Noguera",
+        "Pla d'Urgell",
+        "Segarra",
+        "Segrià",
+        "Urgell"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 118,
+          "fotografies_aptes_infants": 109,
+          "destacats": 38,
+          "articles_wikipedia": 25,
+          "curiositats": 108,
+          "municipis_top": [
+            "Balaguer",
+            "Mollerussa",
+            "Tàrrega",
+            "Cervera"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 6,
+          "fotografies_aptes_infants": 1,
+          "destacats": 1,
+          "articles_wikipedia": 25,
+          "curiositats": 64,
+          "municipis_top": [
+            "Balaguer",
+            "Arbeca"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 1647,
+          "fotografies_aptes_infants": 743,
+          "destacats": 80,
+          "articles_wikipedia": 70,
+          "curiositats": 120,
+          "municipis_top": [
+            "Balaguer",
+            "Mollerussa",
+            "Cervera",
+            "Os de Balaguer",
+            "Barcelona",
+            "Bellcaire d'Urgell",
+            "Lleida",
+            "Gimenells i el Pla de la Font",
+            "Camarasa",
+            "Vilanova de Meià"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 1379,
+            "danses-i-musica": 332,
+            "foc-i-diables": 7,
+            "bestiari": 3
+          }
+        }
+      }
+    },
+    "Penedès": {
+      "slug": "penedes",
+      "comarques": [
+        "Alt Penedès",
+        "Anoia",
+        "Baix Penedès",
+        "Garraf"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 2219,
+          "fotografies_aptes_infants": 1001,
+          "destacats": 80,
+          "articles_wikipedia": 24,
+          "curiositats": 120,
+          "municipis_top": [
+            "Vilafranca del Penedès",
+            "Alt Penedès",
+            "Vilanova i la Geltrú",
+            "Bisbal del Penedès, la",
+            "Baix Penedès",
+            "Sant Sadurní d'Anoia",
+            "Arboç, l'",
+            "Sitges",
+            "Igualada",
+            "Llorenç del Penedès"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 6864,
+          "fotografies_aptes_infants": 4570,
+          "destacats": 80,
+          "articles_wikipedia": 13,
+          "curiositats": 115,
+          "municipis_top": [
+            "Vilafranca del Penedès",
+            "Alt Penedès",
+            "Vilanova i la Geltrú",
+            "Arboç, l'",
+            "Tarragona",
+            "Vendrell, el",
+            "Tarragonès",
+            "Baix Penedès",
+            "Bisbal del Penedès, la",
+            "Sant Sadurní d'Anoia"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 14513,
+          "fotografies_aptes_infants": 11374,
+          "destacats": 80,
+          "articles_wikipedia": 46,
+          "curiositats": 120,
+          "municipis_top": [
+            "Vilafranca del Penedès",
+            "Alt Penedès",
+            "Sant Sadurní d'Anoia",
+            "Gelida",
+            "Igualada",
+            "Vilanova i la Geltrú",
+            "Garraf",
+            "Arboç, l'",
+            "Barcelona",
+            "Sitges"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 13418,
+            "danses-i-musica": 2060,
+            "foc-i-diables": 1225,
+            "bestiari": 824
+          }
+        }
+      }
+    },
+    "Terres de l'Ebre": {
+      "slug": "terres-de-l-ebre",
+      "comarques": [
+        "Baix Ebre",
+        "Montsià",
+        "Ribera d'Ebre",
+        "Terra Alta"
+      ],
+      "temes": {
+        "gegants": {
+          "nom": "Gegants i capgrossos",
+          "fotografies_arxiu": 93,
+          "fotografies_aptes_infants": 7,
+          "destacats": 7,
+          "articles_wikipedia": 21,
+          "curiositats": 60,
+          "municipis_top": [
+            "Capçanes",
+            "Ribera d'Ebre",
+            "Móra d'Ebre",
+            "Tivissa",
+            "Tortosa"
+          ],
+          "subtemes": {}
+        },
+        "castellers": {
+          "nom": "Castells i colles castelleres",
+          "fotografies_arxiu": 62,
+          "fotografies_aptes_infants": 35,
+          "destacats": 3,
+          "articles_wikipedia": 16,
+          "curiositats": 42,
+          "municipis_top": [
+            "Tarragona",
+            "Ascó",
+            "Rasquera"
+          ],
+          "subtemes": {}
+        },
+        "folklore": {
+          "nom": "Folklore, festes i tradicions",
+          "fotografies_arxiu": 9770,
+          "fotografies_aptes_infants": 7123,
+          "destacats": 80,
+          "articles_wikipedia": 43,
+          "curiositats": 120,
+          "municipis_top": [
+            "Ascó",
+            "Móra d'Ebre",
+            "Ribera d'Ebre",
+            "Fatarella, la",
+            "Tivissa",
+            "Torre de l'Espanyol, la",
+            "Espluga de Francolí, l'",
+            "Vimbodí",
+            "Tortosa",
+            "Ampolla, l'"
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 9194,
+            "danses-i-musica": 1579,
+            "foc-i-diables": 537,
+            "bestiari": 66
+          }
+        }
+      }
+    }
+  }
+}

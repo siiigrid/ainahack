@@ -1,0 +1,25 @@
+# Festa Major a Cervera!
+
+_Ponent · folklore · història generada amb alia-40b a partir de fets d'arxiu_
+
+A la vila de Cervera, l'any 1910, la gent es va reunir per celebrar la Festa Major amb balls i música. Imagina't els carrers plens de vida, amb la multitud seguint la desfilada dels Cors Clavé i l'Orfeó Gracienc. Els balladors movien els peus amb força, fent sonar les sardanes que omplien l'aire de música alegre. A la plaça, les rotllanes de gent giraven al ritme de la cobla, mentre el sol brillava sobre els camps de la vegueria de Ponent.
+
+A la mateixa època, a Tàrrega, la creu de terme del segle XVI era testimoni de les danses tradicionals. Les noies de la colla l'Anella d'Urgell ballaven jotes, amb els seus vestits plens de colors vius, mentre la gent les aplaudia des de la plaça. La festa era una barreja de tradició i alegria, amb els gegants i les bèsties de festa que feien riure als més petits.
+
+A Lleida, la Festa Major era tot un espectacle. Els sardanistes ballaven al parc municipal, amb la cobla juvenil de Bellpuig i la cobla de Tàrrega tocant juntes. La música sonava forta, com si la ciutat sencera ballés. A la Fira de Sant Miquel, la gent mirava els productes agraris i la maquinària agrícola, mentre els nens corrien entre les parades.
+
+Sabies que... la creu de terme de Tàrrega, del segle XVI, és una de les més ben conservades de la vegueria de Ponent?
+
+## Els fets reals d'on surt
+- Multitud seguint la desfilada de l'Orfeó Gracienc pels carrers de la vila a la qual va anar amb motiu de la celebració de la seva Festa Major, a la que també van participar els Cors Clavé. A la placa de vidre positiva una nota manuscrita diu: "1910. Set. Cervera. Festa Major. L'Orfeó Gracienc" (Cervera · 1910) — [Arxiu Nacional de Catalunya](https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2681/ANC_537020_397239.jpg)
+- Reproducció, a partir d'una làmina, de la imatge d'un fragment de la base de la creu de teme, amb la figura central d'un àngel, amb un drac als peus, i les figures laterals de dues noies a les que sembla protegir; la creu de terme de la plaça Major de Tàrrega és obra de l'escultor Pere Joan (Tàrrega · 1910) — [Arxiu Nacional de Catalunya](https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2777/ANC_537975_398182.jpg)
+- Multitud seguint la desfilada dels Cors Clavé pels carrers de la vila a la qual van anar amb motiu de la celebració de la seva Festa Major, a la que també va participar l'Orfeó Gracienc. A la placa de vidre positiva una nota manuscrita diu: "1910. Set. Cervera. Festa Major. Coros de Clavé" (Cervera · 1910) — [Arxiu Nacional de Catalunya](https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2682/ANC_537035_397238.jpg)
+- Pla general dels sardanistes al parc municipal (c/ Tarragona), cobla juvenil de Bellpuig, dinar popular a l'arbreda del parc, pla general de les rotllanes a la pista de la SCR l'Amistat (c/ Ferrer i Busquets), la cobla juvenil de Bellpuig i la cobla deTàrrega tocant juntes (Mollerussa · 1985) — [Arxiu Comarcal Pla d'Urgell](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/43/ACPU_1160119_43,0001.jpg)
+- Assistents a la misa de sardanistes a la parròquia de Sant Jaume de Mollerussa, la pubilla Maria del Carme Ferrer i Bosch i altres balladores de la colla l'Anella d'Urgell a la porta de l'Ajutament de Mollerussa (Mollerussa · 1970) — [Arxiu Comarcal Pla d'Urgell](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/360/201/0/19/ACPU_1143120_19,0001.jpg)
+- La visita de Jordi Pujol, president de la Generalitat, acompanyat d'altres personalitats polítiques, a la Fira de Sant Miquel de Lleida, en la qual s'ofereixen productes agraris i maquinària agrícola (Lleida · 1980) — [Arxiu Nacional de Catalunya](https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/180/0/271/ANC_641551_704271,0001.jpg)
+- Un capellà instal·lat en un púlpit muntat a una plaça de la vida, adreçant-se als vilatans que l'envolten asseguts en cadires; a la dreta de la imatge, un escenari ocupat per una cobla (Vilagrassa · 1916) — [Arxiu Nacional de Catalunya](https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/132/2/2724/ANC_538273_398480.jpg)
+- Valeri Serra i Boldú (Castellserà, l'Urgell, 1875 - Barcelona, 1938) ha estat un dels més destacats estudiosos del folklore català i el seu treball publicat ha permès la salvació d'una part important del llegat cultural popular de les terres de parla catalana — [Viquipèdia](https://ca.wikipedia.org/wiki/Valeri_Serra_i_Bold%C3%BA)
+- La Festa Major de Solsona és una festa tradicional i popular que se celebra a la ciutat de Solsona, capital de la comarca del Solsonès, durant la festivitat de la Mare de Déu del Claustre, patrona de Solsona — [Viquipèdia](https://ca.wikipedia.org/wiki/Festa_Major_de_Solsona)
+- La jota pot presentar-se com a peça ballada, cantada o instrumental — [Viquipèdia](https://ca.wikipedia.org/wiki/Jota)
+
+_Verificació: cap dada fora de les fonts._

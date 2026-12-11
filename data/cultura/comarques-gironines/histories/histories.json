@@ -1,0 +1,366 @@
+{
+  "vegueria": "Comarques Gironines",
+  "model": "alia-40b",
+  "histories": [
+    {
+      "vegueria": "Comarques Gironines",
+      "slug": "comarques-gironines",
+      "tema": "gegants",
+      "titol": "La Festa dels Gegants i els Capgrossos",
+      "text": "A la vegueria de Comarques Gironines, els gegants i els capgrossos ballen per carrers i places, acompanyats de grallers i flabiols. A Roses, la parella de gegants Quimet i Demètria representa una llegenda de sirenes i cavallers, mentre que a Santa Coloma de Farners, Romaní i Farigola dansen amb vestits de flors. A Lladó, en Llambert i la Carme, vestits de nobles medievals, encapçalen les cercaviles. Imagina't com els nens aplaudeixen quan els gegants s'acosten, i com els capgrossos fan riure amb els seus moviments esbojarrats. A Banyoles, durant la trentena exposició de flors, gegants i capgrossos desfilen pels carrers, amb en Berruga al capdavant, una figura que té més de cent anys d'història. A Vilabertran, les dues parelles de gegants, Quimet i Demètria i Llambert i Carme, ballen plegades sota el campanar de l'església, mentre els capgrossos de Girona fan cabrioles entre la gent. A la Bisbal d'Empordà, els gegants nous representen la llegenda de la sirena i el cavaller, i a Castelló d'Empúries, la parella de gegants Ponç Hug i Adelaida encapçala les festes. Els capgrossos de Figueres, en Berruga, són la tercera generació d'una família que porta més de cent anys fent riure els més petits. A Navata, el taller de Ventura & Hosta crea i repara gegants i capgrossos, com els d'Argelaguer, en Màssio i en Satanàs, que pertanyen a l'Associació de Geganters d'Argelaguer.\n\nSabies que... els capgrossos de Girona són un grup de cabuts de la ciutat de Girona?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 252,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 419
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Instantània de les parelles de gegants de Roses (Quimet i Demètria), de Santa Coloma de Farners (Romaní i Farigola), i de Castelló d'Empúries (Ponç Hug i Adelaida) ballant enmig de la gent aplegada al seu voltant. La nova parella de gegants de Roses representa la llegenda catalana de la sirena i el…",
+          "lloc": "Roses",
+          "any": 1995,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/6/6390/ACAE_499944_111010320006565.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/6/6390/ACAE_499944_111010320006565.jpg"
+        },
+        {
+          "text": "Moment de la visita dels escolars a l'interior del taller de màscares del Taller de Gegants de Navata, on la seva encarregada, la Sra. Neus Hosta, els ensenya a fabricar màscares de cartró per carnaval. El Taller Ventura & Hosta s'encarrega de crear i reparar gegants, capgrossos i altres figures de…",
+          "lloc": "Navata",
+          "any": 2000,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/7/7447/ACAE_545124_111010320007176.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/7/7447/ACAE_545124_111010320007176.jpg"
+        },
+        {
+          "text": "Cercavila emmarcada en una trobada de gegants que es va celebrar a Vilabertran. El capgròs de Figueres amb el nom d'en Berruga n'és la tercera generació, feta al taller de Josep Ma. Puigvert, a Vilafreser ('original és obra de l'imaginer Ramon Amadeu) Trobada de gegants a Vilabertran. Cedida per la…",
+          "lloc": "Vilabertran",
+          "any": 1996,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/110/45/2/2751/ACAE_573940_5546.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/110/45/2/2751/ACAE_573940_5546.jpg"
+        },
+        {
+          "text": "Passejada de gegants i cap grossos en motiu de la trentena exposició de flors. La desfilada de gegants anava acompanyada pels Grallers de Montgrí. . [Nom del(s) productor(s)]: Consell Comarcal del Pla de l'Estany. . [Autoria i data(es)]: Descripció feta per l'Àrea de Cultura i Educació del Consell…",
+          "lloc": "Banyoles",
+          "any": 2007,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla de l'Estany",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/66/20/20928/ACPE_387008_180006630020928.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/66/20/20928/ACPE_387008_180006630020928.jpg"
+        },
+        {
+          "text": "Diverses imatges dels espectadors de la desfilada a la Rambla i al carrer Monturiol, amb l'edifici del Museu de l'Empordà al fons, i del pas dels gegats i capgrossos entre els quals reconeixem la parella de gegants de Cassà de la Selva (Aldaric i Isaura), la parella de gegants de l'Escala (Peret i…",
+          "lloc": "Figueres",
+          "any": 2008,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/110/45/5/5333/ACAE_593895_5333,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/110/45/5/5333/ACAE_593895_5333,0001.jpg"
+        },
+        {
+          "text": "Instantània de la cercavila pels carrers de Lladó amb capgrossos i la parella de gegants del poble, en Llambert i la Carme. . Aquests gegants són obra del taller de Ventura & Hosta, de Navata, l'any 1988. Representen uns personatges nobles vestits amb la indumentària medieval típica. Els noms dels…",
+          "lloc": "Lladó",
+          "any": 1995,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/99/1/1815/ACAE_398717_111009920001747.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/99/1/1815/ACAE_398717_111009920001747.jpg"
+        },
+        {
+          "text": "Instantània de la cercavila de gegants i capgrossos al seu pas pel carrer de la Creu, encapçalada per la parella de gegants de Roses (Quimet i Demètria) i la parella de gegants de Lladó (Llambert i Carme), tot darrere. Al fons de la imatge es pot veure part de la capçalera de l'església parroquial…",
+          "lloc": "Navata",
+          "any": 1998,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/4/4576/ACAE_474698_111010320004653.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/4/4576/ACAE_474698_111010320004653.jpg"
+        },
+        {
+          "text": "Són propietat de l'Ajuntament i els gestionen la Colla de Gegants i Capgrossos de Sabadell, que també tenen un gegantó i dues comparses de capgrossos",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Sabadell",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/14_Cl%C3%A0ssics_Motor_Sabadell_Inspira_Arrels%2C_els_Jardinets%2C_els_gegants_pubills_de_Sabadell.jpg/960px-14_Cl%C3%A0ssics_Motor_Sabadell_Inspira_Arrels%2C_els_Jardinets%2C_els_gegants_pubills_de_Sabadell.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els capgrossos de Girona són un grup de cabuts de la ciutat de Girona",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Capgrossos_de_Girona",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/La_imatgeria_festiva_de_Girona.jpg/960px-La_imatgeria_festiva_de_Girona.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els Gegants d'Argelaguer són un gegant, en Màssio, i un gegantó, en Satanàs, del municipi d'Argelaguer (Garrotxa), que pertanyen a l'Associació de Geganters d'Argelaguer, que també tenen quatre capgrossos",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_d%27Argelaguer",
+          "imatge": null
+        }
+      ]
+    },
+    {
+      "vegueria": "Comarques Gironines",
+      "slug": "comarques-gironines",
+      "tema": "castellers",
+      "titol": "Els castells de la nostra terra",
+      "text": "Imagina't els castellers de l'Albera carregant un pilar al costat del palau de l'Abat, sota el sol de Terrades. Era una tarda de festa Major, amb la plaça plena de gent que mirava bocabadada com l'estructura s'aixecava amb força i precisió. Al fons, el santuari de la Verge de la Llet recordava els anys passats, mentre els castellers de Figueres celebraven la Diada del Pilar amb un castell de 6.  \n\nA Banyoles, els Marrecs i els Xerrics aixecaven castells a la plaça de les Rodes, entre el fum de les brases on es cuinaven els calçots. La colla de la Selva, els Guillats, també s'havia sumat a la festa, amb els seus vestits tradicionals i la il·lusió de fer pinya. Els nens de Vilademuls observaven l'espectacle amb els ulls oberts, mentre els adults gaudien del menjar i de la companyia.  \n\nA la Jonquera, els castellers de l'Albera havien carregat un pilar amb folre, amb el palau gòtic com a testimoni. A Garriguella, els castellers locals preparaven calçots per a tothom, i a la Bisbal d'Empordà, els castellers de Figueres feien un castell de 6 durant l'Aplec de Sant Mer. Els nens de 8 a 12 anys, amb els ulls plens d'emoció, aplaudien cada cop que l'enxaneta feia l'aleta.  \n\nSabies que... els castellers de Figueres van carregar un pilar amb folre a la Jonquera l'any 1996, just davant del palau gòtic que havia estat construït entre 1410 i 1424?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 245,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 393
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "L'aplec de Sant Mer 2004.Els castellers fan un castell de 6. . [Nom del(s) productor(s)]: Vicens Teixidor, Josep. . [Història arxivística]: Fotografia ingressada al Fons d?Imatges del Pla de l'Estany el 04/02/2004. . [Autoria i data(es)]: Descripció feta per l'Àrea de Cultura i Educació del Consell…",
+          "lloc": "Vilademuls",
+          "any": 2004,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla de l'Estany",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/10/14/14591/ACPE_382735_180001030014591.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/10/14/14591/ACPE_382735_180001030014591.jpg"
+        },
+        {
+          "text": "Instantània d'un pilar carregat pels castellers de l'Albera, al fons de la imatge es veu part de la façana del palau de l'Abat. . Palau gòtic construït al costat del monestir entre els anys 1410 i 1424, a l'època de l'abat Girgós. Després de la desamortització, el palau es va utilitzar com a masia,…",
+          "lloc": "Vilabertran",
+          "any": 1996,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/5/5083/ACAE_477959_111010320005049.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/5/5083/ACAE_477959_111010320005049.jpg"
+        },
+        {
+          "text": "Actuació castellera dels Marrecs de Salt i els Xerrics d´Olot. L'espectacle a tingut lloc a la plaça de les Rodes de Banyoles durant la festa Major. . Un dels darrers atractius folklorics afegits als munts que ja s´han anat consolidant i repetint al llarg dels anys a la Festa Major de Banyoles són…",
+          "lloc": "Banyoles",
+          "any": 2006,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla de l'Estany",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/66/19/19327/ACPE_385964_180006630019327.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/66/19/19327/ACPE_385964_180006630019327.jpg"
+        },
+        {
+          "text": "Un grup casteller aixeca un castell a la Plaça de Banyoles. . [Nom del(s) productor(s)]: Puig Moradell, família. . [Història arxivística]: Fotografia ingressada al Fons d?Imatges del Pla de l'Estany el 24/04/2001. . [Autoria i data(es)]: Descripció feta per l'Àrea de Cultura i Educació del Consell…",
+          "lloc": "Banyoles",
+          "any": 1930,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla de l'Estany",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/10/6/6869/ACPE_392564_180001030006869.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/10/6/6869/ACPE_392564_180001030006869.jpg"
+        },
+        {
+          "text": "Instantània d'un pilar amb folre carregat per la colla castellera de Figueres al davant del santuari, sota l'atenta mirada dels demés participants a la trobada popular celebrada amb motiu de l'acte d'entrega de samarretes a tots els components de la colla, que fou batejada coincidint amb les Fires…",
+          "lloc": "Terrades",
+          "any": 1997,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/3/3776/ACAE_473127_111010320003618.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/3/3776/ACAE_473127_111010320003618.jpg"
+        },
+        {
+          "text": "Moment de la preparació dels calçots col·locats sobre les graelles i sobre les brases, per part dels castellers figuerencs i els seus familiars. En primer terme es veuen munts de calçots preparats per ser cuinats, i al fons les taules preparades per gaudir del tradicional àpat popular. . La colla…",
+          "lloc": "Vilanant",
+          "any": 2001,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/7/7726/ACAE_545471_111010320008136.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/7/7726/ACAE_545471_111010320008136.jpg"
+        },
+        {
+          "text": "La taula de la Verge de la Llet d'un retaule que desconeixem. Al revers hi ha escrit \"Diada del Pilar de 1933\". Cal recordar l'obligació de citació de la font i el manteniment de les referències emprades per la dra. Maria Àngels Miquel Vilanova en la seva tesi doctoral: 'El restaurador Joan Sutrà…",
+          "lloc": "Alt Empordà",
+          "any": 1930,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/273/0/35/ACAE_1100416_35,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/273/0/35/ACAE_1100416_35,0001.jpg"
+        },
+        {
+          "text": "Aquesta és una llista de colles castelleres actives, universitàries, en formació, desaparegudes i de fora de l'àmbit cultural català",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Llista_de_colles_castelleres",
+          "imatge": null
+        },
+        {
+          "text": "Els Esperxats de l'Estany són una colla castellera del Pla de l'Estany, fundada el 2012",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Esperxats_de_l%27Estany",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/8/8b/5d6.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        },
+        {
+          "text": "Els Castellers de la Selva, també coneguts com a Guillats de la Selva, són una colla castellera de la comarca de la Selva, amb seu a Santa Coloma de Farners",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_la_Selva",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Primer_3d7_de_Guillats_de_la_Selva.webp?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        }
+      ]
+    },
+    {
+      "vegueria": "Comarques Gironines",
+      "slug": "comarques-gironines",
+      "tema": "folklore",
+      "titol": "La Festa Gran de la Bisbal",
+      "text": "A la Bisbal d'Empordà, la Festa Major és una festa tradicional i popular que se celebra durant la festivitat de l'Assumpció de Maria, patrona de la Bisbal, l'any 1990. Imagina't les places plenes de gent, les sardanes que ressonen pels carrers i les bèsties de festa que surten a ballar. La gent s'aplega per veure els balls i les figures que desfilen, com l'Àliga de la Bisbal, una de les figures més estimades. Els gegants i les bèsties de festa són una part important de la tradició, i les seves danses omplen els carrers de música i alegria.\n\nA la festa també hi ha moments de celebració i de diversió, com el Carnestoltes Titus de Roses, l'any 1993, on la gent es disfressa i balla pels carrers. Imagina't les comparses que surten a ballar, amb vestits colorits i alegres, i com tothom s'ho passa bé. La música de la cobla i les sardanes omplen els carrers, i la gent balla en rotllanes, agafant-se de les mans i movent-se al ritme de la música.\n\nLes festes de la comarca són plenes de vida i de tradició, amb balls i música que omplen els carrers i les places. Imagina't la gent ballant sardanes a la Rambla, amb la cobla que sona de fons, i com tothom s'aplega per celebrar la festa. La Festa Major de la Bisbal és una festa gran i important, i tothom espera amb il·lusió que arribi el dia per sortir a ballar i a gaudir de la festa. Sabies que la Festa Major de la Bisbal és considerada la festa gran de la ciutat, i que la gent s'aplega per celebrar-la amb balls i música?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 284,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 406
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Moment en què el periodista convidat a les festes, Sr. Julià Peiró, entrevista a la Reina del Carnaval, Sra. Carme Sastre, disfressada amb un vestit d'inspiració mexicana. A la imatge també hi surten l'alcalde de la vila, Sr. Pere Sanés, a l'esquerra, i el Carnestoltes Titus d'aquell any, Sr. Josep…",
+          "lloc": "Roses",
+          "any": 1993,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/2/2306/ACAE_461608_111010320002233.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/2/2306/ACAE_461608_111010320002233.jpg"
+        },
+        {
+          "text": "Gran èxit de participació al carnaval d'estiu de Banyoles. La rua estava integrada per nou comparses i una cinquantena de joves. . Més de mil persones van presenciar dissabte a la nit la primera edició del carnestoltes d'estiu de Banyoles, una activitat sorgida arran de la creació d'una associació…",
+          "lloc": "Banyoles",
+          "any": 2006,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Pla de l'Estany",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/66/19/19362/ACPE_385999_180006630019362.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/180/66/19/19362/ACPE_385999_180006630019362.jpg"
+        },
+        {
+          "text": "Fotocomposició de dues imatges d'una esplanada del Balneari Font Vella a Sant Hilari Sacalm: instantània d'homes i dones ballant sardanes per la Festa Major al so de la cobla que es veu en segon terme i un grup d'homes i dones prenent quelcom sota l'ombra dels arbres. Targeta postal escrita el dia…",
+          "lloc": "Sant Hilari Sacalm",
+          "any": 1900,
+          "tipus": "fotografia",
+          "font": "Arxiu de Fons no ingressats de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/112/320/0/697/ACAE_858404_697.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/112/320/0/697/ACAE_858404_697.jpg"
+        },
+        {
+          "text": "Vista parcial de la Rambla plena de gent ballant sardanes en rotllanes, durant la celebració de l'Aplec de la Sardana de la ciutat. Reconeixem en primer terme una rotllana formada per personalitats polítiques, com l'alcalde de Figueres, Sr. Marià Lorca, o l'alcalde de Peralada, Sr. Padern, entre…",
+          "lloc": "Figueres",
+          "any": 1990,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/10/10038/ACAE_565217_111010320009976.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/10/10038/ACAE_565217_111010320009976.jpg"
+        },
+        {
+          "text": "A la imatge es pot veure mitja carrosseria d'un cotxe tirat per un burro en la cavalcada dels Tres Tombs feta carrers de Castelló d'Empúries, veí de Fortià i guanyador del concurs de carruatges que s´hi celebrava. La cavalcada dels Tres Tombs forma part de les celebracions que es fan en honor a…",
+          "lloc": "Castelló d'Empúries",
+          "any": 1980,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/99/1/1716/ACAE_398614_111009920001666.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/99/1/1716/ACAE_398614_111009920001666.jpg"
+        },
+        {
+          "text": "La portada i la contraportada del díptic publicitari hi ha el nom de l'estudi fotogràfic i publicitat de la formació; pel que fa els retrats de grup el primer és de la formació d'orquestra i el segon de la formació de cobla de la Cobla-Orquestra Moderna Roviras de Bordils, tots ells vesteixen…",
+          "lloc": "Bordils",
+          "any": 1923,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/110/45/15/15624/ACAE_941523_15624,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/110/45/15/15624/ACAE_941523_15624,0001.jpg"
+        },
+        {
+          "text": "Instantània de ballarins duent en braços i enlairat a un altre membre de la formació, vestint tots ells faixa i barrets d'ala ampla. L'esbart dansaire de Sarrià, considerat com un dels més importants de Catalunya, el formen una quarantena de ballarins sota les ordres del coreògraf Jordi Torres",
+          "lloc": "Roses",
+          "any": 1999,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Empordà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/6/6417/ACAE_500022_111010320006592.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/111/103/6/6417/ACAE_500022_111010320006592.jpg"
+        },
+        {
+          "text": "Juntament amb l'Àliga de la Bisbal, les figures originals són bé cultural d'interès nacional (BCIN)",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Drac_de_La_Bisbal_d%27Empord%C3%A0",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Drac_de_la_Bisbal_d%27Empord%C3%A0_%28r%C3%A8plica%29%2C_a_Vallirana%2C_2026.jpg/960px-Drac_de_la_Bisbal_d%27Empord%C3%A0_%28r%C3%A8plica%29%2C_a_Vallirana%2C_2026.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "La Festa Major que se celebra per sant Pere, és considerada la festa gran de Reus",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festa_Major_de_Reus",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/6/65/Gegantsdereus1.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        },
+        {
+          "text": "La Festa Major de la Bisbal d'Empordà és una festa tradicional i popular que se celebra a la ciutat de la Bisbal d'Empordà, capital de la comarca del Baix Empordà, durant la festivitat de l'Assumpció de Maria, patrona de la Bisbal",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festa_Major_de_la_Bisbal_d%27Empord%C3%A0",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Imatge_corporativa_de_la_Festa_Major.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        }
+      ]
+    }
+  ]
+}

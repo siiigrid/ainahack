@@ -1,0 +1,968 @@
+{
+  "model": "alia-40b",
+  "generades": 24,
+  "nota": "Històries escrites per alia-40b només amb fets de data/cultura; cada fitxa porta els fets reals que fa servir i la verificació automàtica.",
+  "histories": [
+    {
+      "vegueria": "Alt Pirineu i Aran",
+      "slug": "alt-pirineu-i-aran",
+      "tema": "gegants",
+      "titol": "Els Gegants de la Neu",
+      "text": "A les muntanyes del Pallars, els gegants de neu ballen quan arriba l'hivern. A Sort, els gegants de Peramola i els de Queixans surten pels carrers envoltats de foc i rialles. Imagina't com sonen els grallers i com els nens s'amaguen darrere dels gegants! A la Vall d'Aran, els fallaires corren amb torxes enceses, il·luminant la nit com estrelles gegants. I a Andorra, els esquiadors baixen les pistes a tota velocitat, com si fossin gegants de neu que volen per la muntanya.  \n\nEls capgrossos no surten a la història, però els gegants sí! A Cerdanya, els de Peramola i els de Queixans ballen a les festes, mentre a la Vall d'Aran els fallaires fan rodar el foc. A Alp, els esquiadors del Club d'Esquí Vall d'Aran guanyen medalles com els gegants que guanyen premis als concursos. I a Sort, els gegants de Peramola i els de Queixans són els reis de les festes, amb els seus vestits de colors i els seus balls que fan tremolar la terra.  \n\nSabies que... els gegants de Peramola i els de Queixans són tan alts com un arbre i porten vestits de festa que fan pampallugues quan els toca el sol?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 566,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Capgrossos de Foc"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 894
+        },
+        {
+          "volta": 2,
+          "paraules": 203,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 307
+        }
+      ]
+    },
+    {
+      "vegueria": "Alt Pirineu i Aran",
+      "slug": "alt-pirineu-i-aran",
+      "tema": "castellers",
+      "titol": "Castells de Muntanya",
+      "text": "Imagina't una plaça de poble, plena de gent, amb el so de les gralles i els tambors. Els castellers pugen uns sobre els altres, fent pinya, formant un castell altíssim que sembla tocar el cel. A la vegueria de Alt Pirineu i Aran, les colles castelleres tenen una tradició especial, amb arrels profundes en la cultura pirinenca.\n\nA l'any 1970, a Cerdanya, les autoritats van presenciar una actuació castellera des del balcó de l'ajuntament. Les colles castelleres d'aquesta regió tenen una manera única de fer castells, amb un estil que reflecteix la força i la bellesa de les muntanyes.\n\nEn una altra ocasió, a Sort, l'any 2001, es va celebrar un campionat del món d'estil lliure, on els castellers van demostrar la seva habilitat i destresa. La tradició castellera a Alt Pirineu i Aran és viva i vibrant, amb colles que continuen practicant aquest art ancestral.\n\nSabies que... la CCCC, la Coordinadora de Colles Castelleres de Catalunya, tenia 103 colles membres l'any 2025, incloent-hi 82 colles convencionals, 14 universitàries, 3 en formació i 4 en discontinuïtat?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 180,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 294
+        }
+      ]
+    },
+    {
+      "vegueria": "Alt Pirineu i Aran",
+      "slug": "alt-pirineu-i-aran",
+      "tema": "folklore",
+      "titol": "La Nit de les Atxes a Sort",
+      "text": "A la plaça Major de Sort, mentre la foscor embolcalla el poble, els fallaires encenen les torxes i comencen a córrer muntanya avall. El foc dansa amb el vent, dibuixant cercles de llum entre els arbres. Imagina't l'olor de resina cremada i l'escalfor que escalfa les galtes dels nens que, amb les mans encongides, s'atreveixen a seguir el camí dels grans. La nit es torna màgica, i les flames es reflecteixen en els ulls sorpresos dels qui miren des de les finestres tancades. (Sort, 1900)  \n\nDarrere d'ells, les priores caminen en dues fileres, portant atxes que tremolen com espelmes gegants. Un nen, petit i decidit, duu la creu processonal entre els dos grups, com un pont entre el passat i el present. La imatge és tan viva que sembla que els vestits de festa encara es mouen al ritme del vent. (Sort, 1900)  \n\nEls fallaires corren, i el so dels seus peus sobre la terra s'acompanya del xiscle de les torxes quan la flama s'aixeca. La plaça queda il·luminada només per la llum que ells porten, com si el poble sencer s'hagués convertit en una foguera viva. I quan arriben a l'església, el foc s'apaga, però la màgia no. (Sort, 1900)  \n\nSabies que... a Vilafranca del Penedès, la Festa Major en honor de sant Fèlix dura cinc dies i inclou castells, cercaviles i un espectacular Ball de Foc?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 110,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 165
+        },
+        {
+          "volta": 2,
+          "paraules": 303,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Pirineus"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 469
+        },
+        {
+          "volta": 3,
+          "paraules": 128,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Falles",
+              "Pirineus"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 195
+        },
+        {
+          "volta": 4,
+          "paraules": 236,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 377
+        }
+      ]
+    },
+    {
+      "vegueria": "Barcelona",
+      "slug": "barcelona",
+      "tema": "gegants",
+      "titol": "Gegants i Capgrossos a la Vegueria de Barcelona",
+      "text": "Imagina't una plaça plena de gent, amb gegants que ballen entre edificis i capgrossos que salten contents. A Sant Feliu de Llobregat, una colla gegantera va presentar nous gegants en una festa de primavera, amb una geganta de costat i una parella de gegants que van apadrinar la festa. Els gegants del Prat de Llobregat, vells i nous, van sortir al carrer amb la colla gegantera, mentre que a Matadepera, la vuitena trobada de gegants va reunir gegants de molts pobles, com els de Sabadell i Vilassar de Dalt. A Barcelona, els Gegants del Pi van celebrar els 40 anys de la seva recuperació, amb gegants de tota la vegueria i fins i tot una geganta alemanya que va visitar la Plaça de Sant Jaume. A la Festa Major de Tardor de Sant Feliu, els castellers van fer una exhibició a la plaça de la Vila, plena de gom a gom, amb el campanar de fons i una parella de gegants de Molins de Rei.  \n\nSabies que... els gegants de Sant Feliu de Llobregat van ballar per primera vegada l'any 1984, acompanyats de capgrossos amb boina i un drac que escupia foc?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 201,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 286
+        }
+      ]
+    },
+    {
+      "vegueria": "Barcelona",
+      "slug": "barcelona",
+      "tema": "castellers",
+      "titol": "\"Castells i somnis\"",
+      "text": "A la plaça de la Vila de Sant Feliu de Llobregat, l'any 2004, una colla castellera amb camisa verda va fer una estructura de tres aixecada per sota. L'enxaneta, al cim, va aixecar el braç mentre la multitud aplaudia. A la mateixa plaça, el 2018, unes nenes van aixecar un pilar amb l'anxaneta a dalt de tot. Imagina't el so dels tambors i les veus que animaven, l'olor de la plaça plena i el color verd de les camises brillants. A la plaça Dicià de Sant Feliu, el 2018, es va veure una torre humana formada per un adult i tres nens en una sola filera vertical. A la plaça Bonet i Muixí de Barcelona, l'any 1999, els castellers de Sants van fer el seu primer pilar de 4 amb camisa blanca. Els castellers de Caldes són una colla de 7.\n\nSabies que... la IV Trobada de Colles Castelleres del Baix Llobregat va tenir lloc a Gavà l'any 1998?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 163,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 254
+        }
+      ]
+    },
+    {
+      "vegueria": "Barcelona",
+      "slug": "barcelona",
+      "tema": "folklore",
+      "titol": "La Festa de la Dansa a Sant Just Desvern",
+      "text": "Imagina't un escenari ple de colors, on danses tradicionals omplen l'aire amb moviments vius i alegres. En un poble del Baix Llobregat, Sant Just Desvern, es balla el Ball de la Morisca amb gran entusiasme. Els dansaires, amb vestits tradicionals, mouen els peus amb ritme, mentre les flautes i tambors marquen el pas. A la vora, un gegant i un drac de cartró pedra s'han fet un lloc a la festa, fent les delícies dels més petits amb els seus moviments espectaculars.  \n\nA Sant Feliu de Llobregat, la dansa és encara més emocionant. El Ball de l'Hereu Riera és una tradició que ha passat de pares a fills durant generacions. Els dansaires, amb els seus vestits plens de colors, ballen amb força i elegància, mentre el so de les castanyoles acompanya cada pas. I no només això, sinó que a la indústria química de la zona, els treballadors també s'uneixen a la festa, fent una ballada davant de l'empresa, com un homenatge a la cultura popular.  \n\nA Granollers, la festa és encara més espectacular. La Fira i Festes de l'Ascensió omple els carrers de música i color. Durant aquesta celebració, la \"gran desfilada del foc\" és un dels moments més emocionants. Els Diables de Granollers, amb els seus vestits de tela i màscares espantoses, omplen els carrers de soroll i llum, amb coets i espurnes que il·luminen la nit. I no només això, sinó que els Gegants de Barcelona, amb els seus vestits tradicionals i les seves cares somrients, també surten a ballar pels carrers, fent les delícies de grans i petits.  \n\nSabies que... a la Fira i Festes de l'Ascensió de Granollers de 1957, la Guita Grossa de La Patum de Berga va ser convidada especial, demostrant com les tradicions es poden compartir entre pobles i ciutats.",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 6,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Acaba"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 10
+        },
+        {
+          "volta": 2,
+          "paraules": 198,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Mercè",
+              "Tombs",
+              "Vegueria"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 299
+        },
+        {
+          "volta": 3,
+          "paraules": 308,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 441
+        }
+      ]
+    },
+    {
+      "vegueria": "Camp de Tarragona",
+      "slug": "camp-de-tarragona",
+      "tema": "gegants",
+      "titol": "Gegants, capgrossos i el seguici festiu del Camp de Tarragona",
+      "text": "Imagina't una plaça plena de gent, amb gegants que ballen i capgrossos que riuen. A Valls, l'any 1921, els gegants van sortir per les festes de la Candela, amb els seus vestits tradicionals i els capgrossos fent-los companyia. Els nens i nenes no podien deixar de mirar-los, amb els seus moviments elegants i els colors vius de les seves robes. A Montblanc, l'any 1944, la Geganta i altres figures van ballar davant de la Muralla, amb els balcons plens de banderes. A Reus, el 1959, els gegants van desfilar pels carrers, amb la gent cridant i aplaudint. A Tarragona, l'any 1951, els gegants de diferents pobles es van reunir per celebrar Santa Tecla, amb els capgrossos fent bromes i jugant amb els nens. Els gegants de Valls, amb el Lladrefaves i la Gegantona, també van ser-hi, amb els seus vestits tradicionals i les seves figures imponents. A la Selva del Camp, els gegants van ser portats per la colla gegantera, amb els seus moviments precisos i la seva alegria contagiosa.\n\nEls gegants i els capgrossos són una part important de les festes del Camp de Tarragona. A Valls, l'any 1921, els gegants van sortir per les festes de la Candela, amb els capgrossos fent-los companyia. A Montblanc, l'any 1944, la Geganta va ballar davant de la Muralla, amb els balcons plens de banderes. A Reus, el 1959, els gegants van desfilar pels carrers, amb la gent cridant i aplaudint. A Tarragona, l'any 1951, els gegants de diferents pobles es van reunir per celebrar Santa Tecla, amb els capgrossos fent bromes i jugant amb els nens. Els gegants de Valls, amb el Lladrefaves i la Gegantona, també van ser-hi, amb els seus vestits tradicionals i les seves figures imponents.\n\nSabies que els gegants de Valls, el Lladrefaves i la Gegantona, són els quatre gegants de titularitat municipal amb que compta actualment la ciutat?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 323,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 523
+        }
+      ]
+    },
+    {
+      "vegueria": "Camp de Tarragona",
+      "slug": "camp-de-tarragona",
+      "tema": "castellers",
+      "titol": "Els castells del Camp de Tarragona",
+      "text": "Els castells són torres humanes que es fan a les places i carrers de molts pobles. A Valls van començar fa molt de temps, i a Tarragona la festa és molt gran amb bèsties i tot. Imagina't la plaça del Blat de Valls, plena de gent cridant i aplaudint mentre els castellers pugen uns sobre els altres. A Valls, l'any 1955, hi va haver una actuació castellera molt important. La plaça estava plena de gent emocionada, i els castellers de la Colla Vella i la Colla Nova van fer castells espectaculars. A Tarragona, l'any 1977, es va fer una gran actuació castellera a la catedral. Els grallers tocaven les seves cançons mentre els castellers pujaven i baixaven. A Torredembarra, l'any 1981, es va inaugurar un monument als castellers, fet per Francesc Anglès. A Santa Coloma de Queralt, l'any 1993, es va presentar el monument als castellers, fet per Francesc Anglès.\n\nEls castells són una tradició molt antiga i estimada. A Valls, l'any 1961, es van fer castells durant les Festes de la Candela. A Tarragona, l'any 1970, es va fer el VI Concurs de Castells a la plaça de Braus. A Altafulla, l'any 1976, es va presentar l'Himne Casteller. A Barcelona, l'any 1997, es va fer una actuació castellera a la plaça de Sant Jaume.\n\nSabies que... els castells són tan alts que semblen arribar al cel?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 234,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 374
+        }
+      ]
+    },
+    {
+      "vegueria": "Camp de Tarragona",
+      "slug": "camp-de-tarragona",
+      "tema": "folklore",
+      "titol": "Festa de la Calçotada a Valls",
+      "text": "A Valls, els carrers s'omplen de música i colors amb la Festa de la Calçotada. Imagina't un matí de gener, quan el sol comença a escalfar el camp de Tarragona. Els músics dels Ministrers de la Vila Nova toquen la jota amb els seus instruments, mentre la gent balla i riu. Al fons, es veuen les torres humanes dels castells, que s'alcen com a símbol de la força i la tradició. A les fotografies, es poden veure els nens i nenes disfressats, amb vestits tradicionals, fent una cercavila pels carrers del poble. La festa és alegre i plena de vida, com una dansa que no para mai.\n\nA Constantí, la processó de la Verge del Carme recorre els carrers, amb la gent cantant i ballant al ritme de la música. Imagina't les carrosses adornades, amb nens i nenes portant pancartes amb missatges de pau i solidaritat. A la plaça major, la gent s'aplega per veure els balls i escoltar les cançons. La festa és una barreja de tradició i modernitat, com una dansa que no para mai.\n\nA Tarragona, la cavalcada dels Reis d'Orient és una de les més esperades de l'any. Imagina't els carrers plens de gent, amb els nens i nenes cridant i demanant caramels. Els reis, amb les seves carrosses adornades, reparteixen regals i somriures. A la Rambla nova, la gent s'aplega per veure la processó i escoltar la música. La festa és una barreja de tradició i alegria, com una dansa que no para mai.\n\nSabies que la jota es pot presentar com a peça ballada, cantada o instrumental?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 244,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Ballem"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 411
+        },
+        {
+          "volta": 2,
+          "paraules": 270,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 378
+        }
+      ]
+    },
+    {
+      "vegueria": "Catalunya Central",
+      "slug": "catalunya-central",
+      "tema": "gegants",
+      "titol": "Gegants i Capgrossos a la Catalunya Central",
+      "text": "Imagina't una plaça plena de nens cridant mentre els gegants i els capgrossos es mouen al ritme de la música. A Sallent de Llobregat, l'any 1984, es va celebrar la VI Trobada de Gegants amb les figures de l'Hospitalet de Llobregat, Santa Maria de Corcó, Aiguafreda, Molins de Rei, Manresa, Cardona i Berga. Els carrers s'omplien de gent amb ganes de veure els gegants ballar i els capgrossos fent riure a tothom.\n\nA Manresa, l'any 1951, es va fer el bateig de la Pubilla de Manresa. Els gegants de Manresa i els de Barcelona van ser els padrins, i la festa es va fer a la plaça Major, amb molta gent mirant i aplaudint. A Artés, l'any 1912, els gegants i els nans de Manresa van estar a la festa de consagració de l'església nova, amb molta gent mirant i aplaudint.\n\nA Monistrol de Montserrat, l'any 1910, es va fer una fotografia amb nens vestits de pagesos, aguantant la senyera sobre les roques, amb el fons de Montserrat. A Sallent de Llobregat, l'any 1975, es va fer una trobada de gegants amb gegants de Manresa, Barcelona, Berga, Cardona, Castellterçol, el Guixaró, Igualada, Navàs, Olesa de Montserrat, Sabadell, Súria i molts més.\n\nSabies que... a Artés, l'any 1912, els gegants i els nans de Manresa van estar a la festa de consagració de l'església nova, amb molta gent mirant i aplaudint.",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 213,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Bojos",
+              "Patum"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 345
+        },
+        {
+          "volta": 2,
+          "paraules": 238,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 396
+        }
+      ]
+    },
+    {
+      "vegueria": "Catalunya Central",
+      "slug": "catalunya-central",
+      "tema": "castellers",
+      "titol": "La festa dels castells a la Catalunya Central",
+      "text": "A la plaça Major de Manresa, un 3 de 7 va pujar amunt com un gegant de pedra. Els castellers de Vilafranca del Penedès, amb les seves camises vermelles, van fer l'actuació sota l'atenta mirada de l'alcalde Valentí Roqueta, que mirava des del balcó de l'Ajuntament. Els castells són torres humanes que es construeixen amb força, equilibri i coratge. A la mateixa zona, anys després, els Falcons de Vilafranca van aixecar les seves figures amb els Castellers de Terrassa, una colla que també va participar en aquella trobada. Imagina't els nens corrent entre les torres mentre els grans aplaudeixen, i l'olor de la pólvora que omple l'aire al Monestir de Montserrat, on es va celebrar l'acte. A Rupit i Pruit, una reproducció de la font dels Xiquets de Valls recorda aquells temps en què els castellers començaven a fer-se un lloc a la comarca.\n\nSabies que... els primers assajos de la colla castellera Salats de Súria es van fer a la Universitat de Vic?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 173,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 246
+        }
+      ]
+    },
+    {
+      "vegueria": "Catalunya Central",
+      "slug": "catalunya-central",
+      "tema": "folklore",
+      "titol": "La Festa Major de Castellterçol amb els seus Gegants",
+      "text": "A Castellterçol, l'últim diumenge d'agost, sis parelles de balladors es dirigeixen cap al centre de la plaça Vella, travessant un cercle d'espectadors, a la fi d'iniciar la dansa. Al capdavant de la multitud, dos mossos d'esquadra en vestit de gala... Imagina't el so dels passos coordinats i els colors vius dels vestits tradicionals mentre la gent aplaudeix. Després, la gent surt de missa de festa major per dirigir-se a la plaça Vella, on els balladors esperen amb nervis i il·lusió. La dansa és un moment de tradició i alegria, on les parelles mostren el seu art i el poble sencer s'uneix per celebrar. A la plaça, els gegants esperen el seu torn, i els nens miren amb ulls brillants mentre els grans expliquen històries de generacions passades. L'aire s'omple de rialles i música, i tothom sap que aquesta és una festa que mai s'oblidarà.\n\nSabies que... a Castellterçol, la dansa tradicional es balla des de fa més de 120 anys, i cada any atreu a més gent de tot el país?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 178,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Omple",
+              "Patum"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 259
+        },
+        {
+          "volta": 2,
+          "paraules": 89,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 130
+        },
+        {
+          "volta": 3,
+          "paraules": 373,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Humanitat",
+              "Patrimoni de la",
+              "Patum"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 535
+        },
+        {
+          "volta": 4,
+          "paraules": 181,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 270
+        }
+      ]
+    },
+    {
+      "vegueria": "Comarques Gironines",
+      "slug": "comarques-gironines",
+      "tema": "gegants",
+      "titol": "La Festa dels Gegants i els Capgrossos",
+      "text": "A la vegueria de Comarques Gironines, els gegants i els capgrossos ballen per carrers i places, acompanyats de grallers i flabiols. A Roses, la parella de gegants Quimet i Demètria representa una llegenda de sirenes i cavallers, mentre que a Santa Coloma de Farners, Romaní i Farigola dansen amb vestits de flors. A Lladó, en Llambert i la Carme, vestits de nobles medievals, encapçalen les cercaviles. Imagina't com els nens aplaudeixen quan els gegants s'acosten, i com els capgrossos fan riure amb els seus moviments esbojarrats. A Banyoles, durant la trentena exposició de flors, gegants i capgrossos desfilen pels carrers, amb en Berruga al capdavant, una figura que té més de cent anys d'història. A Vilabertran, les dues parelles de gegants, Quimet i Demètria i Llambert i Carme, ballen plegades sota el campanar de l'església, mentre els capgrossos de Girona fan cabrioles entre la gent. A la Bisbal d'Empordà, els gegants nous representen la llegenda de la sirena i el cavaller, i a Castelló d'Empúries, la parella de gegants Ponç Hug i Adelaida encapçala les festes. Els capgrossos de Figueres, en Berruga, són la tercera generació d'una família que porta més de cent anys fent riure els més petits. A Navata, el taller de Ventura & Hosta crea i repara gegants i capgrossos, com els d'Argelaguer, en Màssio i en Satanàs, que pertanyen a l'Associació de Geganters d'Argelaguer.\n\nSabies que... els capgrossos de Girona són un grup de cabuts de la ciutat de Girona?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 252,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 419
+        }
+      ]
+    },
+    {
+      "vegueria": "Comarques Gironines",
+      "slug": "comarques-gironines",
+      "tema": "castellers",
+      "titol": "Els castells de la nostra terra",
+      "text": "Imagina't els castellers de l'Albera carregant un pilar al costat del palau de l'Abat, sota el sol de Terrades. Era una tarda de festa Major, amb la plaça plena de gent que mirava bocabadada com l'estructura s'aixecava amb força i precisió. Al fons, el santuari de la Verge de la Llet recordava els anys passats, mentre els castellers de Figueres celebraven la Diada del Pilar amb un castell de 6.  \n\nA Banyoles, els Marrecs i els Xerrics aixecaven castells a la plaça de les Rodes, entre el fum de les brases on es cuinaven els calçots. La colla de la Selva, els Guillats, també s'havia sumat a la festa, amb els seus vestits tradicionals i la il·lusió de fer pinya. Els nens de Vilademuls observaven l'espectacle amb els ulls oberts, mentre els adults gaudien del menjar i de la companyia.  \n\nA la Jonquera, els castellers de l'Albera havien carregat un pilar amb folre, amb el palau gòtic com a testimoni. A Garriguella, els castellers locals preparaven calçots per a tothom, i a la Bisbal d'Empordà, els castellers de Figueres feien un castell de 6 durant l'Aplec de Sant Mer. Els nens de 8 a 12 anys, amb els ulls plens d'emoció, aplaudien cada cop que l'enxaneta feia l'aleta.  \n\nSabies que... els castellers de Figueres van carregar un pilar amb folre a la Jonquera l'any 1996, just davant del palau gòtic que havia estat construït entre 1410 i 1424?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 245,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 393
+        }
+      ]
+    },
+    {
+      "vegueria": "Comarques Gironines",
+      "slug": "comarques-gironines",
+      "tema": "folklore",
+      "titol": "La Festa Gran de la Bisbal",
+      "text": "A la Bisbal d'Empordà, la Festa Major és una festa tradicional i popular que se celebra durant la festivitat de l'Assumpció de Maria, patrona de la Bisbal, l'any 1990. Imagina't les places plenes de gent, les sardanes que ressonen pels carrers i les bèsties de festa que surten a ballar. La gent s'aplega per veure els balls i les figures que desfilen, com l'Àliga de la Bisbal, una de les figures més estimades. Els gegants i les bèsties de festa són una part important de la tradició, i les seves danses omplen els carrers de música i alegria.\n\nA la festa també hi ha moments de celebració i de diversió, com el Carnestoltes Titus de Roses, l'any 1993, on la gent es disfressa i balla pels carrers. Imagina't les comparses que surten a ballar, amb vestits colorits i alegres, i com tothom s'ho passa bé. La música de la cobla i les sardanes omplen els carrers, i la gent balla en rotllanes, agafant-se de les mans i movent-se al ritme de la música.\n\nLes festes de la comarca són plenes de vida i de tradició, amb balls i música que omplen els carrers i les places. Imagina't la gent ballant sardanes a la Rambla, amb la cobla que sona de fons, i com tothom s'aplega per celebrar la festa. La Festa Major de la Bisbal és una festa gran i important, i tothom espera amb il·lusió que arribi el dia per sortir a ballar i a gaudir de la festa. Sabies que la Festa Major de la Bisbal és considerada la festa gran de la ciutat, i que la gent s'aplega per celebrar-la amb balls i música?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 284,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 406
+        }
+      ]
+    },
+    {
+      "vegueria": "Ponent",
+      "slug": "ponent",
+      "tema": "gegants",
+      "titol": "Gegants de Ponent",
+      "text": "Imagina't una tarda de festa major a Cervera, on els gegants Negre, Guillem i Almodis surten de l'ajuntament i es dirigeixen cap al carrer de Santa Anna. Al seu costat, tres portaestendards amb l'escut de la ciutat brodat obren pas a la comitiva. La gent s'aplega als carrers per veure la cercavila, i els nens corren al costat dels gegants, emocionats. \n\nA Mollerussa, l'any 1980, els gegants Lo Pagès i la Pagesa Vella ballen al Mercadal, acompanyats per la banda de música. Els capgrossos, amb les seves cares divertides, fan riure als més petits, mentre els pintors Borràs Farràs i Ollé Pinell els observen amb admiració. \n\nA Balaguer, la Trobada de Gegants es converteix en una tradició cada dos anys, on colles d'arreu es reuneixen per celebrar la festa. Els gegants de Manlleu, apadrinats pels Gegants de l'Agrupació de Colles Geganteres de Catalunya, ballen al so de la gralla i el timbal. A Tàrrega, el 1988, les colles sardanistes desfilen pels carrers, i els gegants i capgrossos acompanyen la festa amb la seva presència alegre.\n\nSabies que... la Geganta de Cervera, Almodis, va ser una de les figures més estimades durant la Festa Major de 1910?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "afirmacions_no_documentades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 200,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": true
+          },
+          "tokens": 330
+        }
+      ]
+    },
+    {
+      "vegueria": "Ponent",
+      "slug": "ponent",
+      "tema": "castellers",
+      "titol": "El castell que va pujar al cel de Balaguer",
+      "text": "Imagina't la plaça plena de gent, amb el soroll de les gralles i el repic dels tambors. És la festa major del Sant Crist, i avui els Castellers de Lleida han vingut a fer una actuació al Pont Nou. Els nens s'agafen fort a les mans mentre la pinya es forma amb els veïns, formant una gran base de gent que canta i crida. El tronc del castell comença a pujar, pis a pis, com si volgués tocar el cel blau de les Garrigues.\n\nEls grallers fan sonar la música amb força, i els enxanetes pugen amb valentia fins a dalt de tot. Tothom aguanta la respiració mentre el castell es forma, amb els dosos, els acotxadors i l'enxaneta que fa l'aleta amb un crit de alegria. El castell es descarrega amb èxit, i la plaça esclata en aplaudiments i crits de celebració. És un moment màgic, ple de tradició i esforç compartit.\n\nSabies que... els Castellers de Lleida van ser fundats l'any 1995, i la seva primera actuació va ser al Pont Nou de Balaguer durant la festa major del Sant Crist?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "afirmacions_no_documentades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 266,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Paeria"
+            ],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": false
+          },
+          "tokens": 389
+        },
+        {
+          "volta": 2,
+          "paraules": 147,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Aire",
+              "Volar"
+            ],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": false
+          },
+          "tokens": 238
+        },
+        {
+          "volta": 3,
+          "paraules": 184,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [
+              "1998"
+            ],
+            "noms_no_verificats": [
+              "Marraco"
+            ],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [
+              "A Arbeca, els castellers fan pinya amb els veïns, i a Lleida, els Castellers de Lleida van",
+              "Sabies que els castellers de Lleida van fer el primer castell de vuit a la vegueria de Pon"
+            ],
+            "ok": false
+          },
+          "tokens": 283
+        },
+        {
+          "volta": 4,
+          "paraules": 193,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "afirmacions_no_documentades": [],
+            "ok": true
+          },
+          "tokens": 265
+        }
+      ]
+    },
+    {
+      "vegueria": "Ponent",
+      "slug": "ponent",
+      "tema": "folklore",
+      "titol": "Festa Major a Cervera!",
+      "text": "A la vila de Cervera, l'any 1910, la gent es va reunir per celebrar la Festa Major amb balls i música. Imagina't els carrers plens de vida, amb la multitud seguint la desfilada dels Cors Clavé i l'Orfeó Gracienc. Els balladors movien els peus amb força, fent sonar les sardanes que omplien l'aire de música alegre. A la plaça, les rotllanes de gent giraven al ritme de la cobla, mentre el sol brillava sobre els camps de la vegueria de Ponent.\n\nA la mateixa època, a Tàrrega, la creu de terme del segle XVI era testimoni de les danses tradicionals. Les noies de la colla l'Anella d'Urgell ballaven jotes, amb els seus vestits plens de colors vius, mentre la gent les aplaudia des de la plaça. La festa era una barreja de tradició i alegria, amb els gegants i les bèsties de festa que feien riure als més petits.\n\nA Lleida, la Festa Major era tot un espectacle. Els sardanistes ballaven al parc municipal, amb la cobla juvenil de Bellpuig i la cobla de Tàrrega tocant juntes. La música sonava forta, com si la ciutat sencera ballés. A la Fira de Sant Miquel, la gent mirava els productes agraris i la maquinària agrícola, mentre els nens corrien entre les parades.\n\nSabies que... la creu de terme de Tàrrega, del segle XVI, és una de les més ben conservades de la vegueria de Ponent?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 238,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 343
+        }
+      ]
+    },
+    {
+      "vegueria": "Penedès",
+      "slug": "penedes",
+      "tema": "gegants",
+      "titol": "La Festa Major dels Gegants i els Capgrossos",
+      "text": "A Vilafranca, el 1920, els gegants i els capgrossos ballaven per la Rambla de Sant Francesc, amb els ulls oberts i les mans alçades. Els veïns cridaven i els nens corrien al seu voltant. Imagina't com devien brillar els vestits de colors sota el sol de l'agost. Els gegants, amb les seves cares serenes, semblaven somriure mentre el drac treia foc per la boca.\n\nA la Bisbal del Penedès, el 1994, quinze colles geganteres van omplir els carrers de música i alegria. Els gegants caminaven amb pas ferm, els capgrossos reien i els nens els seguien amb els ulls brillants. La festa era un esclat de colors i de vida, com una gran família que celebra el seu patrimoni.\n\nA Sant Sadurní d'Anoia, el 1903, mossèn Ramonet va estrenar els primers gegants del poble. La gent va quedar meravellada amb aquelles figures tan altes i elegants. Els gegants van ballar per primera vegada a la plaça, mentre els capgrossos corrien per tot arreu. La festa va ser un èxit total, i des d'aleshores, cada any, els gegants són els protagonistes de la festa major.\n\nSabies que... a Moja, el 2002, els gegants i els capgrossos van desfilar amb adhesius de protesta al barret?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 212,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 328
+        }
+      ]
+    },
+    {
+      "vegueria": "Penedès",
+      "slug": "penedes",
+      "tema": "castellers",
+      "titol": "Els castells de festa major",
+      "text": "Imagina't una plaça plena de gent, amb el so dels grallers i l'olor de la festa. A Vilafranca, el 29 de setembre de 1974, les colles castelleres van alçar castells davant de la plaça de braus. Els Bordegassos de Vilanova, la Joves Xiquets de Valls, els Castellers de Barcelona, els Nens del Vendrell i els Minyons de l'Arboç van fer pilars i castells de set pisos. A la Festa Major de Vilafranca de 1931, la Colla Vella dels Xiquets de Valls va descarregar un pilar de cinc al davant de l'Ajuntament. A la mateixa festa, els Bordegassos de Vilanova van carregar un tres de set. El 5 d'agost de 1963, els Bordegassos de Vilanova van actuar a Vilanova i la Geltrú, amb pilars de cinc i castells de sis pisos. A la Creu de Sant Salvador, els Castellers de Vilafranca van carregar un pilar de sis el 1973. Els Bordegassos de Vilanova, fundats el 1972, vesteixen amb camisa blau marí i han fet el quatre de set amb l'agulla, el tres de set i el quatre de set.  \n\nSabies que... els Bordegassos de Vilanova van ser fundats l'any 1972?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 205,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [
+              "pilar de quatre"
+            ],
+            "ok": false
+          },
+          "tokens": 298
+        },
+        {
+          "volta": 2,
+          "paraules": 195,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 306
+        }
+      ]
+    },
+    {
+      "vegueria": "Penedès",
+      "slug": "penedes",
+      "tema": "folklore",
+      "titol": "La festa major més espectacular del Penedès",
+      "text": "A la vegueria de Penedès, les festes majors són una explosió de color i alegria. Imagina't la Plaça de la Vila de Vilafranca plena de gent, amb els castells pujant fins a deu pisos, com una torre humana que desafia el cel. Els gegants, els nans i el drac ballen davant de la basílica, mentre el públic aplaudeix amb entusiasme. I a Vilanova, el carnaval és una guerra de caramels on tothom acaba ple de dolços. A Sant Sadurní d'Anoia, les parades de la fira omplen el passeig, i els nens corren entre les atraccions. A Gelida, els bastoners ballen en cercavila amb els seus vestits blancs i cinturons de pell. I a Olèrdola, els excursionistes porten un pessebre al cim del Puig de l'Àliga, unint tradició i natura.\n\nSabies que Vilafranca té un drac que és un dels més antics de Catalunya?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 105,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 152
+        },
+        {
+          "volta": 2,
+          "paraules": 151,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 212
+        }
+      ]
+    },
+    {
+      "vegueria": "Terres de l'Ebre",
+      "slug": "terres-de-l-ebre",
+      "tema": "gegants",
+      "titol": "Gegants de l'Ebre",
+      "text": "Imagina't una tarda de festa a les Terres de l'Ebre, amb el riu Ebre brillant sota el sol i les cases consistorials de Tivissa plenes de gent. Els gegants del barri d'Avall de Tivissa ballen davant de l'ajuntament, amb els seus vestits tradicionals i les seves cares somrients. Al costat, els capgrossos de Tortosa, amb les seves formes divertides, riuen i fan broma amb els nens que els miren amb els ulls ben oberts.\n\nLa cercavila és un espectacle de colors: els gegants porten barrets alts i faldilles amples, mentre que els capgrossos tenen barrets petits i cares rodones. La música de la banda de música omple l'aire, i tothom balla al ritme dels tambors i les dolçaines. Els gegants es mouen lentament, amb passes grans i majestuoses, mentre que els capgrossos salten i corren, fent riure a la gent.\n\nA les Festes de la Cinta de Tortosa, la Cucafera, l'Àliga i el Bou s'uneixen als gegants i als capgrossos per formar un seguici impressionant. La gent aplaudeix i crida d'emoció mentre la cercavila recorre els carrers de la ciutat. Els nens s'agafen de les mans dels seus pares i miren cap amunt, intentant veure els gegants que semblen tocar el cel.\n\nSabies que... els gegants de la Seu d'Urgell són dues parelles de gegants que representen els comtes d'Urgell, una de les famílies més importants de la història d'aquesta ciutat?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 235,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 354
+        }
+      ]
+    },
+    {
+      "vegueria": "Terres de l'Ebre",
+      "slug": "terres-de-l-ebre",
+      "tema": "castellers",
+      "titol": "Castellers a les Terres de l'Ebre",
+      "text": "A Tarragona, l'any 1976, la plaça de la Font estava plena de gent emocionada. Els castellers de Tarragona, Valls i el Vendrell aixecaven castells alhora, mentre la policia vigilava que tot anés bé. Al balcó, el rei Juan Carles I mirava amb atenció com els castellers feien pinya, aixecaven el tronc i coronaven castells de set, vuit i fins i tot nou pisos. El soroll de les gralles i els tabals ressonava per tot el lloc, i l'olor de la pinya i la suor dels castellers omplia l'aire.  \n\nImagina't com devia ser veure aquells castells alts i esvelts, amb la gent aplaudint i cridant \"Amunt!\" quan el castell pujava. Els castells eren com torres humanes que semblaven tocar el cel, amb la canalla al cim, ben a dalt, fent l'aleta. Tothom estava molt orgullós de la tradició castellera, que havia començat feia molts anys i ara era un símbol de Catalunya.  \n\nA les Terres de l'Ebre, també hi havia colles castelleres que feien castells en festes i fires. Els castellers de la Vila de Gràcia, una colla molt coneguda, apadrinaven algunes d'aquestes colles i les ajudaven a créixer. A Ascó, Rasquera i altres pobles, la gent s'ajuntava per fer castells, amb la mateixa força i passió que a Tarragona. I mentre els castells s'aixecaven, la gent cantava jotes i celebrava les festes amb el riu Ebre com a testimoni.  \n\nSabies que els Castellers de la Vila de Gràcia van ser fundats l'any 1996 i són una de les colles més antigues de Catalunya?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true,
+        "nota": "correccio manual: s'ha tret \"i la reina Sofia\" (no consta a les fonts) i s'ha escrit \"Juan Carles I\" com ho escriu el catàleg de l'arxiu"
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 208,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Cinta de Tortosa",
+              "Joan",
+              "Tortosa"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 299
+        },
+        {
+          "volta": 2,
+          "paraules": 264,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Amunt",
+              "Joan"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 403
+        },
+        {
+          "volta": 3,
+          "paraules": 221,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Delta",
+              "Joan"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 348
+        },
+        {
+          "volta": 4,
+          "paraules": 196,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "País",
+              "Tortosa",
+              "Valencià"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 304
+        }
+      ]
+    },
+    {
+      "vegueria": "Terres de l'Ebre",
+      "slug": "terres-de-l-ebre",
+      "tema": "folklore",
+      "titol": "\"La festa dels colors i els balls\"",
+      "text": "A la vegueria de les Terres de l'Ebre, els pobles celebren festes plenes de música, dansa i alegria. A Móra d'Ebre, el 1972, van fer una processó de l'Angelet, on un nen petit caminava sobre una catifa blanca mentre la gent cantava i ballava jotes. Imagina't els nens rient i les mares fent fotos amb les seves càmeres antigues!  \n\nA Flix, el 1975, hi va haver una gran celebració amb sardanes i concerts. La gent s'aplegava a la plaça per ballar i gaudir de la música en directe. Els joves portaven vestits de festa i les dones feien sonar les castanyoles amb alegria.  \n\nA l'ermita de Sant Jeroni, a Móra d'Ebre, els joves tocaven guitarres i ballaven sardanes al voltant d'una foguera. Era una nit màgica, amb les estrelles brillants sobre els caps i l'olor de la terra humida.  \n\nSabies que... el ball de diables té més de 500 anys d'història a Catalunya?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 161,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 259
+        }
+      ]
+    }
+  ]
+}

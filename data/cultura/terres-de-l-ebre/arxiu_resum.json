@@ -1,0 +1,157 @@
+{
+  "vegueria": "Terres de l'Ebre",
+  "slug": "terres-de-l-ebre",
+  "comarques": [
+    {
+      "codi": "09",
+      "nom": "Baix Ebre",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "22",
+      "nom": "Montsià",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "30",
+      "nom": "Ribera d'Ebre",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "37",
+      "nom": "Terra Alta",
+      "tipus": "comarca"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 93,
+      "anys": [
+        1910,
+        1987
+      ],
+      "municipis_top": [
+        {
+          "nom": "Capçanes",
+          "items": 77
+        },
+        {
+          "nom": "Ribera d'Ebre",
+          "items": 9
+        },
+        {
+          "nom": "Móra d'Ebre",
+          "items": 7
+        },
+        {
+          "nom": "Tivissa",
+          "items": 7
+        },
+        {
+          "nom": "Tortosa",
+          "items": 2
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "ribera d'ebre": 91,
+        "baix ebre": 2
+      }
+    },
+    "castellers": {
+      "items": 62,
+      "anys": [
+        1976,
+        1976
+      ],
+      "municipis_top": [
+        {
+          "nom": "Tarragona",
+          "items": 27
+        },
+        {
+          "nom": "Ascó",
+          "items": 10
+        },
+        {
+          "nom": "Rasquera",
+          "items": 3
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "ribera d'ebre": 62
+      }
+    },
+    "folklore": {
+      "items": 9770,
+      "anys": [
+        1900,
+        2002
+      ],
+      "municipis_top": [
+        {
+          "nom": "Ascó",
+          "items": 6610
+        },
+        {
+          "nom": "Móra d'Ebre",
+          "items": 715
+        },
+        {
+          "nom": "Ribera d'Ebre",
+          "items": 667
+        },
+        {
+          "nom": "Fatarella, la",
+          "items": 502
+        },
+        {
+          "nom": "Tivissa",
+          "items": 301
+        },
+        {
+          "nom": "Torre de l'Espanyol, la",
+          "items": 204
+        },
+        {
+          "nom": "Espluga de Francolí, l'",
+          "items": 187
+        },
+        {
+          "nom": "Vimbodí",
+          "items": 187
+        },
+        {
+          "nom": "Tortosa",
+          "items": 139
+        },
+        {
+          "nom": "Ampolla, l'",
+          "items": 95
+        },
+        {
+          "nom": "Vinebre",
+          "items": 81
+        },
+        {
+          "nom": "Palma d'Ebre, la",
+          "items": 80
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 9194,
+        "danses-i-musica": 1579,
+        "foc-i-diables": 537,
+        "bestiari": 66
+      },
+      "comarques": {
+        "ribera d'ebre": 9516,
+        "Baix Ebre": 231,
+        "baix ebre": 14,
+        "Ribera d'Ebre": 8,
+        "Montsià": 1
+      }
+    }
+  }
+}

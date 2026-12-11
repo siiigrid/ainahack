@@ -1,0 +1,166 @@
+{
+  "vegueria": "Ponent",
+  "slug": "ponent",
+  "comarques": [
+    {
+      "codi": "18",
+      "nom": "Garrigues",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "23",
+      "nom": "Noguera",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "27",
+      "nom": "Pla d'Urgell",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "32",
+      "nom": "Segarra",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "33",
+      "nom": "Segrià",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "38",
+      "nom": "Urgell",
+      "tipus": "comarca"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 118,
+      "anys": [
+        1905,
+        2010
+      ],
+      "municipis_top": [
+        {
+          "nom": "Balaguer",
+          "items": 50
+        },
+        {
+          "nom": "Mollerussa",
+          "items": 25
+        },
+        {
+          "nom": "Tàrrega",
+          "items": 23
+        },
+        {
+          "nom": "Cervera",
+          "items": 20
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "noguera": 50,
+        "pla d'urgell": 25,
+        "Urgell": 23,
+        "Segarra": 20
+      }
+    },
+    "castellers": {
+      "items": 6,
+      "anys": [
+        1925,
+        1991
+      ],
+      "municipis_top": [
+        {
+          "nom": "Balaguer",
+          "items": 4
+        },
+        {
+          "nom": "Arbeca",
+          "items": 2
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "noguera": 4,
+        "Garrigues": 2
+      }
+    },
+    "folklore": {
+      "items": 1647,
+      "anys": [
+        1894,
+        2012
+      ],
+      "municipis_top": [
+        {
+          "nom": "Balaguer",
+          "items": 1029
+        },
+        {
+          "nom": "Mollerussa",
+          "items": 268
+        },
+        {
+          "nom": "Cervera",
+          "items": 113
+        },
+        {
+          "nom": "Os de Balaguer",
+          "items": 42
+        },
+        {
+          "nom": "Barcelona",
+          "items": 35
+        },
+        {
+          "nom": "Bellcaire d'Urgell",
+          "items": 26
+        },
+        {
+          "nom": "Lleida",
+          "items": 25
+        },
+        {
+          "nom": "Gimenells i el Pla de la Font",
+          "items": 9
+        },
+        {
+          "nom": "Camarasa",
+          "items": 7
+        },
+        {
+          "nom": "Vilanova de Meià",
+          "items": 7
+        },
+        {
+          "nom": "Castelló de Farfanya",
+          "items": 7
+        },
+        {
+          "nom": "Avellanes i Santa Linya, les",
+          "items": 6
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 1379,
+        "danses-i-musica": 332,
+        "foc-i-diables": 7,
+        "bestiari": 3
+      },
+      "comarques": {
+        "noguera": 1160,
+        "pla d'urgell": 266,
+        "Segarra": 101,
+        "Segrià": 36,
+        "Pla d'Urgell": 33,
+        "Noguera": 14,
+        "Urgell": 14,
+        "segarra": 14,
+        "Garrigues": 9
+      }
+    }
+  }
+}

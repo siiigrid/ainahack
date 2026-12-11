@@ -1,0 +1,103 @@
+{
+  "vegueria": "Catalunya Central",
+  "slug": "catalunya-central",
+  "comarques": [
+    "Bages",
+    "Berguedà",
+    "Lluçanès",
+    "Moianès",
+    "Osona",
+    "Solsonès"
+  ],
+  "introduccio": "Al mig de Catalunya hi ha la festa més espectacular de totes: la Patum de Berga, on els plens ballen coberts de foc. I a Solsona, els gegants més famosos del país i un carnaval boig.",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 717,
+      "fotografies_aptes_infants": 554,
+      "destacats": 80,
+      "articles_wikipedia": 27,
+      "curiositats": 120,
+      "municipis_top": [
+        "Sallent de Llobregat",
+        "Berga",
+        "Cardona",
+        "Manresa",
+        "Moià",
+        "Tona",
+        "Oristà",
+        "Solsona",
+        "Centelles",
+        "Monistrol de Montserrat"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 56,
+      "fotografies_aptes_infants": 27,
+      "destacats": 4,
+      "articles_wikipedia": 21,
+      "curiositats": 59,
+      "municipis_top": [
+        "Monistrol de Montserrat",
+        "Sant Vicenç de Castellet",
+        "Cardona",
+        "Berga",
+        "Manresa",
+        "Rupit i Pruit"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 3023,
+      "fotografies_aptes_infants": 1126,
+      "destacats": 80,
+      "articles_wikipedia": 63,
+      "curiositats": 120,
+      "municipis_top": [
+        "Cardona",
+        "Vic",
+        "Manresa",
+        "Monistrol de Montserrat",
+        "Berga",
+        "Moià",
+        "Viladrau",
+        "Castellterçol",
+        "Bagà",
+        "Estany, l'"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 2802,
+        "danses-i-musica": 299,
+        "foc-i-diables": 25,
+        "bestiari": 7
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

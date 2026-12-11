@@ -1,0 +1,202 @@
+{
+  "vegueria": "Alt Pirineu i Aran",
+  "slug": "alt-pirineu-i-aran",
+  "comarques": [
+    {
+      "codi": "05",
+      "nom": "Alta Ribagorça",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "04",
+      "nom": "Alt Urgell",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "15",
+      "nom": "Cerdanya",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "25",
+      "nom": "Pallars Jussà",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "26",
+      "nom": "Pallars Sobirà",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "39",
+      "nom": "Aran",
+      "tipus": "entitat_territorial"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 330,
+      "anys": [
+        1904,
+        2015
+      ],
+      "municipis_top": [
+        {
+          "nom": "Vall d'Aran",
+          "items": 86
+        },
+        {
+          "nom": "Sort",
+          "items": 70
+        },
+        {
+          "nom": "Andorra",
+          "items": 44
+        },
+        {
+          "nom": "Japó",
+          "items": 19
+        },
+        {
+          "nom": "Alp",
+          "items": 17
+        },
+        {
+          "nom": "Puigcerdà",
+          "items": 15
+        },
+        {
+          "nom": "Llavorsí",
+          "items": 14
+        },
+        {
+          "nom": "Rialp",
+          "items": 3
+        },
+        {
+          "nom": "Vilaller",
+          "items": 2
+        },
+        {
+          "nom": "Illes Canàries",
+          "items": 2
+        },
+        {
+          "nom": "Aragó",
+          "items": 2
+        },
+        {
+          "nom": "Pont de Bar, el",
+          "items": 2
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "cerdanya": 212,
+        "pallars sobira": 95,
+        "pallars jussa": 23
+      }
+    },
+    "castellers": {
+      "items": 57,
+      "anys": [
+        1970,
+        2015
+      ],
+      "municipis_top": [
+        {
+          "nom": "Sort",
+          "items": 22
+        },
+        {
+          "nom": "Alt Àneu",
+          "items": 11
+        },
+        {
+          "nom": "Alemanya",
+          "items": 1
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "pallars sobira": 23,
+        "pallars jussa": 22,
+        "Pallars Sobirà": 11,
+        "cerdanya": 1
+      }
+    },
+    "folklore": {
+      "items": 4380,
+      "anys": [
+        1898,
+        2017
+      ],
+      "municipis_top": [
+        {
+          "nom": "Sort",
+          "items": 1299
+        },
+        {
+          "nom": "Puigcerdà",
+          "items": 230
+        },
+        {
+          "nom": "Rialp",
+          "items": 199
+        },
+        {
+          "nom": "Bellver de Cerdanya",
+          "items": 169
+        },
+        {
+          "nom": "Llavorsí",
+          "items": 154
+        },
+        {
+          "nom": "Soriguera",
+          "items": 113
+        },
+        {
+          "nom": "Andorra",
+          "items": 107
+        },
+        {
+          "nom": "Alins de Vallferrera",
+          "items": 84
+        },
+        {
+          "nom": "Tírvia",
+          "items": 67
+        },
+        {
+          "nom": "França",
+          "items": 58
+        },
+        {
+          "nom": "Pals",
+          "items": 48
+        },
+        {
+          "nom": "Esterri d'Àneu",
+          "items": 44
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 3466,
+        "danses-i-musica": 1059,
+        "bestiari": 103,
+        "foc-i-diables": 99
+      },
+      "comarques": {
+        "pallars sobira": 2753,
+        "pallars jussa": 973,
+        "cerdanya": 624,
+        "Pallars Sobirà": 12,
+        "Alt Urgell": 10,
+        "Pallars Jussà": 4,
+        "Alta Ribagorça": 2,
+        "Cerdanya": 2
+      }
+    }
+  }
+}

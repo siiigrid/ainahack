@@ -1,0 +1,102 @@
+{
+  "vegueria": "Camp de Tarragona",
+  "slug": "camp-de-tarragona",
+  "comarques": [
+    "Alt Camp",
+    "Baix Camp",
+    "Conca de Barberà",
+    "Priorat",
+    "Tarragonès"
+  ],
+  "introduccio": "El país dels castells! A Valls hi van néixer les torres humanes i a Tarragona la festa va acompanyada d'un seguici de bèsties: mulassa, cucafera, àliga i dracs.",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 569,
+      "fotografies_aptes_infants": 354,
+      "destacats": 80,
+      "articles_wikipedia": 29,
+      "curiositats": 120,
+      "municipis_top": [
+        "Valls",
+        "Tarragona",
+        "Montblanc",
+        "Reus",
+        "Rocafort de Queralt",
+        "Espluga de Francolí, l'"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 2619,
+      "fotografies_aptes_infants": 1847,
+      "destacats": 80,
+      "articles_wikipedia": 20,
+      "curiositats": 120,
+      "municipis_top": [
+        "Valls",
+        "Tarragona",
+        "Reus",
+        "Torredembarra",
+        "Calafell",
+        "Santa Coloma de Queralt",
+        "Aiguamúrcia",
+        "Salou",
+        "Altafulla",
+        "Cambrils"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 4771,
+      "fotografies_aptes_infants": 3084,
+      "destacats": 80,
+      "articles_wikipedia": 50,
+      "curiositats": 120,
+      "municipis_top": [
+        "Tarragona",
+        "Montblanc",
+        "Espluga de Francolí, l'",
+        "Reus",
+        "Constantí",
+        "Calafell",
+        "Valls",
+        "Gratallops",
+        "Vilella Baixa, la",
+        "Molar, el"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 3654,
+        "danses-i-musica": 740,
+        "bestiari": 531,
+        "foc-i-diables": 106
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "vegueria": "Catalunya Central",
+  "model": "alia-40b",
+  "histories": [
+    {
+      "vegueria": "Catalunya Central",
+      "slug": "catalunya-central",
+      "tema": "gegants",
+      "titol": "Gegants i Capgrossos a la Catalunya Central",
+      "text": "Imagina't una plaça plena de nens cridant mentre els gegants i els capgrossos es mouen al ritme de la música. A Sallent de Llobregat, l'any 1984, es va celebrar la VI Trobada de Gegants amb les figures de l'Hospitalet de Llobregat, Santa Maria de Corcó, Aiguafreda, Molins de Rei, Manresa, Cardona i Berga. Els carrers s'omplien de gent amb ganes de veure els gegants ballar i els capgrossos fent riure a tothom.\n\nA Manresa, l'any 1951, es va fer el bateig de la Pubilla de Manresa. Els gegants de Manresa i els de Barcelona van ser els padrins, i la festa es va fer a la plaça Major, amb molta gent mirant i aplaudint. A Artés, l'any 1912, els gegants i els nans de Manresa van estar a la festa de consagració de l'església nova, amb molta gent mirant i aplaudint.\n\nA Monistrol de Montserrat, l'any 1910, es va fer una fotografia amb nens vestits de pagesos, aguantant la senyera sobre les roques, amb el fons de Montserrat. A Sallent de Llobregat, l'any 1975, es va fer una trobada de gegants amb gegants de Manresa, Barcelona, Berga, Cardona, Castellterçol, el Guixaró, Igualada, Navàs, Olesa de Montserrat, Sabadell, Súria i molts més.\n\nSabies que... a Artés, l'any 1912, els gegants i els nans de Manresa van estar a la festa de consagració de l'església nova, amb molta gent mirant i aplaudint.",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 213,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Bojos",
+              "Patum"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 345
+        },
+        {
+          "volta": 2,
+          "paraules": 238,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 396
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "VI Trobada de Gegants a Sallent amb els gegants de l'Hospitalet de Llobregat, Santa Maria de Corcó (l'Esquirol), Aiguafreda, Molins de Rei. Manresa, Aiguafreda, Canet de Mar, Santa Coloma de Gramanet, Moià, Sant Just Desvern, Sant Vicenç de Castellet, Sant Joan de Vilatorrada, Castelló d'Empúries,…",
+          "lloc": "Sallent de Llobregat",
+          "any": 1984,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8248/ANC_1070588_908248,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8248/ANC_1070588_908248,0001.jpg"
+        },
+        {
+          "text": "Celebració de la I Ciutat Gegantera de Catalunya a Sallent amb els gegants de Calella de la Costa, Sant Joan Osaí?, Tona, Manlleu, Arenys de Mar, Vacarisses, Gualba, Ribes de Freser, Castellar del Vallès, Sant Pol de Mar, Canet de Mar, Mont-roig del Camp (barri Sis carrers), El Morell, l'Esquirol,…",
+          "lloc": "Sallent de Llobregat",
+          "any": 1985,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8249/ANC_1070589_908249,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8249/ANC_1070589_908249,0001.jpg"
+        },
+        {
+          "text": "La festa del bateig de la Pubilla de Manresa, organitzada pel Gremi de sant Lluc, a la plaça Major. La Pubilla és dins de la casa que se li va construir. Al mig de la plaça hi ha els gegants de Manresa, els gegants de Barcelona, padrins de la Pubilla, i els gegants de Berga, la Casa de Caritat de…",
+          "lloc": "Manresa",
+          "any": 1951,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Bages",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/4/ACBG_603654_4,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/4/ACBG_603654_4,0001.jpg"
+        },
+        {
+          "text": "Celebració de la II Ciutat Gegantera de Catalunya a Tona amb els gegants de Esplugues de Llobregat, Matadepera, Castellera del Vallès, les Cabanyes del Penedès, Tarragona, Arbúcies, Cardedeu, Sant Pol de Mar, Santa Coloma de Gramanet, Pira, Canet de Mar, Argentona, Arenys, Olesa, Sant Pol de Mar,…",
+          "lloc": "Tona",
+          "any": 1986,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8265/ANC_1070605_908265,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8265/ANC_1070605_908265,0001.jpg"
+        },
+        {
+          "text": "L'arribada a la plaça Major de Manresa del cercavila d'una trobada de gegants organitzada dins dels actes de les festes de la Llum de l'any 1975. Hi participen els gegants de Manresa, Barcelona, Berga, Cardona, Castellterçol, el Guixaró, Igualada, Navàs, Olesa de Montserrat, Sabadell, Súria i…",
+          "lloc": "Manresa",
+          "any": 1975,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Bages",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/14/ACBG_603797_14,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/14/ACBG_603797_14,0001.jpg"
+        },
+        {
+          "text": "Nens vestits de pagesos abillats amb el vestit tradicional català a la muntanya de Montserrat aguantant la senyera sobre les roques. A la placa apareixen punxonades les paraules \"Seguim ton pas bandera santa sempre trionfant sempre geganta\" i \"Mateos Barcelona 58\"",
+          "lloc": "Monistrol de Montserrat",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/402/9/9367/ANC_556417_388809.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/402/9/9367/ANC_556417_388809.jpg"
+        },
+        {
+          "text": "Reproducció d'una fotografia d'un moment dels actes de la festa de consagració de l'església nova de Santa Maria d'Artés. Els gegants i els nans de Manresa a la plaça de l'Esglesia, enmig de la gent assistent a l'acte. Al fons, la façana de la nova església",
+          "lloc": "Artés",
+          "any": 1912,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Bages",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/2/2369/ACBG_1266529_030011330002369,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/2/2369/ACBG_1266529_030011330002369,0001.jpg"
+        },
+        {
+          "text": "El poble té dues parelles de gegants i també compta amb gegantons i capgrossos",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Centelles",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Coloma_i_Perot_de_Centelles.jpg/960px-Coloma_i_Perot_de_Centelles.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "El Gegants de Sant Bartomeu del Grau són una parella de gegants del municipi de Sant Bartomeu del Grau (Osona)",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Sant_Bartomeu_del_Grau",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Gegants_de_Sant_Bartomeu_del_Grau%2C_a_Palafrugell%2C_2026.jpg/960px-Gegants_de_Sant_Bartomeu_del_Grau%2C_a_Palafrugell%2C_2026.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "El capgròs o cullerot (o també cabot, cabut, cap de bou, renoc o cullereta) és la forma que presenten els amfibis, com la granota o la reineta meridional, en l'etapa larvària del cicle de vida biològic",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Capgr%C3%B2s",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Litoria_xanthomera_tadpole.jpg/960px-Litoria_xanthomera_tadpole.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    },
+    {
+      "vegueria": "Catalunya Central",
+      "slug": "catalunya-central",
+      "tema": "castellers",
+      "titol": "La festa dels castells a la Catalunya Central",
+      "text": "A la plaça Major de Manresa, un 3 de 7 va pujar amunt com un gegant de pedra. Els castellers de Vilafranca del Penedès, amb les seves camises vermelles, van fer l'actuació sota l'atenta mirada de l'alcalde Valentí Roqueta, que mirava des del balcó de l'Ajuntament. Els castells són torres humanes que es construeixen amb força, equilibri i coratge. A la mateixa zona, anys després, els Falcons de Vilafranca van aixecar les seves figures amb els Castellers de Terrassa, una colla que també va participar en aquella trobada. Imagina't els nens corrent entre les torres mentre els grans aplaudeixen, i l'olor de la pólvora que omple l'aire al Monestir de Montserrat, on es va celebrar l'acte. A Rupit i Pruit, una reproducció de la font dels Xiquets de Valls recorda aquells temps en què els castellers començaven a fer-se un lloc a la comarca.\n\nSabies que... els primers assajos de la colla castellera Salats de Súria es van fer a la Universitat de Vic?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 173,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 246
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "3 de 7 dels castellers de Vilafranca del Penedès realitzat a la plaça Major de Manresa en la seva actuació dins dels actes de les festes de la Llum. Al centre del balcó de l'Ajuntament hi ha Valentí Roqueta, alcalde de Manresa",
+          "lloc": "Manresa",
+          "any": 1977,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Bages",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/23/ACBG_603880_23,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/23/ACBG_603880_23,0001.jpg"
+        },
+        {
+          "text": "Retrat d'Oriol Rossell i Riba durant una actuació amb els Falcons de Vilafranca, Castellers de Vilafranca i Castellers de Terrassa al Monestir de Montserrat, Monistrol de Montserrat",
+          "lloc": "Monistrol de Montserrat",
+          "any": 1983,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/10/10391/ANC_1072718_910391,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/10/10391/ANC_1072718_910391,0001.jpg"
+        },
+        {
+          "text": "Actuació amb els Falcons de Vilafranca, Castellers de Vilafranca i Castellers de Terrassa al Monestir de Montserrat, Monistrol de Montserrat",
+          "lloc": "Monistrol de Montserrat",
+          "any": 1983,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8588/ANC_1070923_908588,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8588/ANC_1070923_908588,0001.jpg"
+        },
+        {
+          "text": "Reproducció de la font dels Xiquets de Valls, a Valls de Pere Jou, a Rupit i Pruit",
+          "lloc": "Rupit i Pruit",
+          "any": 1890,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8869/ANC_1071204_908869.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8869/ANC_1071204_908869.jpg"
+        },
+        {
+          "text": "Els primers assajos de la colla es feren al campus de la Universitat de Vic tot i que al cap de poc començaren a assajar a la localitat de Gurb",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Colla_Castellera_Nyerros_de_la_Plana",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Fotos_Nyerros_a_Esparreguera-7_%28retallat%29.jpg/960px-Fotos_Nyerros_a_Esparreguera-7_%28retallat%29.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Les colles castelleres són les agrupacions en què es reuneixen els castellers",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Colla_castellera",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/9/90/Nens_del_Vendrell-1926.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        },
+        {
+          "text": "La Colla Castellera Salats de Súria és una colla castellera de Súria, al Bages, creada l'any 2008",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Salats_de_S%C3%BAria",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/3d7_dels_Salats_de_S%C3%BAria_al_Concur7_2011_%28retallat%29.jpg/960px-3d7_dels_Salats_de_S%C3%BAria_al_Concur7_2011_%28retallat%29.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    },
+    {
+      "vegueria": "Catalunya Central",
+      "slug": "catalunya-central",
+      "tema": "folklore",
+      "titol": "La Festa Major de Castellterçol amb els seus Gegants",
+      "text": "A Castellterçol, l'últim diumenge d'agost, sis parelles de balladors es dirigeixen cap al centre de la plaça Vella, travessant un cercle d'espectadors, a la fi d'iniciar la dansa. Al capdavant de la multitud, dos mossos d'esquadra en vestit de gala... Imagina't el so dels passos coordinats i els colors vius dels vestits tradicionals mentre la gent aplaudeix. Després, la gent surt de missa de festa major per dirigir-se a la plaça Vella, on els balladors esperen amb nervis i il·lusió. La dansa és un moment de tradició i alegria, on les parelles mostren el seu art i el poble sencer s'uneix per celebrar. A la plaça, els gegants esperen el seu torn, i els nens miren amb ulls brillants mentre els grans expliquen històries de generacions passades. L'aire s'omple de rialles i música, i tothom sap que aquesta és una festa que mai s'oblidarà.\n\nSabies que... a Castellterçol, la dansa tradicional es balla des de fa més de 120 anys, i cada any atreu a més gent de tot el país?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 178,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Omple",
+              "Patum"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 259
+        },
+        {
+          "volta": 2,
+          "paraules": 89,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 130
+        },
+        {
+          "volta": 3,
+          "paraules": 373,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Humanitat",
+              "Patrimoni de la",
+              "Patum"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 535
+        },
+        {
+          "volta": 4,
+          "paraules": 181,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 270
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Sis parelles de balladors dirigint-se cap al centre de la plaça Vella, travessant un cercle d'espectadors, a la fi d'iniciar la dansa de Castellterçol, ball propi de la festa major d'estiu i que es dansa l'últim diumenge d'agost. Al capdavant de la multitud, dos mossos d'esquadra en vestit de gala…",
+          "lloc": "Castellterçol",
+          "any": 1897,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/284/0/173/ANC_561781_399127.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/284/0/173/ANC_561781_399127.jpg"
+        },
+        {
+          "text": "Seguici després de la misa de festa Major a l'església de Sant Fruitós de Castellterçol cap a la plaça Vella a la fi de participar a la dansa de Castellterçol, ball propi de la festa major d'estiu i que es dansa l'últim diumenge d'agost. Tancant la marxa, tres mossos d'esquadra en vestit de gala",
+          "lloc": "Castellterçol",
+          "any": 1897,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/284/0/171/ANC_561786_399126.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/284/0/171/ANC_561786_399126.jpg"
+        },
+        {
+          "text": "Grup de nens vestits de pagesos, abillats amb el vestit tradicional català, ballant una sardana entre les roques de la muntanya de Montserrat. A la placa apareixen pintades les parauless \"[La sar]dana s la dansa d'amor qu'ens unirá sempre\" i \"Mateos Barcelona\"",
+          "lloc": "Monistrol de Montserrat",
+          "any": 1910,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/402/9/9368/ANC_556424_388816.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/402/9/9368/ANC_556424_388816.jpg"
+        },
+        {
+          "text": "Integrants de la carrossa \"Bomberos de antaño\" participant a la cavalcada de cotxes adornats i batalla de confetti i serpentines celebrada dins dels actes de la Festa Major, fent una paròdia al Passeig de Pere III. Imatge presa des de la terrassa del Casino",
+          "lloc": "Manresa",
+          "any": 1950,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Bages",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/117/ACBG_604246_117,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/113/0/117/ACBG_604246_117,0001.jpg"
+        },
+        {
+          "text": "Acte de benedicció i retorn al culte de l'ermita de Sant Quirze de Pedret, Berga. Joaquim Buxó, president de la Diputació de barcelona, actuà amb la seva dona de padrins de l'acte. Actuació de l'Esbart Cadi amb balls típics de la comarca del Berguedà",
+          "lloc": "Berga",
+          "any": 1964,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/35/35667/ANC_148035_340924,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/35/35667/ANC_148035_340924,0001.jpg"
+        },
+        {
+          "text": "Moment del festival de música celebrat a la terrassa de l'hotel Pere III en motiu del Dia de l'Agent Comercial dins de la Fira de Manresa i el II Saló Industrial Artesà de Manresa i Comarca. Actuació de la coral Wiekel Eindrach, de Maastrich",
+          "lloc": "Bages",
+          "any": 1969,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Bages",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/185/0/269/ACBG_809596_030018530000269,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/185/0/269/ACBG_809596_030018530000269,0001.jpg"
+        },
+        {
+          "text": "Dia de l'Agent Comercial dins de la Fira de Manresa i el II Saló Industrial Artesà de Manresa i Comarca. Els representants del Col·legis Oficials d'Agents Comercials de Catalunya i Balears dirigint-se cap al recinte de la Fira",
+          "lloc": "Bages",
+          "any": 1969,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Bages",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/185/0/243/ACBG_809570_030018530000243,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/30/185/0/243/ACBG_809570_030018530000243,0001.jpg"
+        },
+        {
+          "text": "Representen una parella acabada de casar, que, com és costum al poble, són els capdansers de la Trencadansa, ball tradicional que s'interpreta per la Festa Major de Sant Vicenç",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Prats_de_Llu%C3%A7an%C3%A8s",
+          "imatge": null
+        },
+        {
+          "text": "La ciutat compta també amb altres gegants que pertanyen a colles geganteres o a particulars: l'Associació de Festes del Carnaval de Solsona, amb els Gegants del Carnaval; els Gegants de Bertrans, amb tres gegants; la Colla Gegantera TonCamp, amb el Gegants Nòrdics; els Gegants del Barri del…",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_Solsona",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Gegantssolsona2005.JPG/960px-Gegantssolsona2005.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Les caramelles són unes cançons populars típiques de la Catalunya Vella, del nord de la Nova i d'Andorra, que es canten per Pasqua per celebrar la bona nova de la resurrecció de Jesús, tot i que també tenen caràcter profà",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Caramelles",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Barretina2.jpg/960px-Barretina2.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    }
+  ]
+}

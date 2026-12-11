@@ -1,0 +1,93 @@
+{
+  "vegueria": "Ponent",
+  "slug": "ponent",
+  "comarques": [
+    "Garrigues",
+    "Noguera",
+    "Pla d'Urgell",
+    "Segarra",
+    "Segrià",
+    "Urgell"
+  ],
+  "introduccio": "Camps grans, cel obert i festes amb molta gresca: l'Aplec del Caragol de Lleida, el Marraco que es menja la gent (de broma!) i jotes que es ballen fins que fa fosc.",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 118,
+      "fotografies_aptes_infants": 109,
+      "destacats": 38,
+      "articles_wikipedia": 25,
+      "curiositats": 108,
+      "municipis_top": [
+        "Balaguer",
+        "Mollerussa",
+        "Tàrrega",
+        "Cervera"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 6,
+      "fotografies_aptes_infants": 1,
+      "destacats": 1,
+      "articles_wikipedia": 25,
+      "curiositats": 64,
+      "municipis_top": [
+        "Balaguer",
+        "Arbeca"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 1647,
+      "fotografies_aptes_infants": 743,
+      "destacats": 80,
+      "articles_wikipedia": 70,
+      "curiositats": 120,
+      "municipis_top": [
+        "Balaguer",
+        "Mollerussa",
+        "Cervera",
+        "Os de Balaguer",
+        "Barcelona",
+        "Bellcaire d'Urgell",
+        "Lleida",
+        "Gimenells i el Pla de la Font",
+        "Camarasa",
+        "Vilanova de Meià"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 1379,
+        "danses-i-musica": 332,
+        "foc-i-diables": 7,
+        "bestiari": 3
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

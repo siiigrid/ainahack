@@ -1,0 +1,220 @@
+{
+  "vegueria": "Catalunya Central",
+  "slug": "catalunya-central",
+  "comarques": [
+    {
+      "codi": "07",
+      "nom": "Bages",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "14",
+      "nom": "Berguedà",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "43",
+      "nom": "Lluçanès",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "42",
+      "nom": "Moianès",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "24",
+      "nom": "Osona",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "35",
+      "nom": "Solsonès",
+      "tipus": "comarca"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 717,
+      "anys": [
+        1900,
+        1993
+      ],
+      "municipis_top": [
+        {
+          "nom": "Sallent de Llobregat",
+          "items": 210
+        },
+        {
+          "nom": "Berga",
+          "items": 109
+        },
+        {
+          "nom": "Cardona",
+          "items": 106
+        },
+        {
+          "nom": "Manresa",
+          "items": 105
+        },
+        {
+          "nom": "Moià",
+          "items": 76
+        },
+        {
+          "nom": "Tona",
+          "items": 53
+        },
+        {
+          "nom": "Oristà",
+          "items": 19
+        },
+        {
+          "nom": "Solsona",
+          "items": 17
+        },
+        {
+          "nom": "Centelles",
+          "items": 5
+        },
+        {
+          "nom": "Monistrol de Montserrat",
+          "items": 5
+        },
+        {
+          "nom": "Bages",
+          "items": 3
+        },
+        {
+          "nom": "Torelló",
+          "items": 2
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "Bages": 324,
+        "bages": 121,
+        "Berguedà": 85,
+        "Moianès": 76,
+        "Osona": 60,
+        "bergueda": 24,
+        "Lluçanès": 19,
+        "solsones": 8
+      }
+    },
+    "castellers": {
+      "items": 56,
+      "anys": [
+        1890,
+        2001
+      ],
+      "municipis_top": [
+        {
+          "nom": "Monistrol de Montserrat",
+          "items": 27
+        },
+        {
+          "nom": "Sant Vicenç de Castellet",
+          "items": 18
+        },
+        {
+          "nom": "Cardona",
+          "items": 7
+        },
+        {
+          "nom": "Berga",
+          "items": 2
+        },
+        {
+          "nom": "Manresa",
+          "items": 1
+        },
+        {
+          "nom": "Rupit i Pruit",
+          "items": 1
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "Bages": 52,
+        "bergueda": 2,
+        "bages": 1,
+        "Osona": 1
+      }
+    },
+    "folklore": {
+      "items": 3023,
+      "anys": [
+        1880,
+        2008
+      ],
+      "municipis_top": [
+        {
+          "nom": "Cardona",
+          "items": 1735
+        },
+        {
+          "nom": "Vic",
+          "items": 241
+        },
+        {
+          "nom": "Manresa",
+          "items": 237
+        },
+        {
+          "nom": "Monistrol de Montserrat",
+          "items": 135
+        },
+        {
+          "nom": "Berga",
+          "items": 67
+        },
+        {
+          "nom": "Moià",
+          "items": 57
+        },
+        {
+          "nom": "Viladrau",
+          "items": 51
+        },
+        {
+          "nom": "Castellterçol",
+          "items": 40
+        },
+        {
+          "nom": "Bagà",
+          "items": 29
+        },
+        {
+          "nom": "Estany, l'",
+          "items": 24
+        },
+        {
+          "nom": "Bages",
+          "items": 21
+        },
+        {
+          "nom": "Balsareny",
+          "items": 13
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 2802,
+        "danses-i-musica": 299,
+        "foc-i-diables": 25,
+        "bestiari": 7
+      },
+      "comarques": {
+        "Bages": 1926,
+        "bages": 554,
+        "Osona": 316,
+        "Moianès": 107,
+        "bergueda": 74,
+        "Berguedà": 32,
+        "solsones": 8,
+        "Lluçanès": 4,
+        "Solsonès": 2
+      }
+    }
+  }
+}

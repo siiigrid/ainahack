@@ -1,0 +1,392 @@
+{
+  "vegueria": "Penedès",
+  "model": "alia-40b",
+  "histories": [
+    {
+      "vegueria": "Penedès",
+      "slug": "penedes",
+      "tema": "gegants",
+      "titol": "La Festa Major dels Gegants i els Capgrossos",
+      "text": "A Vilafranca, el 1920, els gegants i els capgrossos ballaven per la Rambla de Sant Francesc, amb els ulls oberts i les mans alçades. Els veïns cridaven i els nens corrien al seu voltant. Imagina't com devien brillar els vestits de colors sota el sol de l'agost. Els gegants, amb les seves cares serenes, semblaven somriure mentre el drac treia foc per la boca.\n\nA la Bisbal del Penedès, el 1994, quinze colles geganteres van omplir els carrers de música i alegria. Els gegants caminaven amb pas ferm, els capgrossos reien i els nens els seguien amb els ulls brillants. La festa era un esclat de colors i de vida, com una gran família que celebra el seu patrimoni.\n\nA Sant Sadurní d'Anoia, el 1903, mossèn Ramonet va estrenar els primers gegants del poble. La gent va quedar meravellada amb aquelles figures tan altes i elegants. Els gegants van ballar per primera vegada a la plaça, mentre els capgrossos corrien per tot arreu. La festa va ser un èxit total, i des d'aleshores, cada any, els gegants són els protagonistes de la festa major.\n\nSabies que... a Moja, el 2002, els gegants i els capgrossos van desfilar amb adhesius de protesta al barret?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 212,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 328
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Bust d'una geganta de Sant Sadurní d'Anoia durant la seva construcció. . . 1903 Es vàren construir els Gegants fets per mossèn Ramonet. Dia 4 de juny de 1903 mossèn Ramon Llumà i el vicari Ramon Garriga oferiren formalment a l'Ajuntament uns Gegants, que varen ser estrenats dia 11 de juny de l'any…",
+          "lloc": "Sant Sadurní d'Anoia",
+          "any": 1903,
+          "tipus": "fotografia",
+          "font": "Arxiu Municipal Sant Sadurní d'Anoia",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/720/2/0/406/AMSSA_1248035_720000230000406.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/720/2/0/406/AMSSA_1248035_720000230000406.jpg"
+        },
+        {
+          "text": "Reproducció de dues imatges de castells amb els gegants i el drac. La primera, castell, els gegants vells i el drac a la Rambla de Sant Francesc i, la segona, tres de set net, la geganta i el drac de Vilafranca. Totes dues van ser fetes el mateix dia, per la festa de Sant Fèlix, el 30 d'agost de…",
+          "lloc": "Vilafranca del Penedès",
+          "any": 1920,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/0/849/865513_592234,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/0/849/865513_592234,0001.jpg"
+        },
+        {
+          "text": "La presentació pública dels capgrossos Humbert i Roseta a Vilafranca, dibuixats per Manuel Baró i obra del pare Sebastià Pérez SF, donats per l'Acadèmia de Tastavins de Sant Humbert, amb la presència dels capgrossos de Tarragona i dels gegants de Vilafranca i una parella de gegants de fora. La…",
+          "lloc": "Vilafranca del Penedès",
+          "any": 1968,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1001/4/4363/ACAP_824909_020100130004363.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1001/4/4363/ACAP_824909_020100130004363.jpg"
+        },
+        {
+          "text": "Vista sencera de Mossèn Ramón Garriga poc abans de la seva mort. 1876-1968. . L'any 1903 va construir els primers gegants de la Vila. Dia 4 de dit any, mossèn Ramon Llumà i el vicari Ramon Garriga oferiren formalment a l'Ajuntament uns Gegants, que varen ser estrenats dia onze de juny de 1903",
+          "lloc": "Sant Sadurní d'Anoia",
+          "any": 1968,
+          "tipus": "fotografia",
+          "font": "Arxiu Municipal Sant Sadurní d'Anoia",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/720/2/0/187/AMSSA_1247816_720000230000187.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/720/2/0/187/AMSSA_1247816_720000230000187.jpg"
+        },
+        {
+          "text": "Gegants i dels gegants petits Xarel·lo i Parellada, tots els quals porten enganxats adhesius de protesta, i pancarta reivindicativa durant la cercavila de la festa major de Moja, on es va manifestar el rebuig dels veïns a la construcció del càmping de la Muntanyeta",
+          "lloc": "Olèrdola",
+          "any": 2002,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1059/3/3558/ACAP_1350616_020105930003558.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1059/3/3558/ACAP_1350616_020105930003558.jpg"
+        },
+        {
+          "text": "Actuació d?una colla gegantera en el marc de la III Trobada de colles geganteres a La Bisbal del Penedès. A l'acte hi participaren 15 colles vingudes de diferents poblacions catalanes. El grup amfitrió va ser el de la Societat Cultural i Recreativa bisbalenca",
+          "lloc": "Bisbal del Penedès, la",
+          "any": 1994,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1059/0/659/ACAP_1099800_020105930000659.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1059/0/659/ACAP_1099800_020105930000659.jpg"
+        },
+        {
+          "text": "Actuació dels gegants, diables i Minyons de l'Arboç a la Festa Major de l'Arboç. Al balcó de l'ajuntament es pot veure al batlle Agustí Suriol Escofet, al Governador Civil de la Província de Tarragona Francesc Robert Graupera i a Agustí Romagosa Plana",
+          "lloc": "Arboç, l'",
+          "any": 1978,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8403/ANC_1070741_908403,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8403/ANC_1070741_908403,0001.jpg"
+        },
+        {
+          "text": "La persona que els porta mira per l'espiell obert al barret de la figura, donant la sensació que siguin uns nans cama-curts",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Capis_de_Sant_Pere_de_Ribes",
+          "imatge": null
+        },
+        {
+          "text": "Les desfilades de gegants i capgrossos se solen organitzar en comparses, formades per colles geganteres",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegant_(folklore)",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Gigantes_Barcelona.jpg/960px-Gigantes_Barcelona.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els gegants són coneguts com en Joan i l'Eulàlia, coincidint amb els seus patrons, i el gegantó és anomenat Jordi",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_les_Roquetes_del_Garraf",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Trobada_Nacional_de_Gegants_-_BCN_2024_-_P1090992.jpg/960px-Trobada_Nacional_de_Gegants_-_BCN_2024_-_P1090992.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    },
+    {
+      "vegueria": "Penedès",
+      "slug": "penedes",
+      "tema": "castellers",
+      "titol": "Els castells de festa major",
+      "text": "Imagina't una plaça plena de gent, amb el so dels grallers i l'olor de la festa. A Vilafranca, el 29 de setembre de 1974, les colles castelleres van alçar castells davant de la plaça de braus. Els Bordegassos de Vilanova, la Joves Xiquets de Valls, els Castellers de Barcelona, els Nens del Vendrell i els Minyons de l'Arboç van fer pilars i castells de set pisos. A la Festa Major de Vilafranca de 1931, la Colla Vella dels Xiquets de Valls va descarregar un pilar de cinc al davant de l'Ajuntament. A la mateixa festa, els Bordegassos de Vilanova van carregar un tres de set. El 5 d'agost de 1963, els Bordegassos de Vilanova van actuar a Vilanova i la Geltrú, amb pilars de cinc i castells de sis pisos. A la Creu de Sant Salvador, els Castellers de Vilafranca van carregar un pilar de sis el 1973. Els Bordegassos de Vilanova, fundats el 1972, vesteixen amb camisa blau marí i han fet el quatre de set amb l'agulla, el tres de set i el quatre de set.  \n\nSabies que... els Bordegassos de Vilanova van ser fundats l'any 1972?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 205,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [
+              "pilar de quatre"
+            ],
+            "ok": false
+          },
+          "tokens": 298
+        },
+        {
+          "volta": 2,
+          "paraules": 195,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 306
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Fotografies de l'exhibició de castells el dia 29 de setembre de 1974 a la plaça de Braus de Tarragona. Van participar els Bordegassos de Vilanova, la Joves Xiquets de Valls, els Castellers de Barcelona, els Nens del Vendrelll, els Minyons de l'Arboç, els Castellers de Vilafranca, la Colla de Mar de…",
+          "lloc": "Tarragona",
+          "any": 1974,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/198/ACAP_955480_020102330000198,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/198/ACAP_955480_020102330000198,0001.jpg"
+        },
+        {
+          "text": "Pilar de cinc del quatre de set amb agulla de la Colla Vella dels Xiquets de Valls, a la placeta de la Vila davant l'Ajuntament, a la Festa Major de Vilafranca. Un cop desmuntat el quatre, l'enxaneta del pilar inicia la devallada. Per segon any consecutiu, i després del descarregat de la Renaixença…",
+          "lloc": "Vilafranca del Penedès",
+          "any": 1931,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1022/0/758/ACAP_1051792_020102220000758.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1022/0/758/ACAP_1051792_020102220000758.jpg"
+        },
+        {
+          "text": "Tres de set (3 de 7) a la placeta de la Vila, davant l'Ajuntament, a la Festa Major de Vilafranca. El segon de la rengla ens recorda a Francesc Sanromà Español \"Ballera\", conegut casteller de la colla Vella dels Xiquets de Valls, que va ajudar als assajos del grup de vilafranquins que volien formar…",
+          "lloc": "Vilafranca del Penedès",
+          "any": 1931,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1022/0/27/ACAP_1051090_020102220000027.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1022/0/27/ACAP_1051090_020102220000027.jpg"
+        },
+        {
+          "text": "La Festa Major de Vilanova i la Geltrú el 5 d'agost de 1963 amb la presència de l'alcalde Lluís Melo García, els regidors Francesc Biosca Jordà i Manuel Via Prats, el drac de Vilafranca, el Castellers de Vilafranca i la Banda Municipal de Tambors i Cornetes de Vilafranca. La imatge mostra un pilar…",
+          "lloc": "Vilanova i la Geltrú",
+          "any": 1963,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1001/4/4849/ACAP_826641_020100130004849.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1001/4/4849/ACAP_826641_020100130004849.jpg"
+        },
+        {
+          "text": "Fotografies del Concurs de Castells de Tarragona que va tenir lloc el dia 26 de setembre de 1976 a la plaça de braus de la ciutat, amb la participació dels Minyons de l'Arboç, dels Xiquets de Tarragona, dels Castellers de Vilafranca, dels Castellers d'Altafulla, dels Castellers de Barcelona, dels…",
+          "lloc": "Tarragona",
+          "any": 1976,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/204/ACAP_955486_020102330000204,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/204/ACAP_955486_020102330000204,0001.jpg"
+        },
+        {
+          "text": "Intent de pilar de sis (pilar de 6) dels Castellers de Vilafranca, en un concurs celebrat al Camp Municipal d'Esports de Vilafranca, ubicat a la carretera de Tarragona i a tocar de la Creu de Sant Salvador. Patrocinat per Mobles Quer, hi van participar nou colles castelleres",
+          "lloc": "Alt Penedès",
+          "any": 1973,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1022/0/717/ACAP_1051754_020102220000717.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1022/0/717/ACAP_1051754_020102220000717.jpg"
+        },
+        {
+          "text": "Primera actuació de la història de la Colla Castellera de Vilafranca a la vila de Sant Cugat Sesgarrigues. A la imatge es veuen dos pilars de quatre carregats simultàniament a banda i banda de la porta de l'església, flanquejant la processó religiosa que porta la custòdia",
+          "lloc": "Sant Cugat Sesgarrigues",
+          "any": 1948,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/21/1017/1/1982/ACAP_1027941_021101730001982.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/21/1017/1/1982/ACAP_1027941_021101730001982.jpg"
+        },
+        {
+          "text": "Els Bordegassos de Vilanova és una colla castellera fundada a Vilanova i la Geltrú l'any 1972",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Bordegassos_de_Vilanova",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Diada_de_la_Grallada_dels_Bordegassos_de_Vilanova_-_34598330503_%28retallat%29.jpg/960px-Diada_de_la_Grallada_dels_Bordegassos_de_Vilanova_-_34598330503_%28retallat%29.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "L'enxaneta és el casteller que corona les estructures humanes anomenades castells",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Enxaneta",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/3/35/PomDeDalt.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        },
+        {
+          "text": "Vestien amb camisa de color blau marí i els seus millors castells assolits van ser el 4 de 7 amb l'agulla carregat, el 3 de 7, el 4 de 7 i el pilar de 5 aixecat per sota",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_Vilanova_-_Colla_de_Mar",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Escut_de_la_colla_Castellers_de_Vilanova_-_Colla_de_Mar.svg/960px-Escut_de_la_colla_Castellers_de_Vilanova_-_Colla_de_Mar.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    },
+    {
+      "vegueria": "Penedès",
+      "slug": "penedes",
+      "tema": "folklore",
+      "titol": "La festa major més espectacular del Penedès",
+      "text": "A la vegueria de Penedès, les festes majors són una explosió de color i alegria. Imagina't la Plaça de la Vila de Vilafranca plena de gent, amb els castells pujant fins a deu pisos, com una torre humana que desafia el cel. Els gegants, els nans i el drac ballen davant de la basílica, mentre el públic aplaudeix amb entusiasme. I a Vilanova, el carnaval és una guerra de caramels on tothom acaba ple de dolços. A Sant Sadurní d'Anoia, les parades de la fira omplen el passeig, i els nens corren entre les atraccions. A Gelida, els bastoners ballen en cercavila amb els seus vestits blancs i cinturons de pell. I a Olèrdola, els excursionistes porten un pessebre al cim del Puig de l'Àliga, unint tradició i natura.\n\nSabies que Vilafranca té un drac que és un dels més antics de Catalunya?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 105,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 152
+        },
+        {
+          "volta": 2,
+          "paraules": 151,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 212
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Bastoners de Vilafranca exhibint un dels seus balls al pas de la cercavila per la Plaça de la Vila, envoltats d'un públic de diferents edats. Els integrants del ball van vestits tots de blanc amb pantalons, camisa i esperdenyes, excepte el cinturó de pell que és fosc. De fons veiem la part baixa de…",
+          "lloc": "Vilafranca del Penedès",
+          "any": 1961,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/21/1017/0/405/ACAP_1022862_021101730000405.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/21/1017/0/405/ACAP_1022862_021101730000405.jpg"
+        },
+        {
+          "text": "Pepa Maria i Bartomeu Serra de Budallés, primera i segon dels fills d'Hermenter Serra de Budallés i la seva esposa Maria de Budallés Colom, i altres nens visitant les parades de la fira instal·lades al passeig de Mossèn Jacint Verdaguer amb motiu de la celebració de la Festa Major de Sant Bartomeu",
+          "lloc": "Igualada",
+          "any": 1930,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/22/2/2099/ANC_571053_339372.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/22/2/2099/ANC_571053_339372.jpg"
+        },
+        {
+          "text": "Actes de la novena edició de la Fira Tècnica de la Vinya i el Vi, FIRAVÍ, fira dedicada al sector sector vitivinícola i celebrada al recinte firal de Vilafranca entre el 25 i 28 d'abril de 1991. Entre aquest actes es poden veure imatges de la inauguració i cloenda de la fira per part de les…",
+          "lloc": "Vilafranca del Penedès",
+          "any": 1991,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/135/ACAP_929368_135,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/135/ACAP_929368_135,0001.jpg"
+        },
+        {
+          "text": "Presentació oficial de la senyera de l'Obra Sardanista Dansaires Vilanovins. Concert de sardanes i música catalana realitzat per la cobla Miramar de Figueres a la sala d'actes de la Biblioteca Víctor Balaguer",
+          "lloc": "Vilanova i la Geltrú",
+          "any": 1977,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Garraf",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/60/140/0/556/ACGAF_1119671_060014030000556.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/60/140/0/556/ACGAF_1119671_060014030000556.jpg"
+        },
+        {
+          "text": "Diversos membres del Centre Excursionista de Vilafranca ballant una sardana. La rotllana està formada per nois i noies de l'entitat. La gent que no participa de la sardana els envolten i miren com ballen",
+          "lloc": "Alt Penedès",
+          "any": 1925,
+          "tipus": "fotografia",
+          "font": "Arxiu de Complement de l'Arxiu Comarcal de l'Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/21/1017/0/18/ACAP_927807_021101730000018.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/21/1017/0/18/ACAP_927807_021101730000018.jpg"
+        },
+        {
+          "text": "Els bastoners actuant en cercavila, baixant per carrer major. Com podem veure al cartell del fons, una cercavila celebrada durant els actes d'una tómbola benefica",
+          "lloc": "Gelida",
+          "any": 1953,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1040/0/21/ACAP_603251_020104030000021,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1040/0/21/ACAP_603251_020104030000021,0001.jpg"
+        },
+        {
+          "text": "Fotografies de l'acte de col·locació d'un pessebre al cim del Puig de l'Àliga per part de la delegació de Vilafranca de l'Agrupació Excursionista de Catalunya",
+          "lloc": "Olèrdola",
+          "any": 1966,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Alt Penedès",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/168/ACAP_955450_020102330000168,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1023/0/168/ACAP_955450_020102330000168,0001.jpg"
+        },
+        {
+          "text": "Es tracta, per tant, d'un dels dracs més antics de Catalunya",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Drac_de_Vilafranca",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Drac_vilafrancapenedes.JPG/960px-Drac_vilafrancapenedes.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "És una estructura de fusta coberta de draps i portada per homes que obre el pas en diverses processons del Corpus catalanes",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Mulassa",
+          "imatge": null
+        },
+        {
+          "text": "La Festa de l'os, també anomenada la caça/cacera de l'os a Sant Llorenç de Cerdans, o bé el dia de l'os/dels ossos a Prats de Molló, és una festivitat carnavalesca de la comarca nord-catalana del Vallespir",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festes_de_l%27os_al_Vallespir",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Festa_de_l%27Os_de_Sant_Lloren%C3%A7_de_Cerdans.jpg/960px-Festa_de_l%27Os_de_Sant_Lloren%C3%A7_de_Cerdans.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "vegueria": "Camp de Tarragona",
+  "model": "alia-40b",
+  "histories": [
+    {
+      "vegueria": "Camp de Tarragona",
+      "slug": "camp-de-tarragona",
+      "tema": "gegants",
+      "titol": "Gegants, capgrossos i el seguici festiu del Camp de Tarragona",
+      "text": "Imagina't una plaça plena de gent, amb gegants que ballen i capgrossos que riuen. A Valls, l'any 1921, els gegants van sortir per les festes de la Candela, amb els seus vestits tradicionals i els capgrossos fent-los companyia. Els nens i nenes no podien deixar de mirar-los, amb els seus moviments elegants i els colors vius de les seves robes. A Montblanc, l'any 1944, la Geganta i altres figures van ballar davant de la Muralla, amb els balcons plens de banderes. A Reus, el 1959, els gegants van desfilar pels carrers, amb la gent cridant i aplaudint. A Tarragona, l'any 1951, els gegants de diferents pobles es van reunir per celebrar Santa Tecla, amb els capgrossos fent bromes i jugant amb els nens. Els gegants de Valls, amb el Lladrefaves i la Gegantona, també van ser-hi, amb els seus vestits tradicionals i les seves figures imponents. A la Selva del Camp, els gegants van ser portats per la colla gegantera, amb els seus moviments precisos i la seva alegria contagiosa.\n\nEls gegants i els capgrossos són una part important de les festes del Camp de Tarragona. A Valls, l'any 1921, els gegants van sortir per les festes de la Candela, amb els capgrossos fent-los companyia. A Montblanc, l'any 1944, la Geganta va ballar davant de la Muralla, amb els balcons plens de banderes. A Reus, el 1959, els gegants van desfilar pels carrers, amb la gent cridant i aplaudint. A Tarragona, l'any 1951, els gegants de diferents pobles es van reunir per celebrar Santa Tecla, amb els capgrossos fent bromes i jugant amb els nens. Els gegants de Valls, amb el Lladrefaves i la Gegantona, també van ser-hi, amb els seus vestits tradicionals i les seves figures imponents.\n\nSabies que els gegants de Valls, el Lladrefaves i la Gegantona, són els quatre gegants de titularitat municipal amb que compta actualment la ciutat?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 323,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 523
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Pilar de quatre durant la sortida de l'ofici de les Festes Desenals de la Candela de 1921 a la Plaça del Blat de Valls. També es poden observar les evolucions de la Moixiganga, els gegants de la ciutat d'esquena al fotògraf i el gegantó Lladrefaves al seu costat també d'esquena",
+          "lloc": "Valls",
+          "any": 1921,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/0/778/ANC_865442_592628.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/0/778/ANC_865442_592628.jpg"
+        },
+        {
+          "text": "Pilar de quatre per la sortida de l'ofici de les Festes Desenals de la Candela de 1921 a la Plaça del Blat de Valls. També es poden observar les evolucions de la Moixiganga, els gegants de la ciutat de cara al fotògraf i el gegantó Lladrefaves",
+          "lloc": "Valls",
+          "any": 1921,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/0/770/ANC_865434_592620.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/0/770/ANC_865434_592620.jpg"
+        },
+        {
+          "text": "El Gegant i al Geganta ballant a la plaça Major, davant dels porxos. Al seu darrere, els bastoners. . Els balcons, engalanats de amb banderes espanyoles. A la dreta de la imatge, de blanc, Angelina Torrellas quan tenia 13 anys",
+          "lloc": "Montblanc",
+          "any": 1944,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Conca de Barberà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/210/0/176/ACCB_1249408_310021030000176.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/210/0/176/ACCB_1249408_310021030000176.jpg"
+        },
+        {
+          "text": "Fotografia presa a la porta de la casa situada a la Muralla de Sant Francesc, número 32. . Actualment, la casa no existeix, és on hi ha l'escultura als gegants",
+          "lloc": "Montblanc",
+          "any": 1960,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Conca de Barberà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/215/0/11/ACCB_1339931_310021530000011.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/215/0/11/ACCB_1339931_310021530000011.jpg"
+        },
+        {
+          "text": "Concentració gegantera. Gegants antics de pobles de Tarragona retratats amb geganters a la Via de l'Imperi Romà, Tarragona. Gegants i geganters de Montblanc",
+          "lloc": "Tarragona",
+          "any": 1951,
+          "tipus": "fotografia",
+          "font": "Arxiu Històric Tarragona",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/192/0/6/AHT_311525_330019230000006,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/192/0/6/AHT_311525_330019230000006,0001.jpg"
+        },
+        {
+          "text": "Els gegants de l'Arboç, Cambrils, l'Espluga de Francolí, Falset, Montblanc i Montbrió del Camp durant les Festes de Santa Tecla a la catedral, a Tarragona",
+          "lloc": "Tarragona",
+          "any": 1951,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/5/5595/ANC_962394_905595.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/5/5595/ANC_962394_905595.jpg"
+        },
+        {
+          "text": "Desfilada dels gegants i la mulassa durant la festa major, a Reus",
+          "lloc": "Reus",
+          "any": 1959,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/5/5401/ANC_962206_905401.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/5/5401/ANC_962206_905401.jpg"
+        },
+        {
+          "text": "Són portats per la Colla Gegantera de la Selva del Camp",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_la_Selva_del_Camp",
+          "imatge": null
+        },
+        {
+          "text": "Els Gegants de la Ciutat de Valls són els quatre gegants de titularitat municipal amb que compta actualment la ciutat de Valls (Alt Camp): el Lladrefaves, la Gegantona, el Gegant de la Porra i la Geganta",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_la_Ciutat_de_Valls",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Gegants_de_la_Ciutat_de_Valls%2C_Santa_%C3%9Arsula_2025.jpg/960px-Gegants_de_la_Ciutat_de_Valls%2C_Santa_%C3%9Arsula_2025.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "De propietat municipal, són gestionats i portats pel Grup de Gegants i Nans del Vendrell",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_del_Vendrell",
+          "imatge": null
+        }
+      ]
+    },
+    {
+      "vegueria": "Camp de Tarragona",
+      "slug": "camp-de-tarragona",
+      "tema": "castellers",
+      "titol": "Els castells del Camp de Tarragona",
+      "text": "Els castells són torres humanes que es fan a les places i carrers de molts pobles. A Valls van començar fa molt de temps, i a Tarragona la festa és molt gran amb bèsties i tot. Imagina't la plaça del Blat de Valls, plena de gent cridant i aplaudint mentre els castellers pugen uns sobre els altres. A Valls, l'any 1955, hi va haver una actuació castellera molt important. La plaça estava plena de gent emocionada, i els castellers de la Colla Vella i la Colla Nova van fer castells espectaculars. A Tarragona, l'any 1977, es va fer una gran actuació castellera a la catedral. Els grallers tocaven les seves cançons mentre els castellers pujaven i baixaven. A Torredembarra, l'any 1981, es va inaugurar un monument als castellers, fet per Francesc Anglès. A Santa Coloma de Queralt, l'any 1993, es va presentar el monument als castellers, fet per Francesc Anglès.\n\nEls castells són una tradició molt antiga i estimada. A Valls, l'any 1961, es van fer castells durant les Festes de la Candela. A Tarragona, l'any 1970, es va fer el VI Concurs de Castells a la plaça de Braus. A Altafulla, l'any 1976, es va presentar l'Himne Casteller. A Barcelona, l'any 1997, es va fer una actuació castellera a la plaça de Sant Jaume.\n\nSabies que... els castells són tan alts que semblen arribar al cel?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 234,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 374
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Actuació castellera i entrega de reconeixements pel Cinquantenari de la Colla Xiquets de Tarragona a la catedral de Tarragona. En aquest reportatge es poden veure als grallers de la Colla els Xurros, Alfons Méndez, Francesc Garcia i Victorí Garcia, i als caps de colla històrics, Andreu Ferré, Marià…",
+          "lloc": "Tarragona",
+          "any": 1977,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8628/ANC_1070963_908628,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8628/ANC_1070963_908628,0001.jpg"
+        },
+        {
+          "text": "Actuacions del VI Concurs de Castells de 1970, guanyat pels Nens dels Vendrell, a la plaça de Braus de Tarragona. En aquest reportatge es pot veure, entre d'altres, a Josep Sala i Mañé i Marcel·li Feliu dels Castellers de Barcelona i Josep Gasque, dit Pep de la Llet, i Domingo Sebiu de la Gallineta…",
+          "lloc": "Tarragona",
+          "any": 1970,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8624/ANC_1070959_908624,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8624/ANC_1070959_908624,0001.jpg"
+        },
+        {
+          "text": "Actuació castellera amb la Colla Vella dels Xiquets de Valls, Colla Nova i Vella dels Xiquets de Tarragona, Nens del Vendrell i Minyons de l'Arboç per les Festes de la Candela a plaça del Blat de Valls. En aquest reportatge es poden veure a l'alcalde Roman Galimany Soler, Francisco Clols Rabassó i…",
+          "lloc": "Valls",
+          "any": 1961,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8772/ANC_1071107_908772,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8772/ANC_1071107_908772,0001.jpg"
+        },
+        {
+          "text": "Actuació castellera de la colla la Muixerra i de la Colla Vella dels Xiquets de Valls durant les Festes de Santa Úrsula a la plaça del Blat de Valls. En aquest reportatge es poden veure als castellers Boada, Àngel Batet, Ramon Solé, Joan Pena, Jorge Martínez i Anton Izquierdo i a l'alcalde Josep…",
+          "lloc": "Valls",
+          "any": 1955,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8767/ANC_1071102_908767,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8767/ANC_1071102_908767,0001.jpg"
+        },
+        {
+          "text": "Monument als castells de Francesc Olivé a la plaça de la Vila de Torredembarra. En aquest reportatge es pot veure a Guillem Bartolí i Francesc Piñes de la Colla Vella dels Xiquets de Valls, a Zacaries Morros pare i fill, a Jordi Tondo, Eloi Miralles i Figueres i Joan Benet",
+          "lloc": "Torredembarra",
+          "any": 1981,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8723/ANC_1071058_908723,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8723/ANC_1071058_908723,0001.jpg"
+        },
+        {
+          "text": "Diada castellera per la presentació de l'Himne Casteller, a Altafulla. En aquest reportatge es pot veure a Emili Miró i Fons, al compositor i graller, Jaume Vidal i Vidal, Joan Maria Huguet Montserrat, Joan Maria Huguet Estalella, Josep Buyreu i Marí i Josep Maria Calaf",
+          "lloc": "Altafulla",
+          "any": 1976,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8370/ANC_1070710_908370,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8370/ANC_1070710_908370,0001.jpg"
+        },
+        {
+          "text": "L'escultor Francesc Anglès i Garcia el dia de la presentació del seu Monument als Castellers a Santa Coloma de Queralt, de l'escriptor Lluis Rancionero i Grau, de Pere Català i Roca amb altres persones i altres activitats properes en el temps",
+          "lloc": "Santa Coloma de Queralt",
+          "any": 1993,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/9/9399/ANC_1071733_909399,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/9/9399/ANC_1071733_909399,0001.jpg"
+        },
+        {
+          "text": "Feu la primera aparició pública el febrer del 1997 a la plaça de Sant Jaume de Barcelona, amb motiu de la jornada castellera de Santa Eulàlia",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_la_Vila_de_Gr%C3%A0cia",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Pd7f_CVG_Merce.jpg/960px-Pd7f_CVG_Merce.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "La Colla Jove Xiquets de Tarragona és una colla castellera de Tarragona fundada l'any 1979",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Colla_Jove_Xiquets_de_Tarragona",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/EscutCJXT.png/960px-EscutCJXT.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "La Colla Joves Xiquets de Valls és una colla castellera vallenca fundada cap al 1805",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Colla_Joves_Xiquets_de_Valls",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/1/14/Escut_Colla_Joves_Xiquets_de_Valls.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        }
+      ]
+    },
+    {
+      "vegueria": "Camp de Tarragona",
+      "slug": "camp-de-tarragona",
+      "tema": "folklore",
+      "titol": "Festa de la Calçotada a Valls",
+      "text": "A Valls, els carrers s'omplen de música i colors amb la Festa de la Calçotada. Imagina't un matí de gener, quan el sol comença a escalfar el camp de Tarragona. Els músics dels Ministrers de la Vila Nova toquen la jota amb els seus instruments, mentre la gent balla i riu. Al fons, es veuen les torres humanes dels castells, que s'alcen com a símbol de la força i la tradició. A les fotografies, es poden veure els nens i nenes disfressats, amb vestits tradicionals, fent una cercavila pels carrers del poble. La festa és alegre i plena de vida, com una dansa que no para mai.\n\nA Constantí, la processó de la Verge del Carme recorre els carrers, amb la gent cantant i ballant al ritme de la música. Imagina't les carrosses adornades, amb nens i nenes portant pancartes amb missatges de pau i solidaritat. A la plaça major, la gent s'aplega per veure els balls i escoltar les cançons. La festa és una barreja de tradició i modernitat, com una dansa que no para mai.\n\nA Tarragona, la cavalcada dels Reis d'Orient és una de les més esperades de l'any. Imagina't els carrers plens de gent, amb els nens i nenes cridant i demanant caramels. Els reis, amb les seves carrosses adornades, reparteixen regals i somriures. A la Rambla nova, la gent s'aplega per veure la processó i escoltar la música. La festa és una barreja de tradició i alegria, com una dansa que no para mai.\n\nSabies que la jota es pot presentar com a peça ballada, cantada o instrumental?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 244,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Ballem"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 411
+        },
+        {
+          "volta": 2,
+          "paraules": 270,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 378
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Ball de sardanes celebrat amb motiu de l'aplec regionalista, convocat per lliurar als parlamentaris catalans un llibre d'honor amb mes de 15.000 signatures dedicat per partidaris de la Lliga Regionalista. A l'acte van estar convidats els nacionalistes bascos. Claustre del Monestir de Poblet, Vimbodí",
+          "lloc": "Vimbodí",
+          "any": 1917,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/33/33026/ANC_145394_149043.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/33/33026/ANC_145394_149043.jpg"
+        },
+        {
+          "text": "Processó de la Verge del Carme per la Rambla nova fins el balcó del Mediterrani. Actes a l'església del Carme (convent dels pares carmelites). Benedicció de la bandera de la Confraria del nen Jesús de Praga: padrins Rafael Sanromà i Maria Pujol Nuibo. Lliurament de diplomes dels membres d'honor de…",
+          "lloc": "Tarragona",
+          "any": 1955,
+          "tipus": "fotografia",
+          "font": "Arxiu Històric Tarragona",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/192/0/558/AHT_312076_330019230000558,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/192/0/558/AHT_312076_330019230000558,0001.jpg"
+        },
+        {
+          "text": "L'esbart Dansaire Esplai de Joventut del Casal Montblanquí néix l'any 1955 i va ser creat per actuar a les Festes de la Serra de 1956, però varen actuar fins el 1957. . Noies, davant, d'esquerra a dreta: Montserrat Poblet Blavi; Antònia Masdéu Ballart; Ramona Magrinyà; Eulàlia Garcia Pulido; Maria…",
+          "lloc": "Montblanc",
+          "any": 1955,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Conca de Barberà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/122/0/62/ACCB_640422_310012230000062.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/122/0/62/ACCB_640422_310012230000062.jpg"
+        },
+        {
+          "text": "0001: Davant. Antonio Dige Pasqual, (governador civil), Sr. Gomis. Darrere: Xavier Ollé (amb corbata), Joan Roca (jersei clar), Ramon Sanahuja i Joan Ollé Altisent (bastoner). 0002: D'esquerra a dreta. ?, Sr. Gomis. 0003, 0004, 0005: D'esquerra a dreta. Sr. Gomis, Antonio Aigé Pascual i Sr. Clua.…",
+          "lloc": "Montblanc",
+          "any": 1971,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Conca de Barberà",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/23/0/26/ACCB_2020864_310002330000026,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/310/23/0/26/ACCB_2020864_310002330000026,0001.jpg"
+        },
+        {
+          "text": "Els Ministrers de la Vila Nova durant la cercavila de la Festa de la Calçotada a l'església de Sant Joan Baptista de Valls. En aquesta imatge es pot veure als músics Lluis Maria Rodríguez Andreu, timbal, Pau Orriols Ramon, flabiol i tambor, Xavier Orriols i Sendra, sac de gemecs, Francesca Roig…",
+          "lloc": "Valls",
+          "any": 1992,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/10/10239/ANC_1072567_910239,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/10/10239/ANC_1072567_910239,0001.jpg"
+        },
+        {
+          "text": "Festa del dia del Domund a Constantí. Carrosses adornades i gent disfressada. Nens i nenes amb pancartes i cartells: \"Domund de nuestra señora\", \"Tot per les missions\". Cercavila pels carrers del poble: C/de les Creus, C/Major, C/de l'esglesia vella, Baixada del Castell. A les imatges: Farmàcia…",
+          "lloc": "Constantí",
+          "any": 1954,
+          "tipus": "fotografia",
+          "font": "Arxiu Històric Tarragona",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/192/0/333/AHT_311852_330019230000333,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/192/0/333/AHT_311852_330019230000333,0001.jpg"
+        },
+        {
+          "text": "La cavalcada dels reis d'orient finalitza la seva visita a diferents institucions benèfiques de Tarragona i es dirigeix a l'hospital de Torredembarra, on es troben les religioses de l'hospital i l'alcalde de Torredembarra Josep Mercadé. Entreguen 6000 ptes.per les necessitats de la casa. Diario…",
+          "lloc": "Torredembarra",
+          "any": 1966,
+          "tipus": "fotografia",
+          "font": "Arxiu Històric Tarragona",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/190/0/277/AHT_291470_330019020000277,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/330/190/0/277/AHT_291470_330019020000277,0001.jpg"
+        },
+        {
+          "text": "La jota pot presentar-se com a peça ballada, cantada o instrumental",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Jota",
+          "imatge": "https://upload.wikimedia.org/wikipedia/commons/4/43/Arag%C3%B3n._La_jota%2C_por_Joaqu%C3%ADn_Sorolla.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+        },
+        {
+          "text": "Salvador Fà i Llimiana (Tarragona, 1933-2009) fou un coreògraf i director de danses, que des del 1982 va dirigir l'Esbart Dansaire de Tarragona",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Salvador_F%C3%A0_i_Llimiana",
+          "imatge": null
+        },
+        {
+          "text": "La Festa Major del Clot - Camp de l'Arpa se celebra en honor de Sant Martí al barri del Clot i el Camp de l'Arpa de Barcelona",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festa_Major_del_Clot_%E2%80%93_Camp_de_l%27Arpa",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Correfocs_Festa_Major_del_Clot_2009.jpg/960px-Correfocs_Festa_Major_del_Clot_2009.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    }
+  ]
+}

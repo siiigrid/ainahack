@@ -1,0 +1,106 @@
+{
+  "vegueria": "Barcelona",
+  "slug": "barcelona",
+  "comarques": [
+    "Baix Llobregat",
+    "Barcelonès",
+    "Maresme",
+    "Vallès Occidental",
+    "Vallès Oriental"
+  ],
+  "introduccio": "Places plenes de gent, dracs que escupen foc i gegants que ballen entre edificis. A la vegueria de Barcelona hi caben la Mercè, els correfocs, les gitanes del Vallès i els Tres Tombs amb cavalls pel mig del carrer.",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 2879,
+      "fotografies_aptes_infants": 2306,
+      "destacats": 80,
+      "articles_wikipedia": 32,
+      "curiositats": 120,
+      "municipis_top": [
+        "Barcelona",
+        "Sabadell",
+        "Matadepera",
+        "Sant Feliu de Llobregat",
+        "Terrassa",
+        "Sant Celoni",
+        "Granollers",
+        "Calella",
+        "Sant Vicenç dels Horts",
+        "Vilassar de Dalt"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 2289,
+      "fotografies_aptes_infants": 1908,
+      "destacats": 80,
+      "articles_wikipedia": 17,
+      "curiositats": 120,
+      "municipis_top": [
+        "Barcelona",
+        "Terrassa",
+        "Sant Feliu de Llobregat",
+        "Gavà",
+        "Cerdanyola del Vallès",
+        "Santa Coloma de Gramenet",
+        "Esparreguera",
+        "Sant Vicenç dels Horts",
+        "Granollers",
+        "Vallirana"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 27854,
+      "fotografies_aptes_infants": 18127,
+      "destacats": 80,
+      "articles_wikipedia": 67,
+      "curiositats": 120,
+      "municipis_top": [
+        "Barcelona",
+        "Sant Feliu de Llobregat",
+        "Vallirana",
+        "Sabadell",
+        "Sant Joan Despí",
+        "Casa dels Canonges.)",
+        "Granollers",
+        "Sant Boi de Llobregat",
+        "Molins de Rei",
+        "Cervelló"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 24398,
+        "danses-i-musica": 3510,
+        "foc-i-diables": 881,
+        "bestiari": 549
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

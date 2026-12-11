@@ -1,0 +1,1510 @@
+{
+  "font": {
+    "nom": "Arxius en Línia - Departament de Cultura, Generalitat de Catalunya",
+    "fitxer": "data/vegueries_comarques/updated.tsv",
+    "nota": "Les descripcions provenen dels catàlegs dels arxius comarcals i de l'Arxiu Nacional de Catalunya."
+  },
+  "vegueries": {
+    "Alt Pirineu i Aran": {
+      "slug": "alt-pirineu-i-aran",
+      "temes": {
+        "gegants": {
+          "items": 330,
+          "anys": [
+            1904,
+            2015
+          ],
+          "municipis_top": [
+            {
+              "nom": "Vall d'Aran",
+              "items": 86
+            },
+            {
+              "nom": "Sort",
+              "items": 70
+            },
+            {
+              "nom": "Andorra",
+              "items": 44
+            },
+            {
+              "nom": "Japó",
+              "items": 19
+            },
+            {
+              "nom": "Alp",
+              "items": 17
+            },
+            {
+              "nom": "Puigcerdà",
+              "items": 15
+            },
+            {
+              "nom": "Llavorsí",
+              "items": 14
+            },
+            {
+              "nom": "Rialp",
+              "items": 3
+            },
+            {
+              "nom": "Vilaller",
+              "items": 2
+            },
+            {
+              "nom": "Illes Canàries",
+              "items": 2
+            },
+            {
+              "nom": "Aragó",
+              "items": 2
+            },
+            {
+              "nom": "Pont de Bar, el",
+              "items": 2
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "cerdanya": 212,
+            "pallars sobira": 95,
+            "pallars jussa": 23
+          }
+        },
+        "castellers": {
+          "items": 57,
+          "anys": [
+            1970,
+            2015
+          ],
+          "municipis_top": [
+            {
+              "nom": "Sort",
+              "items": 22
+            },
+            {
+              "nom": "Alt Àneu",
+              "items": 11
+            },
+            {
+              "nom": "Alemanya",
+              "items": 1
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "pallars sobira": 23,
+            "pallars jussa": 22,
+            "Pallars Sobirà": 11,
+            "cerdanya": 1
+          }
+        },
+        "folklore": {
+          "items": 4380,
+          "anys": [
+            1898,
+            2017
+          ],
+          "municipis_top": [
+            {
+              "nom": "Sort",
+              "items": 1299
+            },
+            {
+              "nom": "Puigcerdà",
+              "items": 230
+            },
+            {
+              "nom": "Rialp",
+              "items": 199
+            },
+            {
+              "nom": "Bellver de Cerdanya",
+              "items": 169
+            },
+            {
+              "nom": "Llavorsí",
+              "items": 154
+            },
+            {
+              "nom": "Soriguera",
+              "items": 113
+            },
+            {
+              "nom": "Andorra",
+              "items": 107
+            },
+            {
+              "nom": "Alins de Vallferrera",
+              "items": 84
+            },
+            {
+              "nom": "Tírvia",
+              "items": 67
+            },
+            {
+              "nom": "França",
+              "items": 58
+            },
+            {
+              "nom": "Pals",
+              "items": 48
+            },
+            {
+              "nom": "Esterri d'Àneu",
+              "items": 44
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 3466,
+            "danses-i-musica": 1059,
+            "bestiari": 103,
+            "foc-i-diables": 99
+          },
+          "comarques": {
+            "pallars sobira": 2753,
+            "pallars jussa": 973,
+            "cerdanya": 624,
+            "Pallars Sobirà": 12,
+            "Alt Urgell": 10,
+            "Pallars Jussà": 4,
+            "Alta Ribagorça": 2,
+            "Cerdanya": 2
+          }
+        }
+      },
+      "comarques": [
+        "Alta Ribagorça",
+        "Alt Urgell",
+        "Cerdanya",
+        "Pallars Jussà",
+        "Pallars Sobirà",
+        "Aran"
+      ]
+    },
+    "Barcelona": {
+      "slug": "barcelona",
+      "temes": {
+        "gegants": {
+          "items": 2879,
+          "anys": [
+            1897,
+            2018
+          ],
+          "municipis_top": [
+            {
+              "nom": "Barcelona",
+              "items": 1396
+            },
+            {
+              "nom": "Sabadell",
+              "items": 276
+            },
+            {
+              "nom": "Matadepera",
+              "items": 252
+            },
+            {
+              "nom": "Sant Feliu de Llobregat",
+              "items": 249
+            },
+            {
+              "nom": "Terrassa",
+              "items": 207
+            },
+            {
+              "nom": "Sant Celoni",
+              "items": 94
+            },
+            {
+              "nom": "Granollers",
+              "items": 60
+            },
+            {
+              "nom": "Calella",
+              "items": 39
+            },
+            {
+              "nom": "Sant Vicenç dels Horts",
+              "items": 34
+            },
+            {
+              "nom": "Vilassar de Dalt",
+              "items": 33
+            },
+            {
+              "nom": "Cerdanyola del Vallès",
+              "items": 33
+            },
+            {
+              "nom": "Sant Andreu de Llavaneres",
+              "items": 23
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "Barcelonès": 1517,
+            "Vallès Occidental": 770,
+            "baix llobregat": 269,
+            "Vallès Oriental": 157,
+            "Maresme": 110,
+            "Baix Llobregat": 54,
+            "valles oriental": 2
+          }
+        },
+        "castellers": {
+          "items": 2289,
+          "anys": [
+            1892,
+            2018
+          ],
+          "municipis_top": [
+            {
+              "nom": "Barcelona",
+              "items": 1250
+            },
+            {
+              "nom": "Terrassa",
+              "items": 586
+            },
+            {
+              "nom": "Sant Feliu de Llobregat",
+              "items": 95
+            },
+            {
+              "nom": "Gavà",
+              "items": 68
+            },
+            {
+              "nom": "Cerdanyola del Vallès",
+              "items": 58
+            },
+            {
+              "nom": "Santa Coloma de Gramenet",
+              "items": 27
+            },
+            {
+              "nom": "Esparreguera",
+              "items": 24
+            },
+            {
+              "nom": "Sant Vicenç dels Horts",
+              "items": 24
+            },
+            {
+              "nom": "Granollers",
+              "items": 22
+            },
+            {
+              "nom": "Vallirana",
+              "items": 17
+            },
+            {
+              "nom": "Montmeló",
+              "items": 16
+            },
+            {
+              "nom": "Badalona",
+              "items": 15
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "Barcelonès": 1323,
+            "Vallès Occidental": 655,
+            "Baix Llobregat": 146,
+            "baix llobregat": 118,
+            "Vallès Oriental": 39,
+            "Maresme": 8
+          }
+        },
+        "folklore": {
+          "items": 27854,
+          "anys": [
+            1866,
+            2019
+          ],
+          "municipis_top": [
+            {
+              "nom": "Barcelona",
+              "items": 16720
+            },
+            {
+              "nom": "Sant Feliu de Llobregat",
+              "items": 4892
+            },
+            {
+              "nom": "Vallirana",
+              "items": 2724
+            },
+            {
+              "nom": "Sabadell",
+              "items": 383
+            },
+            {
+              "nom": "Sant Joan Despí",
+              "items": 314
+            },
+            {
+              "nom": "Casa dels Canonges.)",
+              "items": 282
+            },
+            {
+              "nom": "Granollers",
+              "items": 271
+            },
+            {
+              "nom": "Sant Boi de Llobregat",
+              "items": 234
+            },
+            {
+              "nom": "Molins de Rei",
+              "items": 206
+            },
+            {
+              "nom": "Cervelló",
+              "items": 174
+            },
+            {
+              "nom": "Monistrol de Montserrat",
+              "items": 167
+            },
+            {
+              "nom": "Sant Cugat del Vallès",
+              "items": 157
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 24398,
+            "danses-i-musica": 3510,
+            "foc-i-diables": 881,
+            "bestiari": 549
+          },
+          "comarques": {
+            "Barcelonès": 16902,
+            "baix llobregat": 8607,
+            "Baix Llobregat": 1010,
+            "Vallès Occidental": 639,
+            "Vallès Oriental": 402,
+            "Maresme": 241,
+            "valles oriental": 39,
+            "valles occidental": 14
+          }
+        }
+      },
+      "comarques": [
+        "Baix Llobregat",
+        "Barcelonès",
+        "Maresme",
+        "Vallès Occidental",
+        "Vallès Oriental"
+      ]
+    },
+    "Camp de Tarragona": {
+      "slug": "camp-de-tarragona",
+      "temes": {
+        "gegants": {
+          "items": 569,
+          "anys": [
+            1915,
+            2019
+          ],
+          "municipis_top": [
+            {
+              "nom": "Valls",
+              "items": 219
+            },
+            {
+              "nom": "Tarragona",
+              "items": 219
+            },
+            {
+              "nom": "Montblanc",
+              "items": 98
+            },
+            {
+              "nom": "Reus",
+              "items": 24
+            },
+            {
+              "nom": "Rocafort de Queralt",
+              "items": 6
+            },
+            {
+              "nom": "Espluga de Francolí, l'",
+              "items": 1
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "Alt Camp": 219,
+            "Tarragonès": 219,
+            "conca de barbera": 107,
+            "Baix Camp": 24
+          }
+        },
+        "castellers": {
+          "items": 2619,
+          "anys": [
+            1860,
+            2004
+          ],
+          "municipis_top": [
+            {
+              "nom": "Valls",
+              "items": 1352
+            },
+            {
+              "nom": "Tarragona",
+              "items": 858
+            },
+            {
+              "nom": "Reus",
+              "items": 145
+            },
+            {
+              "nom": "Torredembarra",
+              "items": 81
+            },
+            {
+              "nom": "Calafell",
+              "items": 68
+            },
+            {
+              "nom": "Santa Coloma de Queralt",
+              "items": 35
+            },
+            {
+              "nom": "Aiguamúrcia",
+              "items": 34
+            },
+            {
+              "nom": "Salou",
+              "items": 26
+            },
+            {
+              "nom": "Altafulla",
+              "items": 26
+            },
+            {
+              "nom": "Cambrils",
+              "items": 25
+            },
+            {
+              "nom": "Montblanc",
+              "items": 17
+            },
+            {
+              "nom": "Cornudella de Montsant",
+              "items": 9
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "Alt Camp": 1386,
+            "Tarragonès": 992,
+            "Baix Camp": 171,
+            "Conca de Barberà": 43,
+            "conca de barbera": 18,
+            "Priorat": 9
+          }
+        },
+        "folklore": {
+          "items": 4771,
+          "anys": [
+            1893,
+            2022
+          ],
+          "municipis_top": [
+            {
+              "nom": "Tarragona",
+              "items": 2131
+            },
+            {
+              "nom": "Montblanc",
+              "items": 894
+            },
+            {
+              "nom": "Espluga de Francolí, l'",
+              "items": 859
+            },
+            {
+              "nom": "Reus",
+              "items": 274
+            },
+            {
+              "nom": "Constantí",
+              "items": 273
+            },
+            {
+              "nom": "Calafell",
+              "items": 228
+            },
+            {
+              "nom": "Valls",
+              "items": 65
+            },
+            {
+              "nom": "Gratallops",
+              "items": 55
+            },
+            {
+              "nom": "Vilella Baixa, la",
+              "items": 55
+            },
+            {
+              "nom": "Molar, el",
+              "items": 54
+            },
+            {
+              "nom": "Figuera, la",
+              "items": 54
+            },
+            {
+              "nom": "Rocafort de Queralt",
+              "items": 48
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 3654,
+            "danses-i-musica": 740,
+            "bestiari": 531,
+            "foc-i-diables": 106
+          },
+          "comarques": {
+            "Tarragonès": 2164,
+            "conca de barbera": 2142,
+            "Baix Camp": 292,
+            "Alt Camp": 87,
+            "Priorat": 59,
+            "Conca de Barberà": 27
+          }
+        }
+      },
+      "comarques": [
+        "Alt Camp",
+        "Baix Camp",
+        "Conca de Barberà",
+        "Priorat",
+        "Tarragonès"
+      ]
+    },
+    "Catalunya Central": {
+      "slug": "catalunya-central",
+      "temes": {
+        "gegants": {
+          "items": 717,
+          "anys": [
+            1900,
+            1993
+          ],
+          "municipis_top": [
+            {
+              "nom": "Sallent de Llobregat",
+              "items": 210
+            },
+            {
+              "nom": "Berga",
+              "items": 109
+            },
+            {
+              "nom": "Cardona",
+              "items": 106
+            },
+            {
+              "nom": "Manresa",
+              "items": 105
+            },
+            {
+              "nom": "Moià",
+              "items": 76
+            },
+            {
+              "nom": "Tona",
+              "items": 53
+            },
+            {
+              "nom": "Oristà",
+              "items": 19
+            },
+            {
+              "nom": "Solsona",
+              "items": 17
+            },
+            {
+              "nom": "Centelles",
+              "items": 5
+            },
+            {
+              "nom": "Monistrol de Montserrat",
+              "items": 5
+            },
+            {
+              "nom": "Bages",
+              "items": 3
+            },
+            {
+              "nom": "Torelló",
+              "items": 2
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "Bages": 324,
+            "bages": 121,
+            "Berguedà": 85,
+            "Moianès": 76,
+            "Osona": 60,
+            "bergueda": 24,
+            "Lluçanès": 19,
+            "solsones": 8
+          }
+        },
+        "castellers": {
+          "items": 56,
+          "anys": [
+            1890,
+            2001
+          ],
+          "municipis_top": [
+            {
+              "nom": "Monistrol de Montserrat",
+              "items": 27
+            },
+            {
+              "nom": "Sant Vicenç de Castellet",
+              "items": 18
+            },
+            {
+              "nom": "Cardona",
+              "items": 7
+            },
+            {
+              "nom": "Berga",
+              "items": 2
+            },
+            {
+              "nom": "Manresa",
+              "items": 1
+            },
+            {
+              "nom": "Rupit i Pruit",
+              "items": 1
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "Bages": 52,
+            "bergueda": 2,
+            "bages": 1,
+            "Osona": 1
+          }
+        },
+        "folklore": {
+          "items": 3023,
+          "anys": [
+            1880,
+            2008
+          ],
+          "municipis_top": [
+            {
+              "nom": "Cardona",
+              "items": 1735
+            },
+            {
+              "nom": "Vic",
+              "items": 241
+            },
+            {
+              "nom": "Manresa",
+              "items": 237
+            },
+            {
+              "nom": "Monistrol de Montserrat",
+              "items": 135
+            },
+            {
+              "nom": "Berga",
+              "items": 67
+            },
+            {
+              "nom": "Moià",
+              "items": 57
+            },
+            {
+              "nom": "Viladrau",
+              "items": 51
+            },
+            {
+              "nom": "Castellterçol",
+              "items": 40
+            },
+            {
+              "nom": "Bagà",
+              "items": 29
+            },
+            {
+              "nom": "Estany, l'",
+              "items": 24
+            },
+            {
+              "nom": "Bages",
+              "items": 21
+            },
+            {
+              "nom": "Balsareny",
+              "items": 13
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 2802,
+            "danses-i-musica": 299,
+            "foc-i-diables": 25,
+            "bestiari": 7
+          },
+          "comarques": {
+            "Bages": 1926,
+            "bages": 554,
+            "Osona": 316,
+            "Moianès": 107,
+            "bergueda": 74,
+            "Berguedà": 32,
+            "solsones": 8,
+            "Lluçanès": 4,
+            "Solsonès": 2
+          }
+        }
+      },
+      "comarques": [
+        "Bages",
+        "Berguedà",
+        "Lluçanès",
+        "Moianès",
+        "Osona",
+        "Solsonès"
+      ]
+    },
+    "Comarques Gironines": {
+      "slug": "comarques-gironines",
+      "temes": {
+        "gegants": {
+          "items": 1484,
+          "anys": [
+            1888,
+            2023
+          ],
+          "municipis_top": [
+            {
+              "nom": "Bisbal d'Empordà, la",
+              "items": 625
+            },
+            {
+              "nom": "Figueres",
+              "items": 271
+            },
+            {
+              "nom": "Olot",
+              "items": 41
+            },
+            {
+              "nom": "Banyoles",
+              "items": 38
+            },
+            {
+              "nom": "Girona",
+              "items": 25
+            },
+            {
+              "nom": "Vilafant",
+              "items": 22
+            },
+            {
+              "nom": "Navata",
+              "items": 22
+            },
+            {
+              "nom": "Roses",
+              "items": 22
+            },
+            {
+              "nom": "Cabanes",
+              "items": 21
+            },
+            {
+              "nom": "Castelló d'Empúries",
+              "items": 21
+            },
+            {
+              "nom": "Vilabertran",
+              "items": 20
+            },
+            {
+              "nom": "Ripoll",
+              "items": 20
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "baix emporda": 823,
+            "alt emporda": 529,
+            "pla de l'estany": 57,
+            "Garrotxa": 32,
+            "ripolles": 26,
+            "Ripollès": 10,
+            "Alt Empordà": 3,
+            "Gironès": 2,
+            "Baix Empordà": 2
+          }
+        },
+        "castellers": {
+          "items": 275,
+          "anys": [
+            1926,
+            2017
+          ],
+          "municipis_top": [
+            {
+              "nom": "Figueres",
+              "items": 75
+            },
+            {
+              "nom": "Bisbal d'Empordà, la",
+              "items": 66
+            },
+            {
+              "nom": "Tàrrega",
+              "items": 52
+            },
+            {
+              "nom": "Jonquera, la",
+              "items": 25
+            },
+            {
+              "nom": "Banyoles",
+              "items": 9
+            },
+            {
+              "nom": "Cruïlles, Monells i Sant Sadurní de l'Heura",
+              "items": 7
+            },
+            {
+              "nom": "Alt Empordà",
+              "items": 6
+            },
+            {
+              "nom": "Garriguella",
+              "items": 3
+            },
+            {
+              "nom": "Terrades",
+              "items": 3
+            },
+            {
+              "nom": "Agullana",
+              "items": 3
+            },
+            {
+              "nom": "Vilafranca del Penedès",
+              "items": 3
+            },
+            {
+              "nom": "Vilafant",
+              "items": 2
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "alt emporda": 131,
+            "baix emporda": 129,
+            "pla de l'estany": 13,
+            "Baix Empordà": 1,
+            "ripolles": 1
+          }
+        },
+        "folklore": {
+          "items": 15521,
+          "anys": [
+            1880,
+            2023
+          ],
+          "municipis_top": [
+            {
+              "nom": "Bisbal d'Empordà, la",
+              "items": 5136
+            },
+            {
+              "nom": "Figueres",
+              "items": 2116
+            },
+            {
+              "nom": "Banyoles",
+              "items": 636
+            },
+            {
+              "nom": "Cruïlles, Monells i Sant Sadurní de l'Heura",
+              "items": 232
+            },
+            {
+              "nom": "Ripoll",
+              "items": 229
+            },
+            {
+              "nom": "Girona",
+              "items": 224
+            },
+            {
+              "nom": "Torroella de Fluvià",
+              "items": 206
+            },
+            {
+              "nom": "Roses",
+              "items": 190
+            },
+            {
+              "nom": "Portbou",
+              "items": 183
+            },
+            {
+              "nom": "Castelló d'Empúries",
+              "items": 172
+            },
+            {
+              "nom": "Cadaqués",
+              "items": 158
+            },
+            {
+              "nom": "Castell i Platja d'Aro",
+              "items": 141
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 12558,
+            "danses-i-musica": 3519,
+            "bestiari": 854,
+            "foc-i-diables": 476
+          },
+          "comarques": {
+            "baix emporda": 6884,
+            "alt emporda": 5878,
+            "pla de l'estany": 1684,
+            "ripolles": 422,
+            "Baix Empordà": 192,
+            "Gironès": 151,
+            "Alt Empordà": 98,
+            "Garrotxa": 91,
+            "Ripollès": 81,
+            "selva": 39,
+            "Pla de l'Estany": 1
+          }
+        }
+      },
+      "comarques": [
+        "Alt Empordà",
+        "Baix Empordà",
+        "Garrotxa",
+        "Gironès",
+        "Pla de l'Estany",
+        "Ripollès",
+        "Selva"
+      ]
+    },
+    "Ponent": {
+      "slug": "ponent",
+      "temes": {
+        "gegants": {
+          "items": 118,
+          "anys": [
+            1905,
+            2010
+          ],
+          "municipis_top": [
+            {
+              "nom": "Balaguer",
+              "items": 50
+            },
+            {
+              "nom": "Mollerussa",
+              "items": 25
+            },
+            {
+              "nom": "Tàrrega",
+              "items": 23
+            },
+            {
+              "nom": "Cervera",
+              "items": 20
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "noguera": 50,
+            "pla d'urgell": 25,
+            "Urgell": 23,
+            "Segarra": 20
+          }
+        },
+        "castellers": {
+          "items": 6,
+          "anys": [
+            1925,
+            1991
+          ],
+          "municipis_top": [
+            {
+              "nom": "Balaguer",
+              "items": 4
+            },
+            {
+              "nom": "Arbeca",
+              "items": 2
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "noguera": 4,
+            "Garrigues": 2
+          }
+        },
+        "folklore": {
+          "items": 1647,
+          "anys": [
+            1894,
+            2012
+          ],
+          "municipis_top": [
+            {
+              "nom": "Balaguer",
+              "items": 1029
+            },
+            {
+              "nom": "Mollerussa",
+              "items": 268
+            },
+            {
+              "nom": "Cervera",
+              "items": 113
+            },
+            {
+              "nom": "Os de Balaguer",
+              "items": 42
+            },
+            {
+              "nom": "Barcelona",
+              "items": 35
+            },
+            {
+              "nom": "Bellcaire d'Urgell",
+              "items": 26
+            },
+            {
+              "nom": "Lleida",
+              "items": 25
+            },
+            {
+              "nom": "Gimenells i el Pla de la Font",
+              "items": 9
+            },
+            {
+              "nom": "Camarasa",
+              "items": 7
+            },
+            {
+              "nom": "Vilanova de Meià",
+              "items": 7
+            },
+            {
+              "nom": "Castelló de Farfanya",
+              "items": 7
+            },
+            {
+              "nom": "Avellanes i Santa Linya, les",
+              "items": 6
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 1379,
+            "danses-i-musica": 332,
+            "foc-i-diables": 7,
+            "bestiari": 3
+          },
+          "comarques": {
+            "noguera": 1160,
+            "pla d'urgell": 266,
+            "Segarra": 101,
+            "Segrià": 36,
+            "Pla d'Urgell": 33,
+            "Noguera": 14,
+            "Urgell": 14,
+            "segarra": 14,
+            "Garrigues": 9
+          }
+        }
+      },
+      "comarques": [
+        "Garrigues",
+        "Noguera",
+        "Pla d'Urgell",
+        "Segarra",
+        "Segrià",
+        "Urgell"
+      ]
+    },
+    "Penedès": {
+      "slug": "penedes",
+      "temes": {
+        "gegants": {
+          "items": 2219,
+          "anys": [
+            1801,
+            2003
+          ],
+          "municipis_top": [
+            {
+              "nom": "Vilafranca del Penedès",
+              "items": 1437
+            },
+            {
+              "nom": "Alt Penedès",
+              "items": 1316
+            },
+            {
+              "nom": "Vilanova i la Geltrú",
+              "items": 379
+            },
+            {
+              "nom": "Bisbal del Penedès, la",
+              "items": 200
+            },
+            {
+              "nom": "Baix Penedès",
+              "items": 198
+            },
+            {
+              "nom": "Sant Sadurní d'Anoia",
+              "items": 108
+            },
+            {
+              "nom": "Arboç, l'",
+              "items": 92
+            },
+            {
+              "nom": "Sitges",
+              "items": 77
+            },
+            {
+              "nom": "Igualada",
+              "items": 75
+            },
+            {
+              "nom": "Llorenç del Penedès",
+              "items": 15
+            },
+            {
+              "nom": "Catalunya",
+              "items": 11
+            },
+            {
+              "nom": "Vendrell, el",
+              "items": 9
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "alt penedes": 1369,
+            "garraf": 359,
+            "Alt Penedès": 201,
+            "Baix Penedès": 116,
+            "Garraf": 94,
+            "anoia": 43,
+            "Anoia": 37
+          }
+        },
+        "castellers": {
+          "items": 6864,
+          "anys": [
+            1860,
+            2006
+          ],
+          "municipis_top": [
+            {
+              "nom": "Vilafranca del Penedès",
+              "items": 4384
+            },
+            {
+              "nom": "Alt Penedès",
+              "items": 3042
+            },
+            {
+              "nom": "Vilanova i la Geltrú",
+              "items": 859
+            },
+            {
+              "nom": "Arboç, l'",
+              "items": 548
+            },
+            {
+              "nom": "Tarragona",
+              "items": 321
+            },
+            {
+              "nom": "Vendrell, el",
+              "items": 241
+            },
+            {
+              "nom": "Tarragonès",
+              "items": 213
+            },
+            {
+              "nom": "Baix Penedès",
+              "items": 81
+            },
+            {
+              "nom": "Bisbal del Penedès, la",
+              "items": 62
+            },
+            {
+              "nom": "Sant Sadurní d'Anoia",
+              "items": 51
+            },
+            {
+              "nom": "Igualada",
+              "items": 49
+            },
+            {
+              "nom": "Barcelonès",
+              "items": 44
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "alt penedes": 4106,
+            "Alt Penedès": 1024,
+            "Baix Penedès": 773,
+            "garraf": 740,
+            "Garraf": 169,
+            "anoia": 34,
+            "Anoia": 18
+          }
+        },
+        "folklore": {
+          "items": 14513,
+          "anys": [
+            1872,
+            2008
+          ],
+          "municipis_top": [
+            {
+              "nom": "Vilafranca del Penedès",
+              "items": 9302
+            },
+            {
+              "nom": "Alt Penedès",
+              "items": 8103
+            },
+            {
+              "nom": "Sant Sadurní d'Anoia",
+              "items": 1404
+            },
+            {
+              "nom": "Gelida",
+              "items": 1398
+            },
+            {
+              "nom": "Igualada",
+              "items": 872
+            },
+            {
+              "nom": "Vilanova i la Geltrú",
+              "items": 241
+            },
+            {
+              "nom": "Garraf",
+              "items": 135
+            },
+            {
+              "nom": "Arboç, l'",
+              "items": 128
+            },
+            {
+              "nom": "Barcelona",
+              "items": 93
+            },
+            {
+              "nom": "Sitges",
+              "items": 89
+            },
+            {
+              "nom": "Barcelonès",
+              "items": 73
+            },
+            {
+              "nom": "Maresme",
+              "items": 72
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 13418,
+            "danses-i-musica": 2060,
+            "foc-i-diables": 1225,
+            "bestiari": 824
+          },
+          "comarques": {
+            "alt penedes": 11516,
+            "Alt Penedès": 1498,
+            "anoia": 839,
+            "Garraf": 188,
+            "Anoia": 183,
+            "garraf": 152,
+            "Baix Penedès": 137
+          }
+        }
+      },
+      "comarques": [
+        "Alt Penedès",
+        "Anoia",
+        "Baix Penedès",
+        "Garraf"
+      ]
+    },
+    "Terres de l'Ebre": {
+      "slug": "terres-de-l-ebre",
+      "temes": {
+        "gegants": {
+          "items": 93,
+          "anys": [
+            1910,
+            1987
+          ],
+          "municipis_top": [
+            {
+              "nom": "Capçanes",
+              "items": 77
+            },
+            {
+              "nom": "Ribera d'Ebre",
+              "items": 9
+            },
+            {
+              "nom": "Móra d'Ebre",
+              "items": 7
+            },
+            {
+              "nom": "Tivissa",
+              "items": 7
+            },
+            {
+              "nom": "Tortosa",
+              "items": 2
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "ribera d'ebre": 91,
+            "baix ebre": 2
+          }
+        },
+        "castellers": {
+          "items": 62,
+          "anys": [
+            1976,
+            1976
+          ],
+          "municipis_top": [
+            {
+              "nom": "Tarragona",
+              "items": 27
+            },
+            {
+              "nom": "Ascó",
+              "items": 10
+            },
+            {
+              "nom": "Rasquera",
+              "items": 3
+            }
+          ],
+          "subtemes": {},
+          "comarques": {
+            "ribera d'ebre": 62
+          }
+        },
+        "folklore": {
+          "items": 9770,
+          "anys": [
+            1900,
+            2002
+          ],
+          "municipis_top": [
+            {
+              "nom": "Ascó",
+              "items": 6610
+            },
+            {
+              "nom": "Móra d'Ebre",
+              "items": 715
+            },
+            {
+              "nom": "Ribera d'Ebre",
+              "items": 667
+            },
+            {
+              "nom": "Fatarella, la",
+              "items": 502
+            },
+            {
+              "nom": "Tivissa",
+              "items": 301
+            },
+            {
+              "nom": "Torre de l'Espanyol, la",
+              "items": 204
+            },
+            {
+              "nom": "Espluga de Francolí, l'",
+              "items": 187
+            },
+            {
+              "nom": "Vimbodí",
+              "items": 187
+            },
+            {
+              "nom": "Tortosa",
+              "items": 139
+            },
+            {
+              "nom": "Ampolla, l'",
+              "items": 95
+            },
+            {
+              "nom": "Vinebre",
+              "items": 81
+            },
+            {
+              "nom": "Palma d'Ebre, la",
+              "items": 80
+            }
+          ],
+          "subtemes": {
+            "festes-i-tradicions": 9194,
+            "danses-i-musica": 1579,
+            "foc-i-diables": 537,
+            "bestiari": 66
+          },
+          "comarques": {
+            "ribera d'ebre": 9516,
+            "Baix Ebre": 231,
+            "baix ebre": 14,
+            "Ribera d'Ebre": 8,
+            "Montsià": 1
+          }
+        }
+      },
+      "comarques": [
+        "Baix Ebre",
+        "Montsià",
+        "Ribera d'Ebre",
+        "Terra Alta"
+      ]
+    }
+  }
+}

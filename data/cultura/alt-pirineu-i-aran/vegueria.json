@@ -1,0 +1,100 @@
+{
+  "vegueria": "Alt Pirineu i Aran",
+  "slug": "alt-pirineu-i-aran",
+  "comarques": [
+    "Alta Ribagorça",
+    "Alt Urgell",
+    "Cerdanya",
+    "Pallars Jussà",
+    "Pallars Sobirà",
+    "Aran"
+  ],
+  "introduccio": "Muntanyes altíssimes, pobles de pedra i festes amb foc. Aquí les tradicions baixen de la muntanya: els fallaires corren de nit amb torxes enceses i els raiers baixaven rius sencers damunt de troncs lligats!",
+  "temes": {
+    "gegants": {
+      "nom": "Gegants i capgrossos",
+      "fotografies_arxiu": 330,
+      "fotografies_aptes_infants": 244,
+      "destacats": 44,
+      "articles_wikipedia": 37,
+      "curiositats": 120,
+      "municipis_top": [
+        "Vall d'Aran",
+        "Sort",
+        "Andorra",
+        "Japó",
+        "Alp",
+        "Puigcerdà",
+        "Llavorsí",
+        "Rialp",
+        "Vilaller",
+        "Illes Canàries"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "gegants/fitxa.md",
+        "curiositats": "gegants/curiositats.json",
+        "destacats_infants": "gegants/destacats_infants.json",
+        "destacats_arxiu": "gegants/destacats.json",
+        "arxiu_complet": "gegants/arxiu_items.jsonl",
+        "wikipedia": "gegants/wikipedia.json"
+      }
+    },
+    "castellers": {
+      "nom": "Castells i colles castelleres",
+      "fotografies_arxiu": 57,
+      "fotografies_aptes_infants": 33,
+      "destacats": 9,
+      "articles_wikipedia": 19,
+      "curiositats": 58,
+      "municipis_top": [
+        "Sort",
+        "Alt Àneu",
+        "Alemanya"
+      ],
+      "subtemes": {},
+      "fitxers": {
+        "fitxa": "castellers/fitxa.md",
+        "curiositats": "castellers/curiositats.json",
+        "destacats_infants": "castellers/destacats_infants.json",
+        "destacats_arxiu": "castellers/destacats.json",
+        "arxiu_complet": "castellers/arxiu_items.jsonl",
+        "wikipedia": "castellers/wikipedia.json"
+      }
+    },
+    "folklore": {
+      "nom": "Folklore, festes i tradicions",
+      "fotografies_arxiu": 4380,
+      "fotografies_aptes_infants": 1355,
+      "destacats": 80,
+      "articles_wikipedia": 72,
+      "curiositats": 120,
+      "municipis_top": [
+        "Sort",
+        "Puigcerdà",
+        "Rialp",
+        "Bellver de Cerdanya",
+        "Llavorsí",
+        "Soriguera",
+        "Andorra",
+        "Alins de Vallferrera",
+        "Tírvia",
+        "França"
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 3466,
+        "danses-i-musica": 1059,
+        "bestiari": 103,
+        "foc-i-diables": 99
+      },
+      "fitxers": {
+        "fitxa": "folklore/fitxa.md",
+        "curiositats": "folklore/curiositats.json",
+        "destacats_infants": "folklore/destacats_infants.json",
+        "destacats_arxiu": "folklore/destacats.json",
+        "arxiu_complet": "folklore/arxiu_items.jsonl",
+        "wikipedia": "folklore/wikipedia.json"
+      }
+    }
+  }
+}

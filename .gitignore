@@ -1,0 +1,8 @@
+# dades d'origen: massa grosses per a GitHub (límit de 100 MB per fitxer)
+data/vegueries_comarques/updated.tsv
+data/vegueries_comarques.zip
+# escombraries de Windows/WSL
+*:Zone.Identifier
+__pycache__/
+*.pyc
+.venv/

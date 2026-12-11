@@ -1,0 +1,239 @@
+{
+  "vegueria": "Barcelona",
+  "slug": "barcelona",
+  "comarques": [
+    {
+      "codi": "11",
+      "nom": "Baix Llobregat",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "13",
+      "nom": "Barcelonès",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "21",
+      "nom": "Maresme",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "40",
+      "nom": "Vallès Occidental",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "41",
+      "nom": "Vallès Oriental",
+      "tipus": "comarca"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 2879,
+      "anys": [
+        1897,
+        2018
+      ],
+      "municipis_top": [
+        {
+          "nom": "Barcelona",
+          "items": 1396
+        },
+        {
+          "nom": "Sabadell",
+          "items": 276
+        },
+        {
+          "nom": "Matadepera",
+          "items": 252
+        },
+        {
+          "nom": "Sant Feliu de Llobregat",
+          "items": 249
+        },
+        {
+          "nom": "Terrassa",
+          "items": 207
+        },
+        {
+          "nom": "Sant Celoni",
+          "items": 94
+        },
+        {
+          "nom": "Granollers",
+          "items": 60
+        },
+        {
+          "nom": "Calella",
+          "items": 39
+        },
+        {
+          "nom": "Sant Vicenç dels Horts",
+          "items": 34
+        },
+        {
+          "nom": "Vilassar de Dalt",
+          "items": 33
+        },
+        {
+          "nom": "Cerdanyola del Vallès",
+          "items": 33
+        },
+        {
+          "nom": "Sant Andreu de Llavaneres",
+          "items": 23
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "Barcelonès": 1517,
+        "Vallès Occidental": 770,
+        "baix llobregat": 269,
+        "Vallès Oriental": 157,
+        "Maresme": 110,
+        "Baix Llobregat": 54,
+        "valles oriental": 2
+      }
+    },
+    "castellers": {
+      "items": 2289,
+      "anys": [
+        1892,
+        2018
+      ],
+      "municipis_top": [
+        {
+          "nom": "Barcelona",
+          "items": 1250
+        },
+        {
+          "nom": "Terrassa",
+          "items": 586
+        },
+        {
+          "nom": "Sant Feliu de Llobregat",
+          "items": 95
+        },
+        {
+          "nom": "Gavà",
+          "items": 68
+        },
+        {
+          "nom": "Cerdanyola del Vallès",
+          "items": 58
+        },
+        {
+          "nom": "Santa Coloma de Gramenet",
+          "items": 27
+        },
+        {
+          "nom": "Esparreguera",
+          "items": 24
+        },
+        {
+          "nom": "Sant Vicenç dels Horts",
+          "items": 24
+        },
+        {
+          "nom": "Granollers",
+          "items": 22
+        },
+        {
+          "nom": "Vallirana",
+          "items": 17
+        },
+        {
+          "nom": "Montmeló",
+          "items": 16
+        },
+        {
+          "nom": "Badalona",
+          "items": 15
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "Barcelonès": 1323,
+        "Vallès Occidental": 655,
+        "Baix Llobregat": 146,
+        "baix llobregat": 118,
+        "Vallès Oriental": 39,
+        "Maresme": 8
+      }
+    },
+    "folklore": {
+      "items": 27854,
+      "anys": [
+        1866,
+        2019
+      ],
+      "municipis_top": [
+        {
+          "nom": "Barcelona",
+          "items": 16720
+        },
+        {
+          "nom": "Sant Feliu de Llobregat",
+          "items": 4892
+        },
+        {
+          "nom": "Vallirana",
+          "items": 2724
+        },
+        {
+          "nom": "Sabadell",
+          "items": 383
+        },
+        {
+          "nom": "Sant Joan Despí",
+          "items": 314
+        },
+        {
+          "nom": "Casa dels Canonges.)",
+          "items": 282
+        },
+        {
+          "nom": "Granollers",
+          "items": 271
+        },
+        {
+          "nom": "Sant Boi de Llobregat",
+          "items": 234
+        },
+        {
+          "nom": "Molins de Rei",
+          "items": 206
+        },
+        {
+          "nom": "Cervelló",
+          "items": 174
+        },
+        {
+          "nom": "Monistrol de Montserrat",
+          "items": 167
+        },
+        {
+          "nom": "Sant Cugat del Vallès",
+          "items": 157
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 24398,
+        "danses-i-musica": 3510,
+        "foc-i-diables": 881,
+        "bestiari": 549
+      },
+      "comarques": {
+        "Barcelonès": 16902,
+        "baix llobregat": 8607,
+        "Baix Llobregat": 1010,
+        "Vallès Occidental": 639,
+        "Vallès Oriental": 402,
+        "Maresme": 241,
+        "valles oriental": 39,
+        "valles occidental": 14
+      }
+    }
+  }
+}

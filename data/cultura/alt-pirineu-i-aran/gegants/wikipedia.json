@@ -1,0 +1,552 @@
+{
+  "vegueria": "Alt Pirineu i Aran",
+  "tema": "gegants",
+  "font": "Viquipèdia (CC BY-SA)",
+  "articles": [
+    {
+      "titol": "Principat de Catalunya",
+      "url": "https://ca.wikipedia.org/wiki/Principat_de_Catalunya",
+      "text": "El Principat de Catalunya, per antonomàsia el Principat o també Catalunya, fou l'estat medieval i de l'edat moderna creat per la unió dels comtats catalans que estaven sota la jurisdicció del rei d'Aragó i comte de Barcelona Alfons I el Trobador o el Cast des del 1173. Els prínceps (sobirans) del Principat de Catalunya tenien la dignitat de comtes de Barcelona. El Principat estigué durant la major part de la seva existència en unió dinàstica amb el Regne d'Aragó i d'altres territoris, conformant la Corona d'Aragó.\nCatalunya fou definida inicialment com «la terra que va des de Salses fins a Tortosa i Lleida» («de Salsis usque Dertusam et Ilerdam cum suis finibus») i els seus límits territorials incloien alguns comtats que mantingueren comtes propis fins al 1491, amb la incorporació a la corona del darrer d'ells, el comtat de Pallars Sobirà. Políticament, l'inicial grup heterogeni de comtats agrupats sota la denominació unitària de Catalunya fou cohesionat mitjançant tres documents de caràcter legislatiu, jurídic i cultural: els Usatici Barchinonae (Usatges de Barcelona), el Liber domini regis (Llibre del domini del rei), i la Gesta Comitum Barchinonensium (Gestes dels comtes de Barcelona), documents que configuraren Catalunya com un estat medieval, amb unes fronteres definides, un corpus legislatiu i judicial unificat, i uns referents culturals comuns. Administrativament, Catalunya fou articulada mitjançant una estructura jurisdiccional d'àmbit territorial, les vegueries, al capdavant de les quals hi hauria un representant de l'autoritat reial, el veguer, nomenat personalment pel sobirà i amb plens poders en nom del rei en matèria fiscal i militar.\nA Catalunya no se li associà inicialment cap denominació nobiliària, ja fos la de comtat, ducat, principat o regne, sinó tan solament Catalunya. A partir del segle xiv s'associà la dignitat de Principat a Catalunya, i esdevingué a partir d'aleshores la denominació oficial de l'estat. Catalunya fou conjuntament amb el Regne d'Aragó estat constituent i fundacional de la Corona d'Aragó, el sobirà de la qual tenia per corona i títol principal ser rei d'Aragó. Tot i no posseir formalment el títol de regne, el Principat es trobava legalment i institucional equiparat amb els altres estats que conformaven la Corona d'Aragó, particularment amb els regnes d'Aragó i de València.\nEl seu sistema institucional va evolucionar al llarg dels segles, establint-se òrgans polítics (com les Corts, la Diputació del General o el Consell de Cent) i la legislació (Constitucions, derivades dels Usatges de Barcelona) que limitaren el poder reial i asseguraren el model polític del pactisme. Catalunya va contribuir a estendre el comerç de la Corona d'Aragó i el seu poder militar, significativament la seva marina. La llengua catalana florí i es va difondre àmpliament a mesura que s'afegiren més territoris a la Corona, incloent València, les Illes Balears, Sardenya, Sicília, Nàpols i Atenes, constituint una talassocràcia al llarg de la Mediterrània. La Crisi del segle xiv, la fi del regnat del Casal de Barcelona (1410) i una guerra civil (1462-1472) van afeblir el paper del Principat en la Corona i en els afers internacionals.\nEl matrimoni de Ferran II d'Aragó i Isabel I de Castella el 1469 va establir les bases de la Monarquia d'Espanya. El 1492 va començar la colonització espanyola de les Amèriques, i el poder polític va començar a desplaçar-se cap a Castella. Les tensions entre les institucions catalanes i la monarquia, juntament amb les revoltes dels camperols, van provocar la Guerra dels Segadors (1640-1659), essent breument proclamada una república independent sota la protecció de França. Pel Tractat dels Pirineus, el Rosselló i l'Alta Cerdanya van ser cedits al Regne de França. Durant la Guerra de Successió Espanyola (1701-1714), la Corona d'Aragó va donar suport a l'arxiduc Carles d'Habsburg. Després de la rendició de Barcelona el 1714, Felip V de Borbó, inspirat pel model de França, va imposar una administració unificada a Espanya, establint l'absolutisme, i va promulgar els Decrets de Nova Planta per a tots els reialmes de la Corona d'Aragó, que van suprimir les institucions principals i els drets polítics catalans, aragonesos, valencians i mallorquins, i es van integrar a la Corona de Castella com a províncies. No obstant, el Principat romangué com a unitat administrativa fins a l'establiment de la divisió provincial espanyola de 1833, que dividí Catalunya en quatre províncies.",
+      "resum": "El Principat de Catalunya, per antonomàsia el Principat o també Catalunya, fou l'estat medieval i de l'edat moderna creat per la unió dels comtats catalans que estaven sota la jurisdicció del rei d'Aragó i comte de Barcelona Alfons I el Trobador o el Cast des del 1173. Els prínceps (sobirans) del Principat de Catalunya tenien la dignitat de comtes de Barcelona. El Principat estigué durant la major part de la seva existència en unió dinàstica amb el Regne d'Aragó i d'altres territoris, conformant la Corona d'Aragó.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Catalonia.svg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Flag_of_Catalonia.svg/960px-Flag_of_Catalonia.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [
+        {
+          "titol": "Cataloniae Principatus novissima et accurata descriptio (1608 o 1612).jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Cataloniae_Principatus_novissima_et_accurata_descriptio_%281608_o_1612%29.jpg"
+        },
+        {
+          "titol": "Cort general del Principat de Catalunya.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Cort_general_del_Principat_de_Catalunya.jpg"
+        },
+        {
+          "titol": "Nova planta Catalunya 1.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Nova_planta_Catalunya_1.jpg"
+        },
+        {
+          "titol": "Quadre de la tela que cobria el banc o la taula del Consolat de Catalans de la ciutat de Nàpols de 1681 (conegut com a Apoteosi heràldica).jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Quadre_de_la_tela_que_cobria_el_banc_o_la_taula_del_Consolat_de_Catalans_de_la_ciutat_de_N%C3%A0pols_de_1681_%28conegut_com_a_Apoteosi_her%C3%A0ldica%29.jpg"
+        },
+        {
+          "titol": "Quia super limitibus Cathalonie et Aragonum.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Quia_super_limitibus_Cathalonie_et_Aragonum.jpg"
+        }
+      ],
+      "categories": [
+        "Articles amb coordenades",
+        "Articles amb la plantilla Webarchive amb enllaç wayback",
+        "Articles de geografia política que necessiten una imatge",
+        "Control d'autoritats",
+        "Geografia de la Corona d'Aragó",
+        "Geografia històrica de Catalunya",
+        "Mapes amb diverses figures",
+        "Principat de Catalunya"
+      ]
+    },
+    {
+      "titol": "Geografia de Catalunya",
+      "url": "https://ca.wikipedia.org/wiki/Geografia_de_Catalunya",
+      "text": "La geografia de Catalunya descriu el relleu i com afecta aquest a les relacions humanes (comerç, demografia, transport) que s'estableixen sobre el territori de Catalunya, en el sentit de la comunitat autònoma, té una superfície aproximada de 32.000 km². Limita al nord amb els estats d'Andorra (65,3 km) i França—el Departament dels Pirineus Orientals—(315 km), a l'oest amb la comunitat autònoma d'Aragó (359,9 km), al sud amb el País Valencià (52,9 km) i a l'est amb la mar Mediterrània. La seva situació geogràfica ha afavorit, des de temps medievals, una relació propera i intensa amb la resta dels països mediterranis i alhora amb l'Europa continental.\nAproximadament el 28,7% del sòl de Catalunya es dedica als conreus; el 15,7% són prats i pastures, l'1% correspon a rius; el 43,4% a boscos, el 6,7% a àrees urbanes o urbanitzables, i el 4,6% a altres activitats no especificades.\nCatalunya té una diversitat geogràfica molt marcada, tenint en compte la superfície relativament petita del seu territori. La geografia està condicionada pel litoral mediterrani, aquest, amb 580 quilòmetres de costa, i les grans unitats de relleu dels Pirineus al nord. El relleu català presenta, a grans trets, tres unitats morfoestructurals generals:\n\nels Pirineus: la formació muntanyosa que connecta la península Ibèrica amb el territori continental europeu, i situats al nord de Catalunya;\nel Sistema Mediterrani Català o les Serralades Costaneres Catalanes: una alternança d'elevacions i planes paral·leles a la costa mediterrània; i\nla Depressió Central Catalana: unitat estructural que configura el sector oriental de la Vall de l'Ebre.\nSe situa al centre de Catalunya.\nEls Pirineus catalans representen gairebé la meitat, en longitud, de tot el Pirineu, ja que s'estén per més de 200 km. Tradicionalment, es diferencia el Pirineu axial —la serralada principal— del Prepirineu, situat a migjorn i que són formacions muntanyoses paral·leles a la serralada principal però amb altituds menors, menys escarpades i d'una formació geològica diferent. Ambdues unitats són més amples a ponent que no pas a llevant, on es presenten els pics més elevats. L'elevació més alta de Catalunya, que es troba al nord de la comarca del Pallars Sobirà, és la Pica d'Estats amb 3.143 m. Al Preprineu hi destaquen diverses serralades com la Serra del Cadí o el Pedraforca.\nEl Sistema Mediterrani Català té la seva base en dues serralades més o menys paral·leles a la costa, en una orientació de nord-est a sud-oest. Aquestes dues serralades són la Serralada Litoral i la Serralada Prelitoral. La Serralada Litoral és de menor extensió i amb altituds menors, mentre que la Serralada Prelitoral és major tant en extensió com en altitud. Dins el sistema es troben una sèrie de terres planes, les entitats majors de les quals formen la Depressió Litoral i la Depressió Prelitoral. La Depressió Litoral se situa a l'est de la Serralada Prelitoral cap a la costa. La Depressió Prelitoral, per contra, se situa a l'interior, entre les dues serralades, i constitueix la base de les terres planes del Vallès i el Penedès. Altres planes majors són la Depressió de la Selva i la plana de l'Empordà, majoritàriament a les comarques de la Selva i l'Alt i el Baix Empordà respectivament. Finalment, el Sistema també inclou la Serralada Transversal i el Subpirineu, que són formacions tardanes al nord de la Serralada Prelitoral i amb contacte amb els Pirineus i Prepirineus que originen altituds mitjanes i, en el cas de la primera, volcans a l'àrea de la Garrotxa.\nLa Depressió Central Catalana és una plana situada entre els Pirineus i la Serralada Prelitoral. Les comarques del sud de la província de Lleida i les centrals de Barcelona ocupen aquest territori. Les terres de la Depressió se situen entre els 200 i els 600 m d'altitud. Les planes i les aigües que descendeixen dels Pirineus han fet que el territori sigui fèrtil pels camps de conreu i s'hi han construït nombrosos canals d'irrigació.",
+      "resum": "La geografia de Catalunya descriu el relleu i com afecta aquest a les relacions humanes (comerç, demografia, transport) que s'estableixen sobre el territori de Catalunya, en el sentit de la comunitat autònoma, té una superfície aproximada de 32.000 km². Limita al nord amb els estats d'Andorra (65,3 km) i França—el Departament dels Pirineus Orientals—(315 km), a l'oest amb la comunitat autònoma d'Aragó (359,9 km), al sud amb el País Valencià (52,9 km) i a l'est amb la mar Mediterrània. La seva situació geogràfica ha afavorit, des de temps medievals, una relació propera i intensa amb la resta dels països mediterranis i alhora amb l'Europa continental.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/3/39/NASA_Satellite_Catalonia.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/NASA_Satellite_Catalonia.jpg/960px-NASA_Satellite_Catalonia.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Història del Comtat d'Urgell",
+      "url": "https://ca.wikipedia.org/wiki/Hist%C3%B2ria_del_Comtat_d%27Urgell",
+      "text": "La història del Comtat d'Urgell abasta el període actiu del comtat d'Urgell des de Borrell I d'Urgell-Cerdanya, primer comte documentat el 798, fins a la integració definitiva d'aquest comtat a la Corona d'Aragó el 1413. Pel comtat hi varen passar fins a tres subdinastíes diferents, la primera fou la del Casal d'Urgell, la segona fou el Casal de Cabrera-Urgell i per darrer el Casal Aragó-Urgell o Casal Urgell-Aragó.\nNomenats en primera instància pels reis francs, els comtes urgellencs, progressivament, en van fer un títol hereditari i, a la pràctica, van esdevenir independents, participant de les campanyes contra els musulmans a la frontera del sud, en col·laboració o competència amb altres comtes de la marca coetanis. Després d'un breu període sota el control del comtes d'Aragó, entre el 820 i el 838, la casa comtal de Barcelona va governar el comtat, de fet, la branca urgellenca se separà de la barcelonina, creant la primera dinastia comtal d'Urgell, des d'Ermengol I (992-1011) a Aurembiaix d'Urgell (1209-1231), quan s'extingeix la dinastia i passà a una segona casa comtal en mans dels vescomtes de Cabrera i d'Àger (1209-1314). L'extinció de la via masculina va traspassar, a través de l'hereva Teresa d'Entença, a la casa reial aragonesa, més concretament a l'infant Jaume d'Aragó (1328-1347), fill d'Alfons el Benigne. La tercera dinastia va perdurar fins a l'any 1413, quan Ferran d'Antequera va desposseir Jaume el Dissortat del títol i va annexionar el patrimoni del comtat a la corona.\n\nAvui en dia l'Església d'Urgell engloba bona part dels antics dominis i influències del comtat d'Urgell. Aquest comtat era anomenat Estat d'Urgell o País d'Urgell i esdevenia el més important dels comtats catalans dintre el Principat però també amb una rellevància exterior considerable, sobretot a Castella on molts comtes hi visqueren sinó també a tota l'Occitània i altres contrades. Segons Salazar de Mendoza:Tot i així la història del comtat d'Urgell, es pot dir, que va més enllà del simple comtat, ja que avui dia encara reviscola la seua importància. N'és present la llengua del comtat, l'Urgellenc, així com la seva important i rellevant estructura que viu, avui dia amb l'església d'Urgell. També es poden trobar les restes del Castell Comtal a Castellciutat (la Seu d'Urgell) o el castell de Balaguer (Castell Formós), ambdós residència del comtes urgellencs.",
+      "resum": "La història del Comtat d'Urgell abasta el període actiu del comtat d'Urgell des de Borrell I d'Urgell-Cerdanya, primer comte documentat el 798, fins a la integració definitiva d'aquest comtat a la Corona d'Aragó el 1413. Pel comtat hi varen passar fins a tres subdinastíes diferents, la primera fou la del Casal d'Urgell, la segona fou el Casal de Cabrera-Urgell i per darrer el Casal Aragó-Urgell o Casal Urgell-Aragó.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Flag_of_the_County_of_Urgell.svg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Flag_of_the_County_of_Urgell.svg/960px-Flag_of_the_County_of_Urgell.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Tractat dels Pirineus",
+      "url": "https://ca.wikipedia.org/wiki/Tractat_dels_Pirineus",
+      "text": "El Tractat dels Pirineus (o Pau dels Pirineus) va ser signat el 7 de novembre del 1659 per part dels representants de Felip IV de Castella i III d'Aragó, Luis Méndez de Haro i Pedro Coloma, i els de Lluís XIV de França, Cardenal Mazzarino i Hugues de Lionne, a l'illa dels Faisans del riu Bidasoa, als límits del País Basc del Nord, tot posant fi al litigi de la Guerra dels Trenta Anys. Una de les conseqüències d'aquest tractat va ser la cessió a França del comtat del Rosselló i part del de Cerdanya.\nFelip IV va negociar aquest tractat sense consultar les Corts Catalanes ni els afectats. De fet, els ho va amagar oficialment fins a les Corts de Barcelona de 1701-1702, tot i que va ser públic i notori des de 1660, tal com consta al Dietari de la Generalitat, on la Diputació va haver de fer una ambaixada al virrei per a «donar-li l'enhorabona de la feliç nova de l'ajustament de les paus entre Espanya i França». Els territoris afectats van conspirar durant anys per tornar a unir-se al Principat de Catalunya i les autoritats catalanes també es van resistir a acceptar la partició, que no va poder fer-se efectiva fins al 1720.\nEl territori català es dividia així en contra de la voluntat de les institucions catalanes, contra el Jurament per les Illes, pel qual les terres de l'antic Regne de Mallorca no podien separar-se de les de la Corona Catalana, per la voluntat de la monarquia hispànica de cedir els territoris del nord de Catalunya a canvi de mantenir les possessions a Flandes. A diferència de Gibraltar o Menorca, cedides a Anglaterra el 1713 pel Tractat d'Utrecht, cap govern espanyol ha demanat la restitució dels territoris nord-catalans cedits en el Tractat dels Pirineus. Hi ha hagut dues excepcions: la primera fou l'any 1812 amb la incorporació de Catalunya a l'Imperi Francès de Napoleó Bonaparte, el qual va restituir la Catalunya Nord dins de la demarcació dels Pirineus Orientals, i pel que fa a la segona, el dictador Francisco Franco sembla que va intentar pressionar Adolf Hitler durant l'entrevista d'Hendaia del 23 d'octubre de 1940 per aconseguir que aquest obligués al Mariscal Pétain a tornar el Rosselló i l'Alta Cerdanya a Espanya.\nSovint es considera el Tractat dels Pirineus com a part dels Tractats de Westfàlia, dels quals es considera una conseqüència.",
+      "resum": "El Tractat dels Pirineus (o Pau dels Pirineus) va ser signat el 7 de novembre del 1659 per part dels representants de Felip IV de Castella i III d'Aragó, Luis Méndez de Haro i Pedro Coloma, i els de Lluís XIV de França, Cardenal Mazzarino i Hugues de Lionne, a l'illa dels Faisans del riu Bidasoa, als límits del País Basc del Nord, tot posant fi al litigi de la Guerra dels Trenta Anys. Una de les conseqüències d'aquest tractat va ser la cessió a França del comtat del Rosselló i part del de Cerdanya.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Traite-Pyrenees.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Traite-Pyrenees.jpg/960px-Traite-Pyrenees.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [
+        {
+          "titol": "Catalonia2.png",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Catalonia2.png"
+        },
+        {
+          "titol": "Diada Catalunya Nord 2018 02.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Diada_Catalunya_Nord_2018_02.jpg"
+        },
+        {
+          "titol": "Traite-Pyrenees.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Traite-Pyrenees.jpg"
+        },
+        {
+          "titol": "Tratado Pirineos 1659.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Tratado_Pirineos_1659.jpg"
+        }
+      ],
+      "categories": [
+        "Articles amb la plantilla Webarchive amb enllaç wayback",
+        "Articles amb referències puntuals demanades",
+        "Control d'autoritats",
+        "Cultura dels Pirineus",
+        "Guerra dels Segadors",
+        "Guerra dels Trenta Anys",
+        "Història del dret públic català",
+        "Mapes amb diverses figures"
+      ]
+    },
+    {
+      "titol": "Capgròs",
+      "url": "https://ca.wikipedia.org/wiki/Capgr%C3%B2s",
+      "text": "El capgròs o cullerot (o també cabot, cabut, cap de bou, renoc o cullereta) és la forma que presenten els amfibis, com la granota o la reineta meridional, en l'etapa larvària del cicle de vida biològic.\nLa majoria dels capgrossos són completament aquàtics, encara que algunes espècies d'amfibis tenen capgrossos que són terrestres. Els capgrossos tenen algunes característiques semblants als peixos que potser no es troben en els amfibis adults, com ara una línia lateral, brànquies i cues per a nedar. A mesura que experimenten una metamorfosi, comencen a desenvolupar pulmons funcionals per respirar aire, i canvien dràsticament la dieta.\nNeix dels ous dipositats entre les plantes palustres en llocs de poca fondària, tot i que alguns amfibis porten els petits al damunt fins que es desenvolupen. El capgròs es caracteritza per la manca d'extremitats, les quals li van apareixent a mesura que va creixent, alhora que la cua va desapareixent.\nAlguns amfibis, com alguns membres de la família de les granotes Brevicipitins, experimenten un desenvolupament directe – és a dir, no pateixen una fase larvària de vida lliure com els capgrossos – en lloc d'emergir dels ous com a miniatures de \"granota\" completament formades de la morfologia adulta. Algunes altres espècies es desclouen en capgrossos sota la pell de la femella adulta o es mantenen en una bossa fins després de la metamorfosi. Com que no tenen esquelets durs, es podria esperar que els fòssils de capgròs no existissin. Tanmateix, s'han conservat rastres de biofilms i s'han trobat capgrossos fòssils que es remunten al Juràssic mitjà.\nEls capgrossos es mengen com a aliment humà en algunes parts del món i s'esmenten en diversos contes populars d'arreu del món.",
+      "resum": "El capgròs o cullerot (o també cabot, cabut, cap de bou, renoc o cullereta) és la forma que presenten els amfibis, com la granota o la reineta meridional, en l'etapa larvària del cicle de vida biològic.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/1/13/Litoria_xanthomera_tadpole.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Litoria_xanthomera_tadpole.jpg/960px-Litoria_xanthomera_tadpole.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "La Seu d'Urgell",
+      "url": "https://ca.wikipedia.org/wiki/La_Seu_d%27Urgell",
+      "text": "La Seu d'Urgell (antigament Urgell o Ciutat d'Urgell) és una ciutat de Catalunya situada al Pirineu, capital de la comarca de l'Alt Urgell i cap del partit judicial de la Seu d'Urgell, seu del bisbat d'Urgell. Va ser el cap de l'antic comtat d'Urgell. Es troba dins de l'àmbit funcional de l'Alt Pirineu i Aran, n'és la població amb més habitants, concentrant-ne el 17,4%. Juntament amb Puigcerdà, aplega fins al trenta per cent de la població de l'àmbit.\nSe situa a l'interfluvi del Segre i la Valira, poc abans de la seva confluència damunt una petita terrassa fluvial que és continuació del pla de les Forques. La ciutat forma part de l'Urgellet, comarca natural pirinenca formada per 16 municipis de l'Alt Urgell i que juntament amb Andorra corresponia al territori originari del Comtat d'Urgell amb capital a la Seu d'Urgell fins a l'expansió al sud.\nL'Alt Urgell és la porta a l'estat d'Andorra i la proximitat a aquest important pol demogràfic i d'activitat econòmica és, en bona part, una de les raons de la puixança actual de la ciutat de la Seu d'Urgell dins l'àmbit de l'Alt Pirineu i Aran.\nEls patrons de la ciutat són Sant Ot d'Urgell, Sant Sebastià i la Mare de Déu d'Urgell. Mentre que la Mare de Déu de Núria i Sant Ermengol són els principals patrons de la diòcesi d'Urgell, però en el cas de Sant Ermengol té una presència més destacada a la ciutat que la resta de patrons. Probablement per això hi ha diversos esdeveniments al llarg de l'any dedicats a Sant Ermengol com la Fira de Sant Ermengol, una de les més antigues de Catalunya, i l'espectacle del Retaule de Sant Ermengol (obra de teatre).",
+      "resum": "La Seu d'Urgell (antigament Urgell o Ciutat d'Urgell) és una ciutat de Catalunya situada al Pirineu, capital de la comarca de l'Alt Urgell i cap del partit judicial de la Seu d'Urgell, seu del bisbat d'Urgell. Va ser el cap de l'antic comtat d'Urgell. Es troba dins de l'àmbit funcional de l'Alt Pirineu i Aran, n'és la població amb més habitants, concentrant-ne el 17,4%. Juntament amb Puigcerdà, aplega fins al trenta per cent de la població de l'àmbit.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/7/79/La_Seu_d%27Urgell_%28Torre_Solsona%29.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/La_Seu_d%27Urgell_%28Torre_Solsona%29.JPG/960px-La_Seu_d%27Urgell_%28Torre_Solsona%29.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [
+        {
+          "titol": "Aransa (direcció a mirador).JPG",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Aransa_%28direcci%C3%B3_a_mirador%29.JPG"
+        },
+        {
+          "titol": "Biblioteca Sant Agustí.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Biblioteca_Sant_Agust%C3%AD.jpg"
+        },
+        {
+          "titol": "Carrer dels Canonges (5).JPG",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Carrer_dels_Canonges_%285%29.JPG"
+        },
+        {
+          "titol": "Castell de Castellciutat.JPG",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Castell_de_Castellciutat.JPG"
+        },
+        {
+          "titol": "Castellciutat.JPG",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Castellciutat.JPG"
+        },
+        {
+          "titol": "Claustres moderns de la Seu d'Urgell.JPG",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Claustres_moderns_de_la_Seu_d%27Urgell.JPG"
+        }
+      ],
+      "categories": []
+    },
+    {
+      "titol": "Moro (mitologia dels Pirineus)",
+      "url": "https://ca.wikipedia.org/wiki/Moro_(mitologia_dels_Pirineus)",
+      "text": "El terme moro designa, entre altres accepcions, un personatge present en l'imaginari popular de nombroses zones de la península Ibèrica, especialment als Pirineus (Catalunya, Andorra, Aragó, País Basc) però també a Castella, Galícia i Portugal. Sovint referits en plural, els moros es presenten dins la mitologia dels Pirineus com una mena de gegants o éssers fabulosos i forçuts, d'origen reculat en el temps i anteriors, en tot cas, a la invasió musulmana de la península. La frase «això és del temps dels moros» es fa servir popularment per a expressar una gran antiguitat, una època primitiva. Segons diversos estudiosos, els moros serien en aquests contextos els antics habitants, precristians, de la península Ibèrica, una mena d'equivalent dels jentilak de la mitologia basca, i no pas els àrabs (o \"sarraïns\") que envaïren la península al segle viii.\nLa toponímia catalana conserva restes d'aquestes antigues creences, amb nombrosos accidents geogràfics anomenats en honor dels moros. Topònims com ara Coll, Mola, Puig, Serra, Tossal o Tuc del Moro (o dels Moros) abunden al llarg del territori. Coves, balmes, fossars, penyes, roques, feixes i cadires dels moros completen la llarga llista. Així mateix, molts monuments megalítics, abrics amb pintures rupestres i jaciments arqueològics neolítics, ibèrics o, fins i tot, romans, són anomenats d'idèntica manera: Cabana del Moro, Caixa del Moro, Torre dels Moros, etc. L'exemple més paradigmàtic n'és la Roca dels Moros del Cogul, a les Garrigues, on hi ha un dels conjunts d'art rupestre més importants de Catalunya.",
+      "resum": "El terme moro designa, entre altres accepcions, un personatge present en l'imaginari popular de nombroses zones de la península Ibèrica, especialment als Pirineus (Catalunya, Andorra, Aragó, País Basc) però també a Castella, Galícia i Portugal. Sovint referits en plural, els moros es presenten dins la mitologia dels Pirineus com una mena de gegants o éssers fabulosos i forçuts, d'origen reculat en el temps i anteriors, en tot cas, a la invasió musulmana de la península. La frase «això és del temps dels moros» es fa servir popularment per a expressar una gran antiguitat, una època primitiva. Segons diversos estudiosos, els moros serien en aquests contextos els antics habitants, precristians, ",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/c/ca/062_Pintures_de_la_cova_dels_Moros%2C_exposici%C3%B3_al_Museu_de_Gav%C3%A0.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/062_Pintures_de_la_cova_dels_Moros%2C_exposici%C3%B3_al_Museu_de_Gav%C3%A0.JPG/960px-062_Pintures_de_la_cova_dels_Moros%2C_exposici%C3%B3_al_Museu_de_Gav%C3%A0.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Falset",
+      "url": "https://ca.wikipedia.org/wiki/Falset",
+      "text": "Falset és un municipi, capital de la comarca del Priorat. És cap al centre de la meitat meridional de la comarca i és molt ben comunicat (a 30 minuts de Reus i 40 de Tarragona).\nÉs el municipi més poblat de la comarca i, en conseqüència, el que té un nombre més gran de comerços i serveis: centre d'assistència primària mèdica, llar d'infants, escola, institut, biblioteca, teatre, museu, arxiu, església, camp de futbol, piscina, pavelló poliesportiu, comissaria policial, jutjat de primera instància, mercat setmanal, etc. De la mateixa manera, Falset té un teixit associatiu força potent que fa que el poble sigui un bull permanent d'activitats culturals, esportives, socials i festives.\nEl terme de Falset, poblat des de la prehistòria, sembla tenir el seu origen com a municipi durant l'Al·làndalus, moment en què el turó de la plana estava coronat per una petita alqueria musulmana. Amb la reconquesta de les muntanyes de Siurana, el 2 de febrer de 1168, el seu senyor, Albert de Castellvell, va donar el lloc de Falset al castlà Pere de Déu per construir-hi una fortificació i repoblar la zona reconquerida pels cristians. No fou fins al 5 de maig de 1191 que Pere de Déu signà la carta de poblament als habitants del terme, concedint-los els drets i deures. Al voltant d'aquest castell del segle xii va créixer el poble actual.",
+      "resum": "Falset és un municipi, capital de la comarca del Priorat. És cap al centre de la meitat meridional de la comarca i és molt ben comunicat (a 30 minuts de Reus i 40 de Tarragona).",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/6/63/Localitzaci%C3%B3_de_Falset_respecte_del_Priorat.svg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Localitzaci%C3%B3_de_Falset_respecte_del_Priorat.svg/960px-Localitzaci%C3%B3_de_Falset_respecte_del_Priorat.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Ramon V de Pallars Jussà",
+      "url": "https://ca.wikipedia.org/wiki/Ramon_V_de_Pallars_Juss%C3%A0",
+      "text": "Ramon V de Pallars Jussà (? - 1098) fou comte de Pallars Jussà (1047-1098).\nFou titular del comtat en una època molt conflictiva. Jugà a favor seu el fet que Arnau Mir de Tost sotmeté durant el seu regnat les seves conquestes al comtat de Pallars Jussà, cosa que el consolidà i l'enfortí, però hagué d'enfrontar-se a una forta conflictivitat interna, amb duríssims conflictes entre ell mateix i la seva noblesa (el 1068, desesperat, arribà a demanar ajut als sarraïns) i a una lluita constant amb els parents i veïns del Pallars Sobirà.\nA partir del 1069 començà una sèrie d'accions de cara a restablir la pau en el seu comtat i recuperar-ne el ple domini. Aquell mateix any fundava el monestir de Mur, després d'haver dotat generosament la col·legiata de Tremp; el 1079 subscrivia un pacte amb el cosí del seu pare, el comte Artau I de Pallars Sobirà a través del qual no tan sols restablia la pau entre els dos comtats, sinó que, a més, recuperava tot de possessions que havien estat arrabassades a ell i al seu pare pels del Pallars Sobirà.\nNou fou aliena a aquests esforços la presència de Valença de Tost, filla del prestigiós guerrer Arnau Mir de Tost i de Arsenda d'Àger (dona diplomàtica i pacificadora), que tant havia contribuït a l'estabilitat del comtat.",
+      "resum": "Ramon V de Pallars Jussà (? - 1098) fou comte de Pallars Jussà (1047-1098).",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Comarques de Catalunya",
+      "url": "https://ca.wikipedia.org/wiki/Comarques_de_Catalunya",
+      "text": "L'actual divisió de Catalunya en comarques té el seu origen en un decret de la Generalitat de Catalunya de l'any 1936 (divisió comarcal de 1936), que tingué vigència fins al 1939, fou suprimida pel règim franquista. Posteriorment, el 1987, la Generalitat adoptà novament aquesta divisió territorial, si bé el 1988 s'hi afegiren tres noves comarques: el Pla de l'Estany, el Pla d'Urgell i l'Alta Ribagorça, i el 1990 es modificà algun límit territorial. El 15 de maig de 2015 s'hi afegí la comarca històrica del Moianès i el 3 de maig del 2023, el Lluçanès. El 17 de juny de 2023 Biosca i Torà van passar definitivament a formar part del Solsonès i el 29 de juny Sant Feliu Sasserra va tornar al Bages. El 30 de juliol de 2025 Aiguafreda va adscriure's a Osona provinent del Vallès Oriental.\nActualment, Catalunya està dividida en 43 entitats: 42 comarques, cadascuna administrada pel seu consell comarcal —amb l'excepció del Barcelonès on el consell comarcal va ser suprimit el 2019—, i l'Aran, una entitat territorial singular administrada pel Consell General d'Aran. Sovint es fa servir la simplificació de «43 comarques» (malgrat que l'Aran no és pas una comarca), que permet agrupar informacions equivalents utilitzant una única denominació.",
+      "resum": "L'actual divisió de Catalunya en comarques té el seu origen en un decret de la Generalitat de Catalunya de l'any 1936 (divisió comarcal de 1936), que tingué vigència fins al 1939, fou suprimida pel règim franquista. Posteriorment, el 1987, la Generalitat adoptà novament aquesta divisió territorial, si bé el 1988 s'hi afegiren tres noves comarques: el Pla de l'Estany, el Pla d'Urgell i l'Alta Ribagorça, i el 1990 es modificà algun límit territorial. El 15 de maig de 2015 s'hi afegí la comarca històrica del Moianès i el 3 de maig del 2023, el Lluçanès. El 17 de juny de 2023 Biosca i Torà van passar definitivament a formar part del Solsonès i el 29 de juny Sant Feliu Sasserra va tornar al Bages",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/8/87/CataloniaInEurope_actualitzat.svg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/CataloniaInEurope_actualitzat.svg/960px-CataloniaInEurope_actualitzat.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": [
+        "Articles amb la plantilla Webarchive amb enllaç wayback",
+        "Comarques de Catalunya",
+        "Pàgines amb enllaç commonscat des de Wikidata"
+      ]
+    },
+    {
+      "titol": "Llista de muntanyes de Catalunya",
+      "url": "https://ca.wikipedia.org/wiki/Llista_de_muntanyes_de_Catalunya",
+      "text": "Aquesta és una llista de les muntanyes catalanes. Les muntanyes del Capcir, del Conflent, del Rosselló, de l'Alta Cerdanya i del Vallespir, tots de la Catalunya nord, com el Carlit i la Pica del Canigó (per citar-ne alguns exemples) també es tenen en consideració.\nRecull una relació de muntanyes, cims, turons i altres elevacions del relleu de Catalunya, ordenades segons la seva altitud sobre el nivell del mar. L'ordre principal d'introducció és per l'altitud de la muntanya però es pot obtenir la llista ordenada per qualsevol dels camps de la taula. (ascendent o descendent)\nLa llista inclou elevacions de les diferents comarques catalanes, tant dels Pirineus i el Prepirineu com de les serralades i altres unitats de relleu del territori. Per a cada elevació s'indiquen, quan es disposa de les dades corresponents, la comarca, la unitat de relleu, l'altitud i, si és el cas, l'indicació del cim més alt d'un massís, una serra o una serralada.\nEs tracta d'una relació oberta actualment a noves incorporacions i actualitzacions, d'acord amb la informació geogràfica i cartogràfica disponible.\n\nA 9 de desembre de 2026 aquesta llista conté més de 3.900 muntanyes de Catalunya i Catalunya Nord i en resten 800 per incorporar.",
+      "resum": "Aquesta és una llista de les muntanyes catalanes. Les muntanyes del Capcir, del Conflent, del Rosselló, de l'Alta Cerdanya i del Vallespir, tots de la Catalunya nord, com el Carlit i la Pica del Canigó (per citar-ne alguns exemples) també es tenen en consideració.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Agrupació de Colles de Geganters de Catalunya",
+      "url": "https://ca.wikipedia.org/wiki/Agrupaci%C3%B3_de_Colles_de_Geganters_de_Catalunya",
+      "text": "L'Agrupació de Colles Geganteres de Catalunya és una federació que s'ocupa de la divulgació, conservació i estudi del món dels gegants sense oblidar la seva part festiva dins l'àmbit català. L'actual president de l'Agrupació és Robert Quirantes. L'ACGC dedica especial atenció a la millora qualitativa de la música popular i el ball de gegants, organitzant cursos i assessorament als geganters.\nEntre les activitats que organitza al llarg de l'any en destaquen l'organització de la Ciutat Gegantera de Catalunya i la Trobada Nacional de Capgrossos de Catalunya, així com la Fira del Món Geganter. Com a mitjà de difusió utilitza la revista \"Gegants\", en la qual es dona a conèixer estudis, notícies i esdeveniments del món geganter en general.\nL'any 2000 fou guardonada amb el Premi Nacional de Cultura Popular concedit per la Generalitat de Catalunya. El novembre de 2011, es va inaugurar la nova seu de l'Agrupació, \"La Nau, Cultura i Tradicions\", on conviuen les peces del Seguici Popular de Sant Feliu de Llobregat i els gegants originals Treball i Cultura de l'ACGC així com els capgrossos de l'ACGC. També és la seu actual de l'Agrupació.",
+      "resum": "L'Agrupació de Colles Geganteres de Catalunya és una federació que s'ocupa de la divulgació, conservació i estudi del món dels gegants sense oblidar la seva part festiva dins l'àmbit català. L'actual president de l'Agrupació és Robert Quirantes. L'ACGC dedica especial atenció a la millora qualitativa de la música popular i el ball de gegants, organitzant cursos i assessorament als geganters.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/7/70/Acgc.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://upload.wikimedia.org/wikipedia/commons/7/70/Acgc.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Els Esmolets",
+      "url": "https://ca.wikipedia.org/wiki/Els_Esmolets",
+      "text": "Els Esmolets és una associació cultural de joves de Sort va néixer l'1 d'agost del 2014 durant els actes de la festa major del poble. Aquest col·lectiu sorgeix de la reflexió d'un grup de joves sobre la dinàmica de pèrdua de la cultura popular del poble de Sort i la comarca del Pallars Sobirà. El 2015 van dur a terme una campanya per recuperar el ball de la Passa i van impulsar la recuperació de la Colla Gegantera de Sort.\nL'entitat compta amb un Esbart Dansaire fa ballades a les festes majors i fires de la comarca del Pallars Sobirà com la fira de tardor de Sort. Els balls que exhibeix i que també en promou l'aprenentatge i la difusió són: els rigodons de Sort, la bolangera del Pallars, el ball francès d'Enviny, el Rotlletó d'Altron i la passa de Carnaval. El 2019 van iniciar una campanya per renovar el vesturari ja que van explicar que tenien els vestits elaborats per padrines en l'inici de l'entitat i volien iniciar un procés d'estudi i confecció.",
+      "resum": "Els Esmolets és una associació cultural de joves de Sort va néixer l'1 d'agost del 2014 durant els actes de la festa major del poble. Aquest col·lectiu sorgeix de la reflexió d'un grup de joves sobre la dinàmica de pèrdua de la cultura popular del poble de Sort i la comarca del Pallars Sobirà. El 2015 van dur a terme una campanya per recuperar el ball de la Passa i van impulsar la recuperació de la Colla Gegantera de Sort.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Vegueria",
+      "url": "https://ca.wikipedia.org/wiki/Vegueria",
+      "text": "Una vegueria és una divisió territorial històrica de Catalunya que, d'acord amb l'Estatut d'Autonomia de Catalunya de 2006, adquireix personalitat jurídica pròpia i exerceix dues funcions principals: el govern intermunicipal de cooperació local i l'organització territorial dels serveis de la Generalitat de Catalunya.\nLa divisió territorial de Catalunya de 1936 va ser la primera que va definir de manera oficial les comarques administratives i les regions o vegueries modernes. Aquesta proposta, elaborada per la Ponència de la Divisió Territorial entre 1931 i 1932, va entrar en vigor l'any 1936 i es va mantenir fins al 1939. Tot i la seva curta vigència, el model va continuar utilitzant-se en l'àmbit acadèmic i en estudis territorials posteriors. El 1987, amb l'aprovació de la nova organització territorial, les comarques van ser restaurades com a divisió administrativa bàsica.",
+      "resum": "Una vegueria és una divisió territorial històrica de Catalunya que, d'acord amb l'Estatut d'Autonomia de Catalunya de 2006, adquireix personalitat jurídica pròpia i exerceix dues funcions principals: el govern intermunicipal de cooperació local i l'organització territorial dels serveis de la Generalitat de Catalunya.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/1/12/Organitzaci%C3%B3_territorial_de_les_vegueries_de_Catalunya.svg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Organitzaci%C3%B3_territorial_de_les_vegueries_de_Catalunya.svg/960px-Organitzaci%C3%B3_territorial_de_les_vegueries_de_Catalunya.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Fontanals de Cerdanya",
+      "url": "https://ca.wikipedia.org/wiki/Fontanals_de_Cerdanya",
+      "text": "Fontanals de Cerdanya, sovint també Queixans i Urtx (perquè l'IEC en rebutja la denominació oficial per impròpia), és un municipi de la comarca de la Cerdanya. Es va formar com a fusió dels antics municipis de Queixans i d'Urtx l'any 1969. L'ajuntament està situat al nucli del Vilar d'Urtx. Destaquen les esglésies de Sant Martí d'Urtx (romànica), Sant Cosme i Sant Damià de Queixans, Sant Miquel de Soriguerola (romànica del segle xi), Santa Eulàlia d'Estoll (romànica i consagrada pel bisbe Nantigis l'any 913) i Sant Esteve de les Pereres.\nFontanals forma part de la baga de la Cerdanya. Com diu Josep Pla produeix una sensació d'amplària, d'elevació, de lluminositat, de llibertat. Aquesta sensació és encara més acusada a Fontanals, ja des de la seva situació privilegiada es pot gaudir d'una bellíssima perspectiva de la comarca.",
+      "resum": "Fontanals de Cerdanya, sovint també Queixans i Urtx (perquè l'IEC en rebutja la denominació oficial per impròpia), és un municipi de la comarca de la Cerdanya. Es va formar com a fusió dels antics municipis de Queixans i d'Urtx l'any 1969. L'ajuntament està situat al nucli del Vilar d'Urtx. Destaquen les esglésies de Sant Martí d'Urtx (romànica), Sant Cosme i Sant Damià de Queixans, Sant Miquel de Soriguerola (romànica del segle xi), Santa Eulàlia d'Estoll (romànica i consagrada pel bisbe Nantigis l'any 913) i Sant Esteve de les Pereres.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Bandera_de_Fontanals_de_Cerdanya.svg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Bandera_de_Fontanals_de_Cerdanya.svg/960px-Bandera_de_Fontanals_de_Cerdanya.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de Queixans",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_Queixans",
+      "text": "Els Gegants de Queixans són una parella de gegants del municipi de Fontanals de Cerdanya (anomenat també Queixans), de la comarca de la Cerdanya. De nom Cosme i Damiana, en honor als Sants Metges patrons de Queixans, Sant Cosme i Sant Damià, van ser encarregats per l'Ajuntament de Fontanals de Cerdanya el 1997 al constructor Toni Mujal, de Cardona, reproduint fidelment els anteriors gegants que havia tingut el poble, construïts l'any 1892 per Miquel Moreyta i Francesc Casanoves, i que es van perdre. Els seus padrins foren els gegants Vells de Puigcerdà; en Puig i na Cerdana. El Cosme mesura 3,50 m i la Damiana 3,45 m.\nEl 2004, durant la Trobada de Gegants i Grallers de Queixans, estrenaren el seu ball propi, amb música de Xavier Pallissà de la Fatarella (Tarragona).",
+      "resum": "Els Gegants de Queixans són una parella de gegants del municipi de Fontanals de Cerdanya (anomenat també Queixans), de la comarca de la Cerdanya. De nom Cosme i Damiana, en honor als Sants Metges patrons de Queixans, Sant Cosme i Sant Damià, van ser encarregats per l'Ajuntament de Fontanals de Cerdanya el 1997 al constructor Toni Mujal, de Cardona, reproduint fidelment els anteriors gegants que havia tingut el poble, construïts l'any 1892 per Miquel Moreyta i Francesc Casanoves, i que es van perdre. Els seus padrins foren els gegants Vells de Puigcerdà; en Puig i na Cerdana. El Cosme mesura 3,50 m i la Damiana 3,45 m.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Trobada de Gegants, Grallers i Correfocs de les Borges Blanques",
+      "url": "https://ca.wikipedia.org/wiki/Trobada_de_Gegants,_Grallers_i_Correfocs_de_les_Borges_Blanques",
+      "text": "La Trobada de Gegants, Grallers i Correfocs de Les Borges Blanques és un acte que forma part de la festa major d'aquesta localitat i que se celebra el primer dissabte de setembre des del 1983. Està declarada Festa Popular d'Interès Cultural.\nMés de 25 gegants, diversos elements de bestiari, capgrossos, dos grups de diables i el Canó del Salo de les Borges van participar en la primera trobada. Amb els anys creix la participació dels diversos elements a la trobada. En la dècada dels 90 els gegants que s'hi aplegaven rondaven ja el centenar, xifra que s'ha anat mantenint fins a l'actualitat, amb una cinquantena de colles geganteres desplaçades d'arreu de Catalunya. Així, el 1999 la trobada passà a anomenar-se Trobada de Gegants, Grallers i Correfocs.",
+      "resum": "La Trobada de Gegants, Grallers i Correfocs de Les Borges Blanques és un acte que forma part de la festa major d'aquesta localitat i que se celebra el primer dissabte de setembre des del 1983. Està declarada Festa Popular d'Interès Cultural.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/3/30/Catalonia_LesBogesBlanques_FestaMajor_2007.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Catalonia_LesBogesBlanques_FestaMajor_2007.jpg/960px-Catalonia_LesBogesBlanques_FestaMajor_2007.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegant",
+      "url": "https://ca.wikipedia.org/wiki/Gegant",
+      "text": "«Gegant o gegants» té aquests significats:\n\nGegant (mitologia), monstre antropomorf que apareix a gairebé totes les cultures, molt més alt i fort que un ésser humà corrent\nGegant (folklore), figura de les festes populars\nGegant (pel·lícula), dirigida per George Stevens i protagonitzada per Elizabeth Taylor, Rock Hudson i James Dean\nGegant, antagonista de la sèrie d'animació Doraemon\nGegants (revista), publicació trimestral d'imatgeria festiva i cultura popular\nAstronomia:\nGegant gasós, planeta de grans dimensions que no està compost en gran part per roca o alguna altra matèria sòlida\nGegant vermella, tipus d'estrella\nGegant blava, tipus d'estrella",
+      "resum": "«Gegant o gegants» té aquests significats:",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de Gerri de la Sal",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_Gerri_de_la_Sal",
+      "text": "Els Gegants de Gerri de la Sal són una parella de gegants del municipi de Gerri de la Sal (Pallars Sobirà). De nom Feliu i Maria Salut, són els típics gegants de motlle fets en sèrie, de cartró pedra, que venien a l'obrador El Ingenio, de Barcelona. Van ser comprats a Sabadell cap els anys 1930, però van quedar arraconats durant molt de temps. A finals del segle XX ja només es conservaven els busts i un sabadellenc els va regalar a Gerri de la Sal, lloc on estiuejava. Per aquest motiu els gegants reben el nom dels patrons de Sabadell: sant Feliu i Mare de Déu de la Salut. El gegant representa un morisc i la geganta va vestida de pubilla catalana.",
+      "resum": "Els Gegants de Gerri de la Sal són una parella de gegants del municipi de Gerri de la Sal (Pallars Sobirà). De nom Feliu i Maria Salut, són els típics gegants de motlle fets en sèrie, de cartró pedra, que venien a l'obrador El Ingenio, de Barcelona. Van ser comprats a Sabadell cap els anys 1930, però van quedar arraconats durant molt de temps. A finals del segle XX ja només es conservaven els busts i un sabadellenc els va regalar a Gerri de la Sal, lloc on estiuejava. Per aquest motiu els gegants reben el nom dels patrons de Sabadell: sant Feliu i Mare de Déu de la Salut. El gegant representa un morisc i la geganta va vestida de pubilla catalana.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Alt Aragó",
+      "url": "https://ca.wikipedia.org/wiki/Alt_Arag%C3%B3",
+      "text": "L'Alt Aragó (en aragonès i castellà, Alto Aragón) és la zona septentrional de l'Aragó, tot al llarg dels Pirineus, que en funció de la interpretació d'aquesta definició pot englobar només la part d'alta muntanya pirinenca o bé incloure també la prepirinenca i fins i tot la província d'Osca completa. A grans trets, però, s'accepta que l'Alt Aragó seria la zona pirinenca on encara es conserva l'aragonès, compresa entre Navarra i l'Alt Pirineu català. Aquesta àrea geogràfica és també, històricament, el territori dels comtats primigenis d'allò que va esdevenir el Regne d'Aragó.",
+      "resum": "L'Alt Aragó (en aragonès i castellà, Alto Aragón) és la zona septentrional de l'Aragó, tot al llarg dels Pirineus, que en funció de la interpretació d'aquesta definició pot englobar només la part d'alta muntanya pirinenca o bé incloure també la prepirinenca i fins i tot la província d'Osca completa. A grans trets, però, s'accepta que l'Alt Aragó seria la zona pirinenca on encara es conserva l'aragonès, compresa entre Navarra i l'Alt Pirineu català. Aquesta àrea geogràfica és també, històricament, el territori dels comtats primigenis d'allò que va esdevenir el Regne d'Aragó.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Val_de_Tena%2C_provincia_de_Uesca.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Val_de_Tena%2C_provincia_de_Uesca.jpg/960px-Val_de_Tena%2C_provincia_de_Uesca.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Noguera Pallaresa",
+      "url": "https://ca.wikipedia.org/wiki/Noguera_Pallaresa",
+      "text": "La Noguera Pallaresa (en aranès arriu Noguèra Palharesa) és un riu pirinenc d'orientació nord-sud, afluent del Segre per la dreta. Neix al Pla de Beret, a la Vall d'Aran, a pocs metres del naixement de la Garona. A diferència del seu riu germà, que es dirigeix cap a Occitània i l'Atlàntic, la Noguera Pallaresa es dirigeix cap al sud i travessa els dos Pallars, dels quals és històricament l'eix de comunicació principal i va articular la vida d'aquestes comarques. Desemboca al riu Segre a Camarasa, a la comarca de la Noguera després d'un recorregut de 154 quilòmetres.",
+      "resum": "La Noguera Pallaresa (en aranès arriu Noguèra Palharesa) és un riu pirinenc d'orientació nord-sud, afluent del Segre per la dreta. Neix al Pla de Beret, a la Vall d'Aran, a pocs metres del naixement de la Garona. A diferència del seu riu germà, que es dirigeix cap a Occitània i l'Atlàntic, la Noguera Pallaresa es dirigeix cap al sud i travessa els dos Pallars, dels quals és històricament l'eix de comunicació principal i va articular la vida d'aquestes comarques. Desemboca al riu Segre a Camarasa, a la comarca de la Noguera després d'un recorregut de 154 quilòmetres.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Placa_al_naixement_del_Noguera_Pallaresa_-_Pla_de_Beret.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Placa_al_naixement_del_Noguera_Pallaresa_-_Pla_de_Beret.JPG/960px-Placa_al_naixement_del_Noguera_Pallaresa_-_Pla_de_Beret.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [
+        {
+          "titol": "Conca de Dalt. La Noguera Pallaresa sortint de Collegats.JPG",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Conca_de_Dalt._La_Noguera_Pallaresa_sortint_de_Collegats.JPG"
+        }
+      ],
+      "categories": []
+    },
+    {
+      "titol": "Gegants Vells o de Sant Roc de la Plaça Nova de Barcelona",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_Vells_o_de_Sant_Roc_de_la_Pla%C3%A7a_Nova_de_Barcelona",
+      "text": "En Roc i l'Eulàlia (o també Laieta), els Gegants centenaris de Sant Roc de la Plaça Nova, són els gegants més antics, amb les figures originals i en actiu, de Barcelona. Van ser estrenats per les Festes de Sant Roc de l'any 1906. Construïts, segurament, entre els anys 1892 i 1905, segons l’historiador plaçanoví Josep M. Garrut a Olot, al taller de l'Art Cristià i, possiblement, comprats a Casa Palouzié, van ser els primers gegants barcelonins pertanyents al veïnat d’un barri. Des de les hores no han deixat mai d'actuar, fora dels anys de la guerra civil.",
+      "resum": "En Roc i l'Eulàlia (o també Laieta), els Gegants centenaris de Sant Roc de la Plaça Nova, són els gegants més antics, amb les figures originals i en actiu, de Barcelona. Van ser estrenats per les Festes de Sant Roc de l'any 1906. Construïts, segurament, entre els anys 1892 i 1905, segons l’historiador plaçanoví Josep M. Garrut a Olot, al taller de l'Art Cristià i, possiblement, comprats a Casa Palouzié, van ser els primers gegants barcelonins pertanyents al veïnat d’un barri. Des de les hores no han deixat mai d'actuar, fora dels anys de la guerra civil.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/2/29/Gegants_centenaris_de_Sant_Roc_de_la_pla%C3%A7a_Nova.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Gegants_centenaris_de_Sant_Roc_de_la_pla%C3%A7a_Nova.jpg/960px-Gegants_centenaris_de_Sant_Roc_de_la_pla%C3%A7a_Nova.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de la Pobla de Segur",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_la_Pobla_de_Segur",
+      "text": "Els Gegants de la Pobla de Segur són una parella de gegants del municipi de la Pobla de Segur (Pallars Jussà). De nom Miquel i Maria de la Ribera, representen un raier i un pagesa, dos oficis tradicionalment característics de la vila. Van ser comprats per l'Ajuntament el 1981 a Aragonesa de Fiestas, de Saragossa. Els seus noms coresponen als patrons de la vila, sant Miquel i la Mare de Déu de la Ribera. Van ser restaurats a mitjans dels anys 1990, se'ls canvià els vestits i es col·locà una perruca a la geganta, enlloc del cabell de catró que tenia.",
+      "resum": "Els Gegants de la Pobla de Segur són una parella de gegants del municipi de la Pobla de Segur (Pallars Jussà). De nom Miquel i Maria de la Ribera, representen un raier i un pagesa, dos oficis tradicionalment característics de la vila. Van ser comprats per l'Ajuntament el 1981 a Aragonesa de Fiestas, de Saragossa. Els seus noms coresponen als patrons de la vila, sant Miquel i la Mare de Déu de la Ribera. Van ser restaurats a mitjans dels anys 1990, se'ls canvià els vestits i es col·locà una perruca a la geganta, enlloc del cabell de catró que tenia.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Minairó",
+      "url": "https://ca.wikipedia.org/wiki/Minair%C3%B3",
+      "text": "Un minairó, també anomenat manairó, menairó o mineiró segons la zona, és un ésser fantàstic de mida diminuta propi de l'imaginari popular català, especialment conegut a Andorra i l'Alt Pirineu (l'Alt Urgell, el Pallars, l'Alta Ribagorça i la Cerdanya), però també al País Valencià i les Illes Balears. Emparentat amb la gran família dels follets, es tracta d'un personatge molt present a la mitologia dels Pirineus que es pot trobar, sota diferents noms però amb les mateixes característiques, des de Catalunya fins al País Basc.",
+      "resum": "Un minairó, també anomenat manairó, menairó o mineiró segons la zona, és un ésser fantàstic de mida diminuta propi de l'imaginari popular català, especialment conegut a Andorra i l'Alt Pirineu (l'Alt Urgell, el Pallars, l'Alta Ribagorça i la Cerdanya), però també al País Valencià i les Illes Balears. Emparentat amb la gran família dels follets, es tracta d'un personatge molt present a la mitologia dels Pirineus que es pot trobar, sota diferents noms però amb les mateixes característiques, des de Catalunya fins al País Basc.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Minairons.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Minairons.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "galeria": [
+        {
+          "titol": "Galtzagorriak.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Galtzagorriak.jpg"
+        },
+        {
+          "titol": "La secretària de Polítiques Digitals, Gina Tost i Faus, amb en Pol Flores Rabascall, un dels dos infants que van proposar el nom de 'Minairó' a través de l'InfoK (03-04-2023).jpeg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/La_secret%C3%A0ria_de_Pol%C3%ADtiques_Digitals%2C_Gina_Tost_i_Faus%2C_amb_en_Pol_Flores_Rabascall%2C_un_dels_dos_infants_que_van_proposar_el_nom_de_%27Minair%C3%B3%27_a_trav%C3%A9s_de_l%27InfoK_%2803-04-2023%29.jpeg"
+        },
+        {
+          "titol": "Minairons.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Minairons.jpg"
+        }
+      ],
+      "categories": [
+        "Alt Pirineu i Aran",
+        "Articles amb enllaços externs no actius",
+        "Criatures de la mitologia aragonesa",
+        "Cultura d'Andorra",
+        "Genis familiars de la mitologia catalana"
+      ]
+    },
+    {
+      "titol": "Puigcerdà",
+      "url": "https://ca.wikipedia.org/wiki/Puigcerd%C3%A0",
+      "text": "Puigcerdà és una vila de Catalunya capital històrica de la comarca de Cerdanya i oficialment de la comarca actual de la Baixa Cerdanya, a més de ser cap del partit judicial de Puigcerdà, a les comarques gironines. El terme municipal limita al nord amb Ur, Enveig, la Tor de Querol, la Guingueta d'Ix i Palau de Cerdanya; i al sud, amb Guils de Cerdanya, Alp, Bolvir i Fontanals de Cerdanya.",
+      "resum": "Puigcerdà és una vila de Catalunya capital històrica de la comarca de Cerdanya i oficialment de la comarca actual de la Baixa Cerdanya, a més de ser cap del partit judicial de Puigcerdà, a les comarques gironines. El terme municipal limita al nord amb Ur, Enveig, la Tor de Querol, la Guingueta d'Ix i Palau de Cerdanya; i al sud, amb Guils de Cerdanya, Alp, Bolvir i Fontanals de Cerdanya.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Bandera_de_Puigcerd%C3%A0.svg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Bandera_de_Puigcerd%C3%A0.svg/960px-Bandera_de_Puigcerd%C3%A0.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [
+        {
+          "titol": "Campanar de Santa Maria P1030180.JPG",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Campanar_de_Santa_Maria_P1030180.JPG"
+        },
+        {
+          "titol": "Estany de puigcerdà.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Estany_de_puigcerd%C3%A0.jpg"
+        }
+      ],
+      "categories": [
+        "Articles amb coordenades",
+        "Articles amb identificador Europeana",
+        "Articles amb referències sense format",
+        "Control d'autoritats",
+        "Mapes amb diverses figures",
+        "Puigcerdà",
+        "Pàgines amb enllaç commonscat des de Wikidata"
+      ]
+    },
+    {
+      "titol": "Jacint Verdaguer i Santaló",
+      "url": "https://ca.wikipedia.org/wiki/Jacint_Verdaguer_i_Santal%C3%B3",
+      "text": "Jacint Verdaguer i Santaló   (Folgueroles, 17 de maig de 1845 - Vallvidrera, 10 de juny de 1902) fou un prevere i destacat poeta en llengua catalana. Verdaguer és una de les grans figures de la Catalunya moderna. Poeta romàntic, adscrit a la generació de la Restauració de 1874, que en el marc de la Renaixença tornà a situar la llengua catalana en la categoria de llengua literària.",
+      "resum": "Jacint Verdaguer i Santaló   (Folgueroles, 17 de maig de 1845 - Vallvidrera, 10 de juny de 1902) fou un prevere i destacat poeta en llengua catalana. Verdaguer és una de les grans figures de la Catalunya moderna. Poeta romàntic, adscrit a la generació de la Restauració de 1874, que en el marc de la Renaixença tornà a situar la llengua catalana en la categoria de llengua literària.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Jacint_Verdaguer_140x190.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Jacint_Verdaguer_140x190.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "galeria": [
+        {
+          "titol": "(Barcelona) Monument a Jacint Verdaguer - Josep M. Pericas, arquitecte; Joan Borrell i Nicolau, escultor.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/%28Barcelona%29_Monument_a_Jacint_Verdaguer_-_Josep_M._Pericas%2C_arquitecte%3B_Joan_Borrell_i_Nicolau%2C_escultor.jpg"
+        },
+        {
+          "titol": "012 Can Jan Forner, c. Sant Jordi 18 (Folgueroles), casa natal de Jacint Verdaguer.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/012_Can_Jan_Forner%2C_c._Sant_Jordi_18_%28Folgueroles%29%2C_casa_natal_de_Jacint_Verdaguer.jpg"
+        },
+        {
+          "titol": "142 Tomba de Jacint Verdaguer.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/142_Tomba_de_Jacint_Verdaguer.jpg"
+        },
+        {
+          "titol": "167 Estrofa del Virolai, de Verdaguer, façana de l'Ajuntament de Folgueroles, c. Major.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/167_Estrofa_del_Virolai%2C_de_Verdaguer%2C_fa%C3%A7ana_de_l%27Ajuntament_de_Folgueroles%2C_c._Major.jpg"
+        },
+        {
+          "titol": "167 Monument a l'Estudiant davant el palau Bojons.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/167_Monument_a_l%27Estudiant_davant_el_palau_Bojons.jpg"
+        },
+        {
+          "titol": "Alfonso XII Spain.png",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Alfonso_XII_Spain.png"
+        },
+        {
+          "titol": "Capella del Palau Moja.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Capella_del_Palau_Moja.jpg"
+        }
+      ],
+      "categories": [
+        "Articles amb identificador CANTIC",
+        "Articles amb identificador Europeana"
+      ]
+    },
+    {
+      "titol": "Santa Maria de Covet",
+      "url": "https://ca.wikipedia.org/wiki/Santa_Maria_de_Covet",
+      "text": "Santa Maria de Covet és una església romànica del segle xii situada al poble de Covet, al municipi d'Isona i Conca Dellà (abans de 1970 al terme d'Isona). L'església formà part del Priorat de Covet, canònica agustiniana depenent d'Àger, fruit del trasllat des de Sant Sadurní del Castell de Llordà, en no poder mantenir-s'hi, per qüestions de senyoriu, una comunitat canonical.",
+      "resum": "Santa Maria de Covet és una església romànica del segle xii situada al poble de Covet, al municipi d'Isona i Conca Dellà (abans de 1970 al terme d'Isona). L'església formà part del Priorat de Covet, canònica agustiniana depenent d'Àger, fruit del trasllat des de Sant Sadurní del Castell de Llordà, en no poder mantenir-s'hi, per qüestions de senyoriu, una comunitat canonical.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Covet%2C_Iglesia_Santa_Maria-PM_61390.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Covet%2C_Iglesia_Santa_Maria-PM_61390.jpg/960px-Covet%2C_Iglesia_Santa_Maria-PM_61390.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de Cerdanyola del Vallès",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_Cerdanyola_del_Vall%C3%A8s",
+      "text": "Els Gegants de Cerdanyola del Vallès són dues parelles de gegants, els Vells i els Nous, del municipi de Cerdanyola del Vallès (Vallès Occidental). De propietat municipal, son gestionts per la Colla Gegantera de Cerdanyola, formada el 1998, que també tenen dos gegantons.",
+      "resum": "Els Gegants de Cerdanyola del Vallès són dues parelles de gegants, els Vells i els Nous, del municipi de Cerdanyola del Vallès (Vallès Occidental). De propietat municipal, son gestionts per la Colla Gegantera de Cerdanyola, formada el 1998, que també tenen dos gegantons.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Mandrònius",
+      "url": "https://ca.wikipedia.org/wiki/Mandr%C3%B2nius",
+      "text": "Mandrònius, o Mandròni en versió aranesa –Mandroni en català–, és un gegant de la mitologia gascona pròpia de la Vall d'Aran. Es diu que va lluitar contra els romans que havien conquerit la vall, aconseguint victòries notables i el respecte de la gent pel seu valor.",
+      "resum": "Mandrònius, o Mandròni en versió aranesa –Mandroni en català–, és un gegant de la mitologia gascona pròpia de la Vall d'Aran. Es diu que va lluitar contra els romans que havien conquerit la vall, aconseguint victòries notables i el respecte de la gent pel seu valor.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de Sant Julià de Cerdanyola",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_Sant_Juli%C3%A0_de_Cerdanyola",
+      "text": "Els Gegants de Sant Julià de Cerdanyola són dues parelles de gegants, els vells i els nous, del municipi de Sant Julià de Cerdanyola (Berguedà). De propietat municipal, són gestionats per la Colla de Gegants i Grallers de Sant Julià de Cerdanyola.",
+      "resum": "Els Gegants de Sant Julià de Cerdanyola són dues parelles de gegants, els vells i els nous, del municipi de Sant Julià de Cerdanyola (Berguedà). De propietat municipal, són gestionats per la Colla de Gegants i Grallers de Sant Julià de Cerdanyola.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/2/26/Gegants_de_Sant_Juli%C3%A0_de_Cerdanyola%2C_a_Gironella%2C_2025.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Gegants_de_Sant_Juli%C3%A0_de_Cerdanyola%2C_a_Gironella%2C_2025.jpg/960px-Gegants_de_Sant_Juli%C3%A0_de_Cerdanyola%2C_a_Gironella%2C_2025.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de Sort",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_Sort",
+      "text": "Els Gegants de Sort són tres gegants, l'Atlant i la parella Arnau i Làscara, del municipi de Sort (Pallars Sobirà). Són de propietat municipal i són gestionats per la Colla Gegantera de Sort, que forma part de l'Associació Cultural Els Esmolets.",
+      "resum": "Els Gegants de Sort són tres gegants, l'Atlant i la parella Arnau i Làscara, del municipi de Sort (Pallars Sobirà). Són de propietat municipal i són gestionats per la Colla Gegantera de Sort, que forma part de l'Associació Cultural Els Esmolets.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Escorxador municipal de Mataró",
+      "url": "https://ca.wikipedia.org/wiki/Escorxador_municipal_de_Matar%C3%B3",
+      "text": "L'antic escorxador municipal de Mataró és una obra modernista protegida com a bé cultural d'interès local del municipi de Mataró (Maresme). Fou projectat l'any 1909 per l'enginyer mataroní Melcior de Palau i Simon i s'acabà de construir el 1915.",
+      "resum": "L'antic escorxador municipal de Mataró és una obra modernista protegida com a bé cultural d'interès local del municipi de Mataró (Maresme). Fou projectat l'any 1909 per l'enginyer mataroní Melcior de Palau i Simon i s'acabà de construir el 1915.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/1/10/Antic_Escorxador.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://upload.wikimedia.org/wikipedia/commons/1/10/Antic_Escorxador.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de la Seu d'Urgell",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_la_Seu_d%27Urgell",
+      "text": "Els Gegants de la Seu d'Urgell són dues parelles de gegants de la ciutat de la Seu d'Urgell, a l'Alt Urgell. Estan formats per quatre gegants, els vells i els nous, portats per la Colla Gegantera i Grallera de la Seu d'Urgell.",
+      "resum": "Els Gegants de la Seu d'Urgell són dues parelles de gegants de la ciutat de la Seu d'Urgell, a l'Alt Urgell. Estan formats per quatre gegants, els vells i els nous, portats per la Colla Gegantera i Grallera de la Seu d'Urgell.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/4/46/Festa_major_de_la_Seu_d%27Urgell.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Festa_major_de_la_Seu_d%27Urgell.JPG/960px-Festa_major_de_la_Seu_d%27Urgell.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants del Catllar",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_del_Catllar",
+      "text": "Els Gegants del Catllar són dues parelles de gegants, els vells i els nous, del municipi del Catllar (Tarragonès). Són portats per la Colla de Gegants i Grallers del Catllar, que també tenen 10 capgrossos.",
+      "resum": "Els Gegants del Catllar són dues parelles de gegants, els vells i els nous, del municipi del Catllar (Tarragonès). Són portats per la Colla de Gegants i Grallers del Catllar, que també tenen 10 capgrossos.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "Gegants de Peramola",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_Peramola",
+      "text": "Els Gegants de Peramola són dues parelles de gegants, els vells i els nous, del municipi de Peramola (Alt Urgell), portats per la Colla de grallers i geganters Maitips de Peramola.",
+      "resum": "Els Gegants de Peramola són dues parelles de gegants, els vells i els nous, del municipi de Peramola (Alt Urgell), portats per la Colla de grallers i geganters Maitips de Peramola.",
+      "imatge": "https://upload.wikimedia.org/wikipedia/commons/5/56/Trobada_Nacional_de_Gegants_-_BCN_2024_-_P1100017.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=original",
+      "miniatura": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Trobada_Nacional_de_Gegants_-_BCN_2024_-_P1100017.jpg/960px-Trobada_Nacional_de_Gegants_-_BCN_2024_-_P1100017.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "galeria": [],
+      "categories": []
+    },
+    {
+      "titol": "1993",
+      "url": "https://ca.wikipedia.org/wiki/1993",
+      "text": "1993 (MCMXCIII) fon un any normal del calendari gregorià començat en divendres, corresponent (en part) a l'any 150 del calendari Bahá'í i al 1400 en el Calendari bengalí.",
+      "resum": "1993 (MCMXCIII) fon un any normal del calendari gregorià començat en divendres, corresponent (en part) a l'any 150 del calendari Bahá'í i al 1400 en el Calendari bengalí.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [
+        {
+          "titol": "Alidé Sans en 2019.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Alid%C3%A9_Sans_en_2019.jpg"
+        },
+        {
+          "titol": "El flamenco de Rosalía y Raúl Refree llena el Parque de la Cuña Verde (02) (cropped).jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/El_flamenco_de_Rosal%C3%ADa_y_Ra%C3%BAl_Refree_llena_el_Parque_de_la_Cu%C3%B1a_Verde_%2802%29_%28cropped%29.jpg"
+        },
+        {
+          "titol": "Unmarked grave site of Frank Zappa, Westwood, CA.jpg",
+          "url": "https://ca.wikipedia.org/wiki/Special:FilePath/Unmarked_grave_site_of_Frank_Zappa%2C_Westwood%2C_CA.jpg"
+        }
+      ],
+      "categories": [
+        "1993",
+        "Articles amb la plantilla Webarchive amb enllaç wayback",
+        "Pàgines amb enllaç commonscat des de Wikidata"
+      ]
+    },
+    {
+      "titol": "Gegants de Tremp",
+      "url": "https://ca.wikipedia.org/wiki/Gegants_de_Tremp",
+      "text": "Els Gegants de Tremp són una parella de gegants del municipi de Tremp (Pallars Jussà). Anteriorment, Tremp havia tingut una altra parella de gegants.",
+      "resum": "Els Gegants de Tremp són una parella de gegants del municipi de Tremp (Pallars Jussà). Anteriorment, Tremp havia tingut una altra parella de gegants.",
+      "imatge": null,
+      "miniatura": null,
+      "galeria": [],
+      "categories": []
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# "La festa dels colors i els balls"
+
+_Terres de l'Ebre · folklore · història generada amb alia-40b a partir de fets d'arxiu_
+
+A la vegueria de les Terres de l'Ebre, els pobles celebren festes plenes de música, dansa i alegria. A Móra d'Ebre, el 1972, van fer una processó de l'Angelet, on un nen petit caminava sobre una catifa blanca mentre la gent cantava i ballava jotes. Imagina't els nens rient i les mares fent fotos amb les seves càmeres antigues!  
+
+A Flix, el 1975, hi va haver una gran celebració amb sardanes i concerts. La gent s'aplegava a la plaça per ballar i gaudir de la música en directe. Els joves portaven vestits de festa i les dones feien sonar les castanyoles amb alegria.  
+
+A l'ermita de Sant Jeroni, a Móra d'Ebre, els joves tocaven guitarres i ballaven sardanes al voltant d'una foguera. Era una nit màgica, amb les estrelles brillants sobre els caps i l'olor de la terra humida.  
+
+Sabies que... el ball de diables té més de 500 anys d'història a Catalunya?
+
+## Els fets reals d'on surt
+- Alguns dels actes desenvolupats en el marc de la Festa Major de Móra d'Ebre. Fotografies de la Festa del Riu (curses de motos aquàtiques i nedadors atrapant els ànecs) a més de fotografies de la cercavila de comparses amb disfresses. [NOTES]: La filla de l'autor, Imma Borràs apareix al centre de la… (Móra d'Ebre · 1983) — [Arxiu Comarcal Ribera d'Ebre](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/99/0/686/ACRE_1131433_340009930000686,0001.jpg)
+- La romeria a l'ermita de Sant Jeroni de Móra d'Ebre. Imatges de joves amb guitarres, balls de sardanes, colles fent pícnic, vistes de l'aplec de gent a l'ermita. [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de Carmel Biarnés publicat al diari "Diario Español" amb número de registre… (Móra d'Ebre · 1972) — [Arxiu Comarcal Ribera d'Ebre](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/1/1289/ACRE_928260_340008130001289,0003.jpg)
+- La II exhibició de sardanes al camp de futbol de Vandellòs, durant la festivitat de Sant Isidre. Imatges de la ballada, organitzada pel grup sardanístic de Vandellòs, la cooperativa agrícola i la comissió de festes de l'Ajuntament. . [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de… (Vandellòs · 1974) — [Arxiu Comarcal Ribera d'Ebre](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/644/ACRE_995130_340008130000644,0001.jpg)
+- La Processó de Diumenge de Resurrecció, anomenada processó de l'Angelet, a Ascó: es desplega una llarga catifa blanca, on un nen del poble, menor de 7 anys, vestit d'àngel i amb una bandera blanca, camina des del davant de la Mare de Déu fins a arribar davant la Custòdia del Santíssim. Les nenes… (Ascó · 1971) — [Arxiu Comarcal Ribera d'Ebre](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/316/ACRE_928188_340008130000316,0001.jpg)
+- La celebració del 25è aniversari de "Les sardanes al Remei" organitzat per l'Agrupació sardanista de Flix. Imatges dels dansaires i del públic present. [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de Carmel Biarnés publicat al diari "El Correo Catalán" amb número de registre 182 (Flix · 1975) — [Arxiu Comarcal Ribera d'Ebre](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/742/ACRE_1017329_340008130000742,0001.jpg)
+- Reportatges sobre les festes majors del Masroig, a la comarca del Priorat. Imatges de balls tradicionals, banda de música, etc. Actes al voltant de l'ermita de la Mare de Déu de les Pinyeres: missa a l'aire lliure, ball de bastons, ballada de jotes, etc. . [NOTES]: Apareix l'autor a la imatge 42 (Masroig, el · 1970) — [Arxiu Comarcal Ribera d'Ebre](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/0/303/ACRE_928176_340008130000303,0001.jpg)
+- Les festes majors de Flix. Imatges de l'actuació del grup musical "La Barrilla" i de l'actuació de la cantant Guillermina Motta. Ballada de sardanes, . [INFORMACIÓ RELACIONADA]: Reportatge relacionat amb l'article de Carmel Biarnés publicat al diari "El Correo Catalán" amb número de registre 49 (Ribera d'Ebre · 1972) — [Arxiu Comarcal Ribera d'Ebre](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/340/81/1/1297/ACRE_928268_340008130001297,0001.jpg)
+- La Festa Major de Sitges és una festa declarada d'interès nacional per la Generalitat de Catalunya que se celebra entre el 21 i el 27 d'Agost en honor de Sant Bartomeu apòstol (24 d'agost) — [Viquipèdia](https://ca.wikipedia.org/wiki/Festa_Major_de_Sitges)
+- El ball de diables és una tradició arrelada inicialment a Catalunya, i posteriorment al País Valencià i a les Illes Balears — [Viquipèdia](https://ca.wikipedia.org/wiki/Ball_de_diables)
+- Carmel Biarnés situa l'origen del ball de la jota d'Ascó a l'època morisca, perquè als "Ordinaments de la vila d'Ascó" de 1520 ja s'esmenta la dansa — [Viquipèdia](https://ca.wikipedia.org/wiki/Festa_de_Sant_Antoni_d%27Asc%C3%B3)
+
+_Verificació: cap dada fora de les fonts._

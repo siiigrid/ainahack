@@ -1,0 +1,396 @@
+{
+  "vegueria": "Barcelona",
+  "model": "alia-40b",
+  "histories": [
+    {
+      "vegueria": "Barcelona",
+      "slug": "barcelona",
+      "tema": "gegants",
+      "titol": "Gegants i Capgrossos a la Vegueria de Barcelona",
+      "text": "Imagina't una plaça plena de gent, amb gegants que ballen entre edificis i capgrossos que salten contents. A Sant Feliu de Llobregat, una colla gegantera va presentar nous gegants en una festa de primavera, amb una geganta de costat i una parella de gegants que van apadrinar la festa. Els gegants del Prat de Llobregat, vells i nous, van sortir al carrer amb la colla gegantera, mentre que a Matadepera, la vuitena trobada de gegants va reunir gegants de molts pobles, com els de Sabadell i Vilassar de Dalt. A Barcelona, els Gegants del Pi van celebrar els 40 anys de la seva recuperació, amb gegants de tota la vegueria i fins i tot una geganta alemanya que va visitar la Plaça de Sant Jaume. A la Festa Major de Tardor de Sant Feliu, els castellers van fer una exhibició a la plaça de la Vila, plena de gom a gom, amb el campanar de fons i una parella de gegants de Molins de Rei.  \n\nSabies que... els gegants de Sant Feliu de Llobregat van ballar per primera vegada l'any 1984, acompanyats de capgrossos amb boina i un drac que escupia foc?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 201,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 286
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Reproducció en vertical del cartell publicitari de dues trobades de gegants a Sant Feliu: la vuitena edició de la trobada Ciutat Gegantera i la segona edició de la Trobada Internacional de Gegants que tingueren lloc a Matadepera els dies 18 i 19 de juliol. Imatge abstracta amb formes arrodonides de…",
+          "lloc": "Baix Llobregat",
+          "any": 1994,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/3/16/16990/ACBL_2019697_050000330016990.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/3/16/16990/ACBL_2019697_050000330016990.jpg"
+        },
+        {
+          "text": "Presentació dels nous gegants a la plaça de la Vila, plena de gom a gom, dins de les festes de primavera. S'observa a la nova geganta de costat amb el cap tapat i al darrera una parella de gegants de Molins de Rei formada per una geganta i un gegant que apadrinen als nous gegants. A primer terme es…",
+          "lloc": "Sant Feliu de Llobregat",
+          "any": 1980,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/130/0/568/ACBL_1190973_050013030000568.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/130/0/568/ACBL_1190973_050013030000568.jpg"
+        },
+        {
+          "text": "Celebració dels 40 anys de la recuperació dels Gegants del Pi a la plaça del Pi de Barcelona amb els gegants de la Pedrera, del Casc Antic, Plaça Nova, Ciutat de Barcelona, Marina, Gràcia, entre d'altres. En aquest reportatge es poden veure a Xavier Cordomí i Fernández, Lluis Esteras Gimeno i Josep…",
+          "lloc": "Barcelona",
+          "any": 2000,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8224/ANC_1070564_908224,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8224/ANC_1070564_908224,0001.jpg"
+        },
+        {
+          "text": "Vista en perspectiva del drac, capgrós amb boina i gegants antics de Sant Feliu, el cavaller Guillem i Na Violant de Bar, juntament amb membres de la colla gegantera participant en una cercavila al seu pas per la carretera de la Sànson, entre la carretera de Laureà Miró i el carrer de la Constitució",
+          "lloc": "Sant Feliu de Llobregat",
+          "any": 1984,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/3/15/15826/ACBL_2011438_050000330015826.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/3/15/15826/ACBL_2011438_050000330015826.jpg"
+        },
+        {
+          "text": "Concentració de gegants a Sabadell-Creu alta amb els de Sallent, Sabadell-Barri Concòrdia, Cardona, Vilassar de Dalt, l'Esquirol, Argentona, Molins de Rei, el Clot, el Prat de Llobregat, Vic, Arbúcies, Sant Sadurní d'Anoia, Sant Esteve de l'Ordal, Concòrdia, Manresa, l'Ordal, Gràcia, Castellar del…",
+          "lloc": "Sabadell",
+          "any": 1984,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8247/ANC_1070587_908247,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8247/ANC_1070587_908247,0001.jpg"
+        },
+        {
+          "text": "Visió en picat de la plaça de la Vila, plena de gom a gom, des del balcó de l'Ajuntament, en el moment de l'exhibició dels castellers, els gegants i els capgrossos, dins del programa d'actes de la Festa Major de Tardor. Al fons part del campanar i la façana de l'església parroquial de Sant Llorenç",
+          "lloc": "Baix Llobregat",
+          "any": 1981,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/1/8/8087/ACBL_933396_050000130008087.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/1/8/8087/ACBL_933396_050000130008087.jpg"
+        },
+        {
+          "text": "Presentació de la geganta alemanya Elisabeth-Christine de Brunswich-Wolfenbötell a la Generalitat de Catalunya i a la Plaça de Sant Jaume de Barcelona amb els gegants de: Ciutat de Barcelona, Pi, ACGC, Sant Just Desvern, Sagrada Família, Poblenou de Manresa, Masnou i Sabadell, entre d'altres. En…",
+          "lloc": "Barcelona",
+          "any": 1991,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8210/ANC_1070550_908210,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8210/ANC_1070550_908210,0001.jpg"
+        },
+        {
+          "text": "Són portats per la Colla Gegantera de les Fonts",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_les_Fonts",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/113_Festa_Major_de_Terrassa%2C_els_gegants_de_les_Fonts_al_raval_de_Montserrat.jpg/960px-113_Festa_Major_de_Terrassa%2C_els_gegants_de_les_Fonts_al_raval_de_Montserrat.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els Gegants del Prat de Llobregat són dues parelles de gegants, els vells i els nous, de la ciutat del Prat de Llobregat (Baix Llobregat)",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_del_Prat_de_Llobregat",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Gegants_del_Prat%2C_ajuntament_del_Prat%2C_2026.jpg/960px-Gegants_del_Prat%2C_ajuntament_del_Prat%2C_2026.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Estan formats per quatre gegants, els vells i els nous, portats per la Colla Gegantera i Grallera de la Seu d'Urgell",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Gegants_de_la_Seu_d%27Urgell",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Festa_major_de_la_Seu_d%27Urgell.JPG/960px-Festa_major_de_la_Seu_d%27Urgell.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    },
+    {
+      "vegueria": "Barcelona",
+      "slug": "barcelona",
+      "tema": "castellers",
+      "titol": "\"Castells i somnis\"",
+      "text": "A la plaça de la Vila de Sant Feliu de Llobregat, l'any 2004, una colla castellera amb camisa verda va fer una estructura de tres aixecada per sota. L'enxaneta, al cim, va aixecar el braç mentre la multitud aplaudia. A la mateixa plaça, el 2018, unes nenes van aixecar un pilar amb l'anxaneta a dalt de tot. Imagina't el so dels tambors i les veus que animaven, l'olor de la plaça plena i el color verd de les camises brillants. A la plaça Dicià de Sant Feliu, el 2018, es va veure una torre humana formada per un adult i tres nens en una sola filera vertical. A la plaça Bonet i Muixí de Barcelona, l'any 1999, els castellers de Sants van fer el seu primer pilar de 4 amb camisa blanca. Els castellers de Caldes són una colla de 7.\n\nSabies que... la IV Trobada de Colles Castelleres del Baix Llobregat va tenir lloc a Gavà l'any 1998?",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 163,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 254
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Pla general de la plaça de la Vila que presenta una colla castellera amb camisa verda, convidada a les Festes de Primavera, realitzant una estructura de tres aixecat per sota. Al cim de l'elevació hi ha l'enxaneta del grup aixecant el braç. De fons s'observa una multitud de ciutadans presenciant la…",
+          "lloc": "Sant Feliu de Llobregat",
+          "any": 2004,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/1/13/13056/ACBL_1235995_050000130013056.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/1/13/13056/ACBL_1235995_050000130013056.jpg"
+        },
+        {
+          "text": "Visió en pla mig i general de membres de les colles castelleres Els Manyacs de Parets del Vallés i Minyons de Santa Cristina en una actuació a la plaça Dicià, en el marc de les festes del barri de Mas Lluí de 2018. S'observa a unes nenes d'esquena que aixequen un pilar amb l'anxaneta a dalt de tot.…",
+          "lloc": "Sant Feliu de Llobregat",
+          "any": 2018,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/166/0/50/ACBL_1142049_050016630000050.JPG",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/166/0/50/ACBL_1142049_050016630000050.JPG"
+        },
+        {
+          "text": "Vista en vertical i angle contrapicat d'una torre humana feta pels castellers de Sant Feliu amb motiu de la IV Trobada de Colles Castelleres del Baix Llobregat que tingué lloc a Gavà el 29 de novembre de 1998 en uns jardins. La torre està formada per un adult i tres nens en una sola filera vertical",
+          "lloc": "Gavà",
+          "any": 1998,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/3/17/17395/ACBL_2021321_050000330017395.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/3/17/17395/ACBL_2021321_050000330017395.jpg"
+        },
+        {
+          "text": "Actuació dels Castellers de Barcelona, els Castellers de Sitges i els Castellers de la Roca a la plaça de Sant Jaume, la catedral, el Saló de Cent i el Pati dels Tarongers de Barcelona. En aquest reportatge es pot veure a Josep Sala i Mañé, Marcel·li Feliu, Pere Fortuny, Joan Gala i Fernández i…",
+          "lloc": "Barcelona",
+          "any": 1976,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8494/ANC_1070829_908494,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8494/ANC_1070829_908494,0001.jpg"
+        },
+        {
+          "text": "Visita de Mariano Calviño de Sabucedo Gras, cap provincial de Falange, al campament masculí \"José Antonio\" de les Organizaciones Juveniles de Falange, situat a la localitat de Cerdanyola del Vallès. A les imatges, demostracions de tir, exhibicions castelleres, desfilades, àpat a l'aire lliure i…",
+          "lloc": "Cerdanyola del Vallès",
+          "any": 1939,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1179/0/337/ANC_891327_1040416,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1179/0/337/ANC_891327_1040416,0001.jpg"
+        },
+        {
+          "text": "Acte del Fons casteller Emili Miró i de Castellística i actuació castellera davant del Teatre de la Passió d'Esparreguera. En aquest reportatge es pot veure a Pere Català i Roca, Rafael Català i Dalmau, Ferran Fabre i Elisabeth Torres dels Castellers de Vilafranca i a Jordi Aurin, Sandra Mateo,…",
+          "lloc": "Esparreguera",
+          "any": 1998,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8569/ANC_1070904_908569,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8569/ANC_1070904_908569,0001.jpg"
+        },
+        {
+          "text": "Pintor, nedador i casteller Josep Bestit i Carcassona a l'estudi dels Català al carrer del Pi de Barcelona. VIIà Diada castellera de Sants (17/10/1999) amb els Bordegassos de Vilanova, Castellers de Sants i Castellers de Terrassa a la plaça Bonet i Muixí, a Barcelona",
+          "lloc": "Barcelona",
+          "any": 1999,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/9/9501/ANC_1071835_909501,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/9/9501/ANC_1071835_909501,0001.jpg"
+        },
+        {
+          "text": "El 10 de setembre d'aquell mateix any van fer el seu primer pilar de 4 amb camisa blanca al pregó de la Festa Major del Poblenou de Barcelona",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Colla_Castellera_Jove_de_Barcelona",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Logotip_Colla_Jove_de_Barcelona.svg/960px-Logotip_Colla_Jove_de_Barcelona.svg.png?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Es tracta del tercer monument casteller que hi ha a Barcelona, juntament amb l'escultura de Francesc Anglès i Garcia Pom de dalt (1995), situada a la Unitat de Traumatologia i Rehabilitació de l'Hospital Universitari Vall d'Hebron, i el monument Castellers de Sants (2011), situat a la plaça de…",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Homenatge_als_castellers",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Monument_als_castellers_%28pla%C3%A7a_sant_Miquel_-_Barcelona%29.JPG/960px-Monument_als_castellers_%28pla%C3%A7a_sant_Miquel_-_Barcelona%29.JPG?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "Els castellers de Caldes són una colla de 7",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Castellers_de_Caldes_de_Montbui",
+          "imatge": null
+        }
+      ]
+    },
+    {
+      "vegueria": "Barcelona",
+      "slug": "barcelona",
+      "tema": "folklore",
+      "titol": "La Festa de la Dansa a Sant Just Desvern",
+      "text": "Imagina't un escenari ple de colors, on danses tradicionals omplen l'aire amb moviments vius i alegres. En un poble del Baix Llobregat, Sant Just Desvern, es balla el Ball de la Morisca amb gran entusiasme. Els dansaires, amb vestits tradicionals, mouen els peus amb ritme, mentre les flautes i tambors marquen el pas. A la vora, un gegant i un drac de cartró pedra s'han fet un lloc a la festa, fent les delícies dels més petits amb els seus moviments espectaculars.  \n\nA Sant Feliu de Llobregat, la dansa és encara més emocionant. El Ball de l'Hereu Riera és una tradició que ha passat de pares a fills durant generacions. Els dansaires, amb els seus vestits plens de colors, ballen amb força i elegància, mentre el so de les castanyoles acompanya cada pas. I no només això, sinó que a la indústria química de la zona, els treballadors també s'uneixen a la festa, fent una ballada davant de l'empresa, com un homenatge a la cultura popular.  \n\nA Granollers, la festa és encara més espectacular. La Fira i Festes de l'Ascensió omple els carrers de música i color. Durant aquesta celebració, la \"gran desfilada del foc\" és un dels moments més emocionants. Els Diables de Granollers, amb els seus vestits de tela i màscares espantoses, omplen els carrers de soroll i llum, amb coets i espurnes que il·luminen la nit. I no només això, sinó que els Gegants de Barcelona, amb els seus vestits tradicionals i les seves cares somrients, també surten a ballar pels carrers, fent les delícies de grans i petits.  \n\nSabies que... a la Fira i Festes de l'Ascensió de Granollers de 1957, la Guita Grossa de La Patum de Berga va ser convidada especial, demostrant com les tradicions es poden compartir entre pobles i ciutats.",
+      "model": "alia-40b",
+      "verificacio": {
+        "anys_no_verificats": [],
+        "noms_no_verificats": [],
+        "xifres_no_verificades": [],
+        "ok": true
+      },
+      "intents": [
+        {
+          "volta": 1,
+          "paraules": 6,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Acaba"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 10
+        },
+        {
+          "volta": 2,
+          "paraules": 198,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [
+              "Mercè",
+              "Tombs",
+              "Vegueria"
+            ],
+            "xifres_no_verificades": [],
+            "ok": false
+          },
+          "tokens": 299
+        },
+        {
+          "volta": 3,
+          "paraules": 308,
+          "finish": "stop",
+          "verificacio": {
+            "anys_no_verificats": [],
+            "noms_no_verificats": [],
+            "xifres_no_verificades": [],
+            "ok": true
+          },
+          "tokens": 441
+        }
+      ],
+      "fets_usats": [
+        {
+          "text": "Ball de la Morisca damunt de l'escenari a la sala de l'Ateneu de Sant Just Desvern, interpretat per Joan Nicolau i una alumna de les escoles Núria del carrer de Bonavista de Sant Just Desvern. En aquells anys Joan Nicolau, de l'esbart dansaire del Centre Parroquial de Sant Feliu de Llobregat, feia…",
+          "lloc": "Sant Just Desvern",
+          "any": 1955,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/71/0/51/ACBL_559142_050007130000051.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/71/0/51/ACBL_559142_050007130000051.jpg"
+        },
+        {
+          "text": "Ball de l'Hereu Riera damunt de l'escenari a la sala de l'Ateneu de Sant Just Desvern, interpretat per una alumna de les escoles Núria del carrer de Bonavista de Sant Just Desvern. En aquells anys Joan Nicolau, de l'esbart dansaire del Centre Parroquial de Sant Feliu de Llobregat, feia classes de…",
+          "lloc": "Sant Just Desvern",
+          "any": 1955,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/71/0/50/ACBL_559141_050007130000050.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/71/0/50/ACBL_559141_050007130000050.jpg"
+        },
+        {
+          "text": "Visita d'autoritats i passada a la Fira Exposició Provincial Ramadera de Granollers, en el marc de la Fira i Festes de l'Ascensió. Granollers. Durant aquesta edició es fa realitzar \"La gran desfilada del foc\", on van participar la Guita Grossa de La Patum de Berga, el Drac i el Ball de Diables de…",
+          "lloc": "Granollers",
+          "any": 1957,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/35/35800/ANC_148168_341057,0001.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/35/35800/ANC_148168_341057,0001.jpg"
+        },
+        {
+          "text": "Tinent coronel d'Intendència José Martínez Herrera, alcalde de Barcelona, amb un grup de nens, fills d'obrers sense treball acollits a la Borsa de Treball Municipal. Els infants han estat obsequiats amb roba i esmorçar en el dia dels Reis Mags. Passeig de la Indústria, seu de la Borsa de Treball,…",
+          "lloc": "Barcelona",
+          "any": 1935,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/0/360/112728_1.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/42/0/360/112728_1.jpg"
+        },
+        {
+          "text": "La Cobla Barcelona balla una sardana en l'acte en que la cobla lliura a Lluís Companys, president de la Generalitat de Catalunya, les corbates amb les que va ser obsequiada en la seva gira de propaganda per l'estranger. Pati dels Tarongers del Palau de la Generalitat, Barcelona. Els hi acompanya…",
+          "lloc": "Barcelona",
+          "any": 1937,
+          "tipus": "fotografia",
+          "font": "Arxiu Nacional de Catalunya",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1/5/5257/89447_1.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1/5/5257/89447_1.jpg"
+        },
+        {
+          "text": "Visió en pla general de la ballada d'una dansa tradicional per part dels components de l'Esbart Dansaire del Centre Parroquial ,davant de la indústria química farmacèutica Hoechst Iberica SA. Apareixen, entre d'altres, Pere Güell Albareda, Reverter, Soler i Parés. Al darrera a la dreta es veu el…",
+          "lloc": "Baix Llobregat",
+          "any": 1978,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/94/0/255/ACBL_1355575_050009430000255.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/94/0/255/ACBL_1355575_050009430000255.jpg"
+        },
+        {
+          "text": "Visió en angle en pla general dels components d'una cobla sardanista, en una ballada de sardanes, en el càmping La Tortuga Ligera de Gavà, a la celebració de la primera festa del PSUC, poc després de la seva legalització després del franquisme, a la transició democràtica. Al fons es veuen molts…",
+          "lloc": "Gavà",
+          "any": 1977,
+          "tipus": "fotografia",
+          "font": "Arxiu Comarcal Baix Llobregat",
+          "url": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/4/2/2453/ACBL_1360580_050000430002453.jpg",
+          "imatge": "https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/50/4/2/2453/ACBL_1360580_050000430002453.jpg"
+        },
+        {
+          "text": "La Cavalcada de Reis és una desfilada de carrosses que se celebra el vespre del 5 de gener, quan els Reis d'Orient (Melcior, Gaspar i Baltasar) passegen a la tarda pels carrers de les viles o ciutats amb els seus patges i ajudants, llençant caramels als nens",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Cavalcada_de_Reis",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/18_cabalgatas_de_Reyes%2C_m%C3%BAsica_en_los_balcones_de_la_Plaza_Mayor_y_Chaplin_en_Cineteca_01.jpg/960px-18_cabalgatas_de_Reyes%2C_m%C3%BAsica_en_los_balcones_de_la_Plaza_Mayor_y_Chaplin_en_Cineteca_01.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "text": "La Festa Major de la Barceloneta se celebra al voltant de la festivitat de Sant Miquel, que és el 29 de setembre, al barri de La Barceloneta de Barcelona",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Festa_Major_de_la_Barceloneta",
+          "imatge": null
+        },
+        {
+          "text": "La diada de Sant Jordi és una festa que se celebra especialment a Catalunya dia 23 d'abril amb el Dia del Llibre i la Fira de les Roses, símbols de la cultura i l'amor.És també una jornada que reivindica la cultura catalana i també, a través del blat, l'esforç de tot un poble",
+          "lloc": "",
+          "any": null,
+          "tipus": "explicacio",
+          "font": "Viquipèdia",
+          "url": "https://ca.wikipedia.org/wiki/Diada_de_Sant_Jordi",
+          "imatge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/BIG_184232912040411.jpg/960px-BIG_184232912040411.jpg?utm_source=ca.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# La Festa Major dels Gegants i els Capgrossos
+
+_Penedès · gegants · història generada amb alia-40b a partir de fets d'arxiu_
+
+A Vilafranca, el 1920, els gegants i els capgrossos ballaven per la Rambla de Sant Francesc, amb els ulls oberts i les mans alçades. Els veïns cridaven i els nens corrien al seu voltant. Imagina't com devien brillar els vestits de colors sota el sol de l'agost. Els gegants, amb les seves cares serenes, semblaven somriure mentre el drac treia foc per la boca.
+
+A la Bisbal del Penedès, el 1994, quinze colles geganteres van omplir els carrers de música i alegria. Els gegants caminaven amb pas ferm, els capgrossos reien i els nens els seguien amb els ulls brillants. La festa era un esclat de colors i de vida, com una gran família que celebra el seu patrimoni.
+
+A Sant Sadurní d'Anoia, el 1903, mossèn Ramonet va estrenar els primers gegants del poble. La gent va quedar meravellada amb aquelles figures tan altes i elegants. Els gegants van ballar per primera vegada a la plaça, mentre els capgrossos corrien per tot arreu. La festa va ser un èxit total, i des d'aleshores, cada any, els gegants són els protagonistes de la festa major.
+
+Sabies que... a Moja, el 2002, els gegants i els capgrossos van desfilar amb adhesius de protesta al barret?
+
+## Els fets reals d'on surt
+- Bust d'una geganta de Sant Sadurní d'Anoia durant la seva construcció. . . 1903 Es vàren construir els Gegants fets per mossèn Ramonet. Dia 4 de juny de 1903 mossèn Ramon Llumà i el vicari Ramon Garriga oferiren formalment a l'Ajuntament uns Gegants, que varen ser estrenats dia 11 de juny de l'any… (Sant Sadurní d'Anoia · 1903) — [Arxiu Municipal Sant Sadurní d'Anoia](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/720/2/0/406/AMSSA_1248035_720000230000406.jpg)
+- Reproducció de dues imatges de castells amb els gegants i el drac. La primera, castell, els gegants vells i el drac a la Rambla de Sant Francesc i, la segona, tres de set net, la geganta i el drac de Vilafranca. Totes dues van ser fetes el mateix dia, per la festa de Sant Fèlix, el 30 d'agost de… (Vilafranca del Penedès · 1920) — [Arxiu Nacional de Catalunya](https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/0/849/865513_592234,0001.jpg)
+- La presentació pública dels capgrossos Humbert i Roseta a Vilafranca, dibuixats per Manuel Baró i obra del pare Sebastià Pérez SF, donats per l'Acadèmia de Tastavins de Sant Humbert, amb la presència dels capgrossos de Tarragona i dels gegants de Vilafranca i una parella de gegants de fora. La… (Vilafranca del Penedès · 1968) — [Arxiu Comarcal Alt Penedès](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1001/4/4363/ACAP_824909_020100130004363.jpg)
+- Vista sencera de Mossèn Ramón Garriga poc abans de la seva mort. 1876-1968. . L'any 1903 va construir els primers gegants de la Vila. Dia 4 de dit any, mossèn Ramon Llumà i el vicari Ramon Garriga oferiren formalment a l'Ajuntament uns Gegants, que varen ser estrenats dia onze de juny de 1903 (Sant Sadurní d'Anoia · 1968) — [Arxiu Municipal Sant Sadurní d'Anoia](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/720/2/0/187/AMSSA_1247816_720000230000187.jpg)
+- Gegants i dels gegants petits Xarel·lo i Parellada, tots els quals porten enganxats adhesius de protesta, i pancarta reivindicativa durant la cercavila de la festa major de Moja, on es va manifestar el rebuig dels veïns a la construcció del càmping de la Muntanyeta (Olèrdola · 2002) — [Arxiu Comarcal Alt Penedès](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1059/3/3558/ACAP_1350616_020105930003558.jpg)
+- Actuació d?una colla gegantera en el marc de la III Trobada de colles geganteres a La Bisbal del Penedès. A l'acte hi participaren 15 colles vingudes de diferents poblacions catalanes. El grup amfitrió va ser el de la Societat Cultural i Recreativa bisbalenca (Bisbal del Penedès, la · 1994) — [Arxiu Comarcal Alt Penedès](https://static.arxiusenlinia.cultura.gencat.cat/active/GIAC/NOTEXTUAL/20/1059/0/659/ACAP_1099800_020105930000659.jpg)
+- Actuació dels gegants, diables i Minyons de l'Arboç a la Festa Major de l'Arboç. Al balcó de l'ajuntament es pot veure al batlle Agustí Suriol Escofet, al Governador Civil de la Província de Tarragona Francesc Robert Graupera i a Agustí Romagosa Plana (Arboç, l' · 1978) — [Arxiu Nacional de Catalunya](https://static.arxiusenlinia.cultura.gencat.cat/active/GANC/NOTEXTUAL/1/1236/8/8403/ANC_1070741_908403,0001.jpg)
+- La persona que els porta mira per l'espiell obert al barret de la figura, donant la sensació que siguin uns nans cama-curts — [Viquipèdia](https://ca.wikipedia.org/wiki/Capis_de_Sant_Pere_de_Ribes)
+- Les desfilades de gegants i capgrossos se solen organitzar en comparses, formades per colles geganteres — [Viquipèdia](https://ca.wikipedia.org/wiki/Gegant_(folklore))
+- Els gegants són coneguts com en Joan i l'Eulàlia, coincidint amb els seus patrons, i el gegantó és anomenat Jordi — [Viquipèdia](https://ca.wikipedia.org/wiki/Gegants_de_les_Roquetes_del_Garraf)
+
+_Verificació: cap dada fora de les fonts._

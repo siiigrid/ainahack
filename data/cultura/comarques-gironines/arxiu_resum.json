@@ -1,0 +1,253 @@
+{
+  "vegueria": "Comarques Gironines",
+  "slug": "comarques-gironines",
+  "comarques": [
+    {
+      "codi": "02",
+      "nom": "Alt Empordà",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "10",
+      "nom": "Baix Empordà",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "19",
+      "nom": "Garrotxa",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "20",
+      "nom": "Gironès",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "28",
+      "nom": "Pla de l'Estany",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "31",
+      "nom": "Ripollès",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "34",
+      "nom": "Selva",
+      "tipus": "comarca"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 1484,
+      "anys": [
+        1888,
+        2023
+      ],
+      "municipis_top": [
+        {
+          "nom": "Bisbal d'Empordà, la",
+          "items": 625
+        },
+        {
+          "nom": "Figueres",
+          "items": 271
+        },
+        {
+          "nom": "Olot",
+          "items": 41
+        },
+        {
+          "nom": "Banyoles",
+          "items": 38
+        },
+        {
+          "nom": "Girona",
+          "items": 25
+        },
+        {
+          "nom": "Vilafant",
+          "items": 22
+        },
+        {
+          "nom": "Navata",
+          "items": 22
+        },
+        {
+          "nom": "Roses",
+          "items": 22
+        },
+        {
+          "nom": "Cabanes",
+          "items": 21
+        },
+        {
+          "nom": "Castelló d'Empúries",
+          "items": 21
+        },
+        {
+          "nom": "Vilabertran",
+          "items": 20
+        },
+        {
+          "nom": "Ripoll",
+          "items": 20
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "baix emporda": 823,
+        "alt emporda": 529,
+        "pla de l'estany": 57,
+        "Garrotxa": 32,
+        "ripolles": 26,
+        "Ripollès": 10,
+        "Alt Empordà": 3,
+        "Gironès": 2,
+        "Baix Empordà": 2
+      }
+    },
+    "castellers": {
+      "items": 275,
+      "anys": [
+        1926,
+        2017
+      ],
+      "municipis_top": [
+        {
+          "nom": "Figueres",
+          "items": 75
+        },
+        {
+          "nom": "Bisbal d'Empordà, la",
+          "items": 66
+        },
+        {
+          "nom": "Tàrrega",
+          "items": 52
+        },
+        {
+          "nom": "Jonquera, la",
+          "items": 25
+        },
+        {
+          "nom": "Banyoles",
+          "items": 9
+        },
+        {
+          "nom": "Cruïlles, Monells i Sant Sadurní de l'Heura",
+          "items": 7
+        },
+        {
+          "nom": "Alt Empordà",
+          "items": 6
+        },
+        {
+          "nom": "Garriguella",
+          "items": 3
+        },
+        {
+          "nom": "Terrades",
+          "items": 3
+        },
+        {
+          "nom": "Agullana",
+          "items": 3
+        },
+        {
+          "nom": "Vilafranca del Penedès",
+          "items": 3
+        },
+        {
+          "nom": "Vilafant",
+          "items": 2
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "alt emporda": 131,
+        "baix emporda": 129,
+        "pla de l'estany": 13,
+        "Baix Empordà": 1,
+        "ripolles": 1
+      }
+    },
+    "folklore": {
+      "items": 15521,
+      "anys": [
+        1880,
+        2023
+      ],
+      "municipis_top": [
+        {
+          "nom": "Bisbal d'Empordà, la",
+          "items": 5136
+        },
+        {
+          "nom": "Figueres",
+          "items": 2116
+        },
+        {
+          "nom": "Banyoles",
+          "items": 636
+        },
+        {
+          "nom": "Cruïlles, Monells i Sant Sadurní de l'Heura",
+          "items": 232
+        },
+        {
+          "nom": "Ripoll",
+          "items": 229
+        },
+        {
+          "nom": "Girona",
+          "items": 224
+        },
+        {
+          "nom": "Torroella de Fluvià",
+          "items": 206
+        },
+        {
+          "nom": "Roses",
+          "items": 190
+        },
+        {
+          "nom": "Portbou",
+          "items": 183
+        },
+        {
+          "nom": "Castelló d'Empúries",
+          "items": 172
+        },
+        {
+          "nom": "Cadaqués",
+          "items": 158
+        },
+        {
+          "nom": "Castell i Platja d'Aro",
+          "items": 141
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 12558,
+        "danses-i-musica": 3519,
+        "bestiari": 854,
+        "foc-i-diables": 476
+      },
+      "comarques": {
+        "baix emporda": 6884,
+        "alt emporda": 5878,
+        "pla de l'estany": 1684,
+        "ripolles": 422,
+        "Baix Empordà": 192,
+        "Gironès": 151,
+        "Alt Empordà": 98,
+        "Garrotxa": 91,
+        "Ripollès": 81,
+        "selva": 39,
+        "Pla de l'Estany": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "vegueria": "Camp de Tarragona",
+  "slug": "camp-de-tarragona",
+  "comarques": [
+    {
+      "codi": "01",
+      "nom": "Alt Camp",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "08",
+      "nom": "Baix Camp",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "16",
+      "nom": "Conca de Barberà",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "29",
+      "nom": "Priorat",
+      "tipus": "comarca"
+    },
+    {
+      "codi": "36",
+      "nom": "Tarragonès",
+      "tipus": "comarca"
+    }
+  ],
+  "temes": {
+    "gegants": {
+      "items": 569,
+      "anys": [
+        1915,
+        2019
+      ],
+      "municipis_top": [
+        {
+          "nom": "Valls",
+          "items": 219
+        },
+        {
+          "nom": "Tarragona",
+          "items": 219
+        },
+        {
+          "nom": "Montblanc",
+          "items": 98
+        },
+        {
+          "nom": "Reus",
+          "items": 24
+        },
+        {
+          "nom": "Rocafort de Queralt",
+          "items": 6
+        },
+        {
+          "nom": "Espluga de Francolí, l'",
+          "items": 1
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "Alt Camp": 219,
+        "Tarragonès": 219,
+        "conca de barbera": 107,
+        "Baix Camp": 24
+      }
+    },
+    "castellers": {
+      "items": 2619,
+      "anys": [
+        1860,
+        2004
+      ],
+      "municipis_top": [
+        {
+          "nom": "Valls",
+          "items": 1352
+        },
+        {
+          "nom": "Tarragona",
+          "items": 858
+        },
+        {
+          "nom": "Reus",
+          "items": 145
+        },
+        {
+          "nom": "Torredembarra",
+          "items": 81
+        },
+        {
+          "nom": "Calafell",
+          "items": 68
+        },
+        {
+          "nom": "Santa Coloma de Queralt",
+          "items": 35
+        },
+        {
+          "nom": "Aiguamúrcia",
+          "items": 34
+        },
+        {
+          "nom": "Salou",
+          "items": 26
+        },
+        {
+          "nom": "Altafulla",
+          "items": 26
+        },
+        {
+          "nom": "Cambrils",
+          "items": 25
+        },
+        {
+          "nom": "Montblanc",
+          "items": 17
+        },
+        {
+          "nom": "Cornudella de Montsant",
+          "items": 9
+        }
+      ],
+      "subtemes": {},
+      "comarques": {
+        "Alt Camp": 1386,
+        "Tarragonès": 992,
+        "Baix Camp": 171,
+        "Conca de Barberà": 43,
+        "conca de barbera": 18,
+        "Priorat": 9
+      }
+    },
+    "folklore": {
+      "items": 4771,
+      "anys": [
+        1893,
+        2022
+      ],
+      "municipis_top": [
+        {
+          "nom": "Tarragona",
+          "items": 2131
+        },
+        {
+          "nom": "Montblanc",
+          "items": 894
+        },
+        {
+          "nom": "Espluga de Francolí, l'",
+          "items": 859
+        },
+        {
+          "nom": "Reus",
+          "items": 274
+        },
+        {
+          "nom": "Constantí",
+          "items": 273
+        },
+        {
+          "nom": "Calafell",
+          "items": 228
+        },
+        {
+          "nom": "Valls",
+          "items": 65
+        },
+        {
+          "nom": "Gratallops",
+          "items": 55
+        },
+        {
+          "nom": "Vilella Baixa, la",
+          "items": 55
+        },
+        {
+          "nom": "Molar, el",
+          "items": 54
+        },
+        {
+          "nom": "Figuera, la",
+          "items": 54
+        },
+        {
+          "nom": "Rocafort de Queralt",
+          "items": 48
+        }
+      ],
+      "subtemes": {
+        "festes-i-tradicions": 3654,
+        "danses-i-musica": 740,
+        "bestiari": 531,
+        "foc-i-diables": 106
+      },
+      "comarques": {
+        "Tarragonès": 2164,
+        "conca de barbera": 2142,
+        "Baix Camp": 292,
+        "Alt Camp": 87,
+        "Priorat": 59,
+        "Conca de Barberà": 27
+      }
+    }
+  }
+}
