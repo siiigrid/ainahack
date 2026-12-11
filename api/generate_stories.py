@@ -1,8 +1,10 @@
 """Generate MORE kids' stories per (vegueria, tema), so the phone does not always tell the same one.
 
 Based on sigrid's scrapping/build_histories.py (branch `sigrid`): the SYSTEM prompt, the PROMPT,
-the fact checker `verifica` and the retry loop are copied from there unchanged. Only two things
-are new, both to get *different* stories for the same pair:
+the fact checker `verifica` and the retry loop are copied from there unchanged. What is new:
+  0. The prompt is a faithful RETELLING of 4-6 facts, not a free story (free stories invented
+     details in every pilot, and neither sigrid's checker nor alia-40b as a judge caught them).
+     Every kept story is still reviewed against its facts before it is loaded (review_*.json).
   1. Facts: sigrid always gives the model the same top-12 facts of the pair. Here each variant
      gets its own seeded random sample of the pair's facts (dated archive photos from different
      places first, then encyclopedic explanations), so variants talk about different things.
@@ -38,7 +40,9 @@ import httpx
 
 import assistant   # only for BASE_URL / API_KEY (loaded from api/.env)
 
-SEED = 2026   # fact sampling and angle order: one seed for the whole run, declared here
+SEED = 2026     # fact sampling and angle order: one seed for the whole run, declared here
+N_FETS = 8      # facts offered per story (sigrid: 12); the model retells 4-6 of them
+TEMP = 0.3      # first try (sigrid: 0.5); +0.1 per retry
 MODEL = "alia-40b"
 ROOT = Path(__file__).resolve().parent.parent
 OUT_FILE = ROOT / "data" / "cultura" / "histories_variants.json"
@@ -47,12 +51,10 @@ TEMES = ["gegants", "castellers", "folklore"]
 
 # Narrative framings, one per variant (cycled). They change HOW the story is told, never WHAT.
 ANGLES = [
-    "Explica-la com si el lector hi anés per primera vegada amb la seva família i ho descobrís tot.",
-    "Explica-la com un viatge en el temps: el lector salta d'un any a un altre, seguint els fets en ordre.",
-    "Centra-la en un sol poble o ciutat dels fets i en el que hi va passar, i després obre-la a la resta.",
-    "Explica-la com un joc de pistes: cada paràgraf és una pista que porta al fet següent.",
-    "Explica-la des dels sons, els colors i les olors de la festa, i fes que el lector endevini on és.",
-    "Explica-la com una carta d'un nen d'aquella vegueria a un amic d'un altre lloc de Catalunya.",
+    "del més antic al més recent",
+    "del més recent al més antic",
+    "començant pel fet que et sembli més sorprenent",
+    "començant pel fet d'un lloc concret i després els altres",
 ]
 
 # ---------------------------------------------------------------------------------------------
@@ -87,37 +89,32 @@ SYSTEM = (
     "la informació de la llista de fets que et donen. Si una cosa no hi surt, no la dius."
 )
 
-PROMPT = """Escriu una història per a nens sobre {tema_text} a la vegueria de {veg}.
+# Retelling prompt. sigrid's story PROMPT (free narrative over 12 facts) made alia-40b invent
+# and mix details in every pilot story (2026-12-11, runs/*_stories): castells that never
+# happened, facts of one colla moved to another. Here the model retells 4-6 facts one by one,
+# keeping sigrid's rules (no names of people, exact figures, nothing scary).
+PROMPT = """Explica a nens i nenes {tema_text} a la vegueria de {veg}, només amb els FETS REALS.
 
-CONTEXT DE LA VEGUERIA
-{intro}
-Comarques: {comarques}.
-Pobles i ciutats que surten a les fotografies: {municipis}.
-
-FETS REALS (de fotografies d'arxiu i d'articles enciclopèdics). Numerats:
+FETS REALS (de fotografies d'arxiu i d'articles enciclopèdics), numerats:
 {fets}
 
-REGLES ESTRICTES
-- Només pots fer servir dades que surtin als FETS REALS o al CONTEXT.
-- No inventis anys, ni noms de persones, ni noms de pobles, ni colles, ni bèsties,
-  ni fets que no siguin a la llista. Si no ho saps, no ho escriguis.
-- Pots adreçar-te al lector ("imagina't que hi ets", "pararies l'orella?") i pots
-  descriure sons, colors i sensacions, però els FETS han de ser els de la llista.
-- Fes servir entre 4 i 7 dels fets de la llista, i digues l'any i el lloc quan el fet en tingui.
-- No escriguis noms ni cognoms de persones, ni d'alcaldes ni de regidors, ni que
-  surtin als fets: digues "els castellers", "els geganters", "la gent del poble".
+COM HO HAS DE FER
+- Tria entre 4 i 6 fets de la llista que parlin de {tema_text}. Ignora els que no en parlin.
+- Explica'ls un per un, {angle}. Per a cada fet, una o dues frases curtes i clares que diguin
+  el mateix que el fet: el lloc, l'any, la colla i el castell tal com surten al fet.
+- Entre un fet i un altre pots posar una frase curta per al lector ("Imagina't la plaça plena
+  de gent!"), però sense cap dada nova.
+- No barregis dades de dos fets: la colla, el castell, el lloc i l'any d'un fet van junts.
+- No afegeixis res que el fet no digui: ni qui hi era, ni què van fer, ni com era la festa.
+- Copia exactament les xifres dels castells i els anys. Si no estàs segur d'una xifra, no la posis.
+- No escriguis noms ni cognoms de persones: digues "els castellers", "els geganters", "la gent".
   Sí que pots dir noms de colles, de gegants i de bèsties de festa.
-- Copia EXACTAMENT les xifres dels castells i de les dates: si el fet diu "pilar de
-  set", no escriguis "pilar de sis". Si no estàs segur d'una xifra, no la posis.
 - Res de guerra, morts ni por.
 
-MANERA D'EXPLICAR-LA
-{angle}
-
 FORMAT
-Primera línia: "# " i un títol curt i cridaner.
-Després {par} paràgrafs de 4 a 6 frases cadascun.
-Última línia: "Sabies que..." amb una frase d'un dels fets que hagis fet servir.
+Primera línia: "# " i un títol curt.
+Després el text, en un o dos paràgrafs.
+Última línia: "Sabies que..." i un dels fets que hagis explicat, dit fidelment.
 No escriguis res més: ni explicacions, ni la llista, ni números de fet."""
 
 PROU = re.compile(r"^(El|La|Els|Les|Un|Una|Uns|Unes|Als|Al|A|De|Del|Dels|D'|L'|En|I|"
@@ -172,11 +169,13 @@ def git_json(ref: str, path: str):
 # Relevance filter: sigrid's curiositats contain scraping noise (e.g. Ponent "castellers" has
 # articles on the Seu d'Urgell airport and bishopric, matched by "Urgell"). The pilot showed the
 # model then writes them into the story. Keep only facts that mention the theme.
-TEMA_WORDS = {
-    "castellers": r"castell|pilar|colla|enxaneta|anxaneta|pinya|folre|xiquets|minyons|torre humana|aleta",
-    "gegants": r"gegant|capgros|nans|geganter|cap gros",
-    "folklore": r"festa|ball|drac|besti|diabl|correfoc|sardan|aliga|mulassa|foc|cercavila|"
-                r"llegend|tradici|carnaval|processo|danс|dansa|cavallet|gralla|trabuc",
+TEMA_WORDS = {   # regexes on accent-free lowercase text, whole words
+    "castellers": r"\b(castellers?|casteller[ae]s?|castells? de \w+|pilars?|colla castellera|colles castelleres|"
+                  r"enxaneta|anxaneta|pinya|folre|xiquets|minyons|torre humana|diada castellera)\b",
+    "gegants": r"\b(gegant\w*|capgros\w*|cap-gros\w*|nans|geganter\w*)\b",
+    "folklore": r"\b(festa major|ball\w*|dracs?|besti\w*|diables?|correfoc\w*|sardan\w*|aligues?|aliga|"
+                r"mulass\w*|cercavil\w*|llegend\w*|carnaval\w*|dans\w*|cavallets?|gralle\w*|trabucai\w*|"
+                r"patum|moixiganga|bastons|cucaferes?|vibria|lleo)\b",
 }
 MIN_RELEVANT = 6   # below this many relevant facts, fall back to all facts (logged)
 
@@ -201,35 +200,6 @@ def digit_figures_ok(text: str, fets: list[dict]) -> list[str]:
         if f"{a} de {b}" not in src and f"{words.get(a, a)} de {words.get(b, b)}" not in src:
             bad.append(f"{a} de {b}")
     return sorted(bad)
-
-
-JUDGE_PROMPT = """Ets un verificador de fets. Tens una llista de FETS i una HISTÒRIA per a nens.
-
-FETS:
-{fets}
-
-HISTÒRIA:
-{story}
-
-Comprova cada afirmació CONCRETA de la història: llocs, anys, noms de colles, de gegants o de
-bèsties, xifres i alçades de castells, qui va fer què, on i quan, i què passa a cada festa.
-No comptis les descripcions d'ambient (sons, colors, emocions, "imagina't"), ni les frases
-dirigides al lector. Una afirmació és incorrecta si no surt als FETS, si els contradiu, o si
-barreja dos fets diferents (per exemple, posa una colla o un any d'un fet en un altre fet).
-
-Respon NOMÉS amb un JSON, sense res més:
-{{"no_recolzades": ["afirmació incorrecta 1", "afirmació incorrecta 2"]}}
-Si totes les afirmacions concretes surten als FETS, respon {{"no_recolzades": []}}."""
-
-
-def judge(story: str, fets: list[dict]) -> list[str] | None:
-    """Second alia-40b pass (temperature 0.1): unsupported concrete claims, or None if unparsable."""
-    r = llm(JUDGE_PROMPT.format(fets=bloc_fets(fets), story=story), temperature=0.1, system=None)
-    m = re.search(r"\{.*\}", r["text"], re.S)
-    try:
-        return [str(x) for x in json.loads(m.group(0))["no_recolzades"]] if m else None
-    except (json.JSONDecodeError, KeyError, TypeError):
-        return None
 
 
 def sample_fets(cur: list[dict], rng: random.Random, n: int = 12) -> list[dict]:
@@ -288,14 +258,12 @@ def llm(prompt: str, temperature: float, system: str | None = SYSTEM) -> dict:
 def one_story(task: dict) -> dict:
     """Generate one variant (sigrid's loop: up to 4 tries, feeding back the unverified data)."""
     rng = random.Random(f"{SEED}/{task['slug']}/{task['tema']}/{task['variant']}")
-    fets = sample_fets(task["cur"], rng)
+    fets = sample_fets(task["cur"], rng, n=N_FETS)
     angle = ANGLES[task["variant"] % len(ANGLES)]
-    p = PROMPT.format(tema_text=NOM_TEMA[task["tema"]], veg=task["veg"], intro=task["intro"],
-                      comarques=", ".join(task["comarques"]), municipis=", ".join(task["municipis"]) or "—",
-                      fets=bloc_fets(fets), angle=angle, par=3)
+    p = PROMPT.format(tema_text=NOM_TEMA[task["tema"]], veg=task["veg"], fets=bloc_fets(fets), angle=angle)
     hist, ver, intents, t0 = None, None, [], time.perf_counter()
     for volta in range(4):
-        r = llm(p, temperature=0.5 + 0.1 * volta)
+        r = llm(p, temperature=TEMP + 0.1 * volta)
         txt = re.sub(r"\n{3,}", "\n\n", r["text"])
         if r["finish"] == "length":                    # cut at the last full sentence
             tall = max(txt.rfind(". "), txt.rfind("! "), txt.rfind("?\n"), txt.rfind(".\n"))
@@ -303,6 +271,10 @@ def one_story(task: dict) -> dict:
                 txt = txt[:tall + 1]
         txt = re.sub(r"^#+\s*", "# ", txt, count=1)
         ver = verifica(txt, fets, task["veg"], task["comarques"], task["municipis"], task["intro"])
+        dig = digit_figures_ok(txt, fets)
+        if dig:
+            ver["xifres_no_verificades"] = sorted(set(ver["xifres_no_verificades"]) | set(dig))
+            ver["ok"] = False
         intents.append({"volta": volta + 1, "verificacio": ver, "paraules": len(txt.split()),
                         "tokens": r["tokens"], "finish": r["finish"]})
         if len(txt.split()) < 40:
@@ -329,6 +301,7 @@ def main() -> None:
     """Build the task list from sigrid's data, generate in parallel, keep the verified stories."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n", type=int, default=4, help="new variants per (vegueria, tema)")
+    ap.add_argument("--start", type=int, default=1, help="first variant number (to add to an earlier run)")
     ap.add_argument("--temes", default=",".join(TEMES))
     ap.add_argument("--only", default="", help="comma-separated vegueria slugs (default: all)")
     ap.add_argument("--workers", type=int, default=4)
@@ -342,7 +315,7 @@ def main() -> None:
     run.mkdir(parents=True, exist_ok=True)
     (run / "config.json").write_text(json.dumps({**{k: str(v) for k, v in vars(args).items()},
                                                  "seed": SEED, "model": MODEL, "base_url": assistant.BASE_URL,
-                                                 "angles": ANGLES}, ensure_ascii=False, indent=2))
+                                                 "angles": ANGLES, "n_fets": N_FETS, "temp": TEMP}, ensure_ascii=False, indent=2))
     log = (run / "log.txt").open("a", encoding="utf-8")
 
     def say(msg):
@@ -361,9 +334,14 @@ def main() -> None:
             if tema not in info["temes"]:
                 continue
             cur = git_json(args.ref, f"data/cultura/{info['slug']}/{tema}/curiositats.json")["curiositats"]
+            rel = relevant(cur, tema)
+            if len(rel) >= MIN_RELEVANT:
+                cur = rel
+            else:
+                say(f"  {info['slug']}/{tema}: only {len(rel)} facts mention the theme, using all {len(cur)}")
             if not cur:
                 continue
-            for v in range(1, args.n + 1):   # variant 0 is sigrid's original story
+            for v in range(args.start, args.start + args.n):   # variant 0 is sigrid's original
                 tasks.append({"veg": veg, "slug": info["slug"], "tema": tema, "variant": v, "cur": cur,
                               "intro": vjs["introduccio"], "comarques": info["comarques"],
                               "municipis": info["temes"][tema].get("municipis_top", [])[:10]})
@@ -376,7 +354,7 @@ def main() -> None:
             allf.write(json.dumps(h, ensure_ascii=False) + "\n")
             allf.flush()
             v = h["verificacio"] or {"ok": False}
-            ok = v["ok"] and len(h["text"].split()) >= 80 and h["titol"]
+            ok = v["ok"] and len(h["text"].split()) >= 40 and h["titol"]   # retellings are short
             if ok:
                 kept.append(h)
             bad = (v.get("anys_no_verificats", []) + v.get("noms_no_verificats", [])

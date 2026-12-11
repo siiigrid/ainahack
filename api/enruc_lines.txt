@@ -1,0 +1,93 @@
+# Enruc's lines: everything he says that is not a story. Edit freely and restart the data API
+# (the story texts are in data/cultura/stories/, one TXT per story).
+#
+# Format: [section], then one line per variant (a line = one thing he can say). Where a section
+# has several lines, he picks one each time; sections marked "one line" use only the first.
+# Keep the {placeholders}: {kid} name, {fig} el Gegant, {a_veg} "al Penedès", {de_veg} "del
+# Penedès", {ans} the right answer, {title} story title, {stories} "de gegants", {label} his form,
+# {sentence}/{ask}/{opts} of the question. Lines starting with # are comments.
+#
+# For kids aged ~4-10. Short, warm, spoken. Never: ask for photos of the child or of people,
+# make the child feel guilty or responsible for his feelings, or sound fed up with them.
+
+[hello]   # one line
+Hola {kid}! Sóc l'Enruc, el teu ruc. Posa una figura al mapa i t'explicaré una història!
+
+[hello.anon]   # one line: no kid logged in
+Hola! Sóc l'Enruc, el teu ruc. Encara no sé qui ets: entra amb el teu nom i juguem.
+
+[mood_hello.trist]   # one line: said before a need line when he has not played for a while
+T'he trobat a faltar! 
+
+# What he would like most when he is not content (one line each)
+[need.historia]
+Tinc moltes ganes d'explicar-te una història! Posa una figura al mapa.
+[need.joc]
+Juguem? Escolta una història i et faré una pregunta!
+[need.foto]   # only used when photos exist in the app (ENRUC_NEEDS includes foto)
+Quan vegis uns gegants, un castell o un monument, fes-ne una foto i me l'ensenyes!
+
+[announce]   # one line: a figurine was placed
+Has posat {fig} {a_veg}!
+
+[story.new]
+Ohhh... ara me'n recordo d'una història. Escolta!
+Mmm... això em porta records. T'explico una història!
+
+[story.retell]   # one line
+Recordes «{title}»? T'agrada tant que te la torno a explicar!
+
+[story.none]   # one line
+Mmm, encara no sé cap història {stories} {de_veg}. Prova amb una altra figura!
+
+[question]   # one line
+Ara una pregunta! Et vaig dir que {sentence}. {ask} {opts}?
+[question.ask.lloc]   # one line
+A quin lloc era?
+[question.ask.any]   # one line
+Quin any era?
+
+[heard.no_question]   # one line
+I així va ser! T'ha agradat?
+
+[answer.correct]
+Iii-haaa! Molt bé! Era {ans}!
+Iii-haaa! Ho has encertat: {ans}! Quina memòria!
+
+[answer.wrong]
+Gairebé! Era {ans}. La pròxima segur que l'encertes!
+Uix, per poc! Era {ans}. Ja la saps per a la pròxima!
+
+[answer.dont_know]
+Cap problema! Era {ans}. Ara ja ho saps!
+No passa res, a mi també se m'obliden les coses. Era {ans}!
+
+[answer.no_question]   # one line
+Ara no t'he fet cap pregunta. Posa una figura al mapa i t'explico una història!
+
+[evolve]   # one line
+Ui, ui, ui... Què em passa? Estic creixent! Ara sóc un {label}!
+
+# What he says on his own when nothing happens for a while, by mood
+[idle.content]
+Iii-haaa! Quin bon dia per descobrir Catalunya!
+Tinc les orelles ben atentes... On anem ara?
+Hop, hop! M'agrada molt jugar amb tu!
+Mmm, quina història t'explicaré avui?
+
+[idle.normal]
+Ei! Anem a descobrir un altre lloc?
+Psst... Posa una figura al mapa i t'explico una cosa!
+
+[idle.trist]
+Uaaah... quina son! Juguem una mica?
+Tinc ganes d'aventures! On anem avui?
+Vols que t'expliqui una història? En sé moltes!
+
+# What he says when his mood changes (one line each)
+[mood_change.content]
+Iii-haaa! Ara sí que estic content!
+[mood_change.normal]
+Mmm... Què et sembla si fem alguna cosa?
+[mood_change.trist]
+Ei, t'he trobat a faltar! 

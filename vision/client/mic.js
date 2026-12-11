@@ -20,6 +20,7 @@
 
 export const SR = 16000;            // sample rate sent to Whisper (Hz)
 export const FRAME = 320;           // VAD frame: 20 ms at 16 kHz
+const PROBE_S = 30;                 // debug probe keeps this many seconds of audio
 
 /** VAD parameters (dB are dBFS of the 20 ms frame RMS). */
 export const VAD = {
@@ -214,11 +215,17 @@ export class Captions {
 
 /**
  * Microphone -> live captions. Create the AudioContext inside the user's tap (iOS needs that)
- * and pass it in. onState(name) gets "listening" | "speaking" | "off" for the button style.
+ * and pass it in. onState(name) gets "listening" | "speaking" | "held" (muted while the app
+ * talks) | "off" for the button style. onLevel(db) gets the input level (dBFS, ~12 times/s) so
+ * the page can show that the mic hears something.
  */
 export class LiveMic {
-  constructor({ audioContext, captionEl, url = "/api/assistant/transcribe", onState = () => {} }) {
-    this.ac = audioContext; this.url = url; this.onState = onState;
+  constructor({ audioContext, captionEl, url = "/api/assistant/transcribe", onState = () => {},
+                onLevel = () => {}, probeUrl = null }) {
+    this.ac = audioContext; this.url = url; this.onState = onState; this.onLevel = onLevel;
+    // Debug probe (page URL &micprobe=1): keep the last PROBE_S of the 16 kHz audio the VAD sees
+    // and upload it as a WAV on stop(), to replay offline through the Segmenter (eval/tuning).
+    this.probeUrl = probeUrl; this.probe = []; this.probeN = 0;
     this.captions = new Captions(captionEl);
     this.interimBusy = false;   // at most one interim request in flight (finals always go)
     this.held = false;
@@ -236,21 +243,39 @@ export class LiveMic {
     this.res = new Resampler(this.ac.sampleRate);
     this.seg = new Segmenter(s => this._onSegment(s));
     this.proc.onaudioprocess = e => {
-      if (this.held) return;
-      this.seg.push(this.res.push(e.inputBuffer.getChannelData(0)));
+      if (this.held) { this.onLevel(-100); return; }
+      const x = e.inputBuffer.getChannelData(0);
+      this.onLevel(frameDb(x));                      // device-rate buffer, fine for a meter
+      const y = this.res.push(x);                    // 16 kHz, what the VAD sees
+      if (this.probeUrl) {
+        this.probe.push(y); this.probeN += y.length;
+        while (this.probeN - this.probe[0].length > PROBE_S * SR) this.probeN -= this.probe.shift().length;
+      }
+      this.seg.push(y);
       this.onState(this.seg.speaking ? "speaking" : "listening");
     };
     this.src.connect(this.proc); this.proc.connect(this.mute); this.mute.connect(this.ac.destination);
     this.onState("listening");
+    this.captions.update({ seg: -1, text: "🎤 Parla, t'escolto…", final: true });   // fades out (seg -1: first)
   }
-  /** Ignore the mic while the app itself is talking (story narration), so it isn't captioned. */
+  /** Ignore the mic while the app itself is talking (Enruc, stories), so it isn't captioned. */
   hold(on) {
     if (on === this.held) return;
     this.held = on;
     if (on && this.seg) { this.seg.reset(); }
+    this.onState(on ? "held" : "listening");
   }
   stop() {
     clearInterval(this.timer);
+    if (this.probeUrl && this.probeN > SR) {          // >= 1 s recorded: upload it for analysis
+      const fd = new FormData();
+      fd.append("audio", new Blob([encodeWav(concat(this.probe))], { type: "audio/wav" }), "probe.wav");
+      const tr = this.stream && this.stream.getAudioTracks()[0];
+      fd.append("meta", JSON.stringify({ deviceRate: this.ac.sampleRate, ua: navigator.userAgent,
+        settings: tr && tr.getSettings ? tr.getSettings() : null, vad: VAD }));
+      fetch(this.probeUrl, { method: "POST", body: fd }).catch(e => console.warn("probe", e));
+      this.probe = []; this.probeN = 0;
+    }
     if (this.seg) this.seg.flush();
     if (this.proc) { this.proc.onaudioprocess = null; this.proc.disconnect(); }
     if (this.src) this.src.disconnect();

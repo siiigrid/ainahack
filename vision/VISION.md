@@ -106,7 +106,9 @@ and laid on a brown/white board. Iteration 1 skips automatic detection:
   the `/ws/track` socket stays open, so the keyframe is kept and the server emits nothing, no
   `removed`), the live camera keeps showing, and the story plays. **Nova figura** resumes the
   CV without re-aligning. Phone-only: the §11 contract is unchanged (while paused, no `status`
-  either). Contact point = the foot, not the centroid (§6 step 4).
+  either). With Enruc (default; `?enruc=0` = plain story) OK triggers `/assistant/enruc/place`
+  (announce → story → question), and his state poll and idle remarks keep running while
+  paused. Contact point = the foot, not the centroid (§6 step 4).
 - **Pointing:** MediaPipe Hands (in the phone browser) gives the index fingertip →
   `H^-1` → map px → point-in-polygon → vegueria + comarca name, shown after 5 stable frames.
   Outside Catalonia nothing is observed (the fingertip dot turns grey).

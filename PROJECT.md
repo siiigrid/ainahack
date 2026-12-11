@@ -81,7 +81,8 @@ Regions are **vegueries** (large, so a figurine never straddles two in normal us
 **Alt Pirineu i Aran** (legends).
 
 Game layer and demo must-haves (ruc narrates, live conquest, live evolution, time travel):
-`USERXP.md` §10. Out of the MVP: open questions from the child to the ruc, calendar (see add-ons).
+`USERXP.md` §10, implemented as Enruc (§6.2). Out of the MVP: open questions from the child to
+the ruc, calendar (see add-ons).
 
 ## 5. Use of AI
 
@@ -163,10 +164,20 @@ again); keyword fallback alone 64 % on held-out. CatDecide p50 0.35 s / p95 0.5 
 p50 1.6 s (max 3.8 s); TTS 0.7 s; Whisper 0.5 s. The sets are small and written by us, not by
 children: re-run the eval on real utterances from `api/runs/*_assistant/decisions.jsonl`.
 
-**Stories read aloud (conquered vegueries).** The 24 stories from the `sigrid` branch
-(`data/cultura/histories.json`: 8 vegueries × castellers/gegants/folklore, written by ALIA-40B
-from archive facts) are loaded into `stories` by `api/ingest_stories.py` (folklore →
-`Histories`; idempotent; `--warm` pre-synthesises the audio). On the phone page, when the
+**Stories read aloud (conquered vegueries).** Stories come from sigrid's archive facts
+(`sigrid` branch, `data/cultura/<vegueria>/<tema>/curiositats.json`), written by ALIA-40B, and
+**only stories that pass a review against their own facts reach Mongo**:
+1. `api/generate_stories.py` (sigrid's prompt rules + checker): ALIA retells 4–6 facts of a
+   random, theme-filtered sample; free-form stories invented details in every pilot.
+2. `api/review_stories.py`: every story (sigrid's 24 + variants) is read against its facts by an
+   independent reviewer (Claude, offline QA); it may only *delete* unsupported sentences, never
+   rewrite. 2026-12-11: 137 reviewed → 59 kept (12 ok, 47 after deletions; 78 rejected, incl.
+   most of sigrid's 24). Main errors: facts mixed (colla/place/year of another fact), facts
+   without a subject credited to a nearby colla, invented "Sabies que…" lines.
+3. `api/ingest_stories.py --reset --warm all` loads `data/cultura/histories_revisades.json`
+   (folklore → `Histories`) and pre-synthesises the audio. Castellers: 1–5 stories per vegueria
+   (Terres de l'Ebre has 1: its castellers data is thin). Gaps: Alt Pirineu gegants, Barcelona
+   and Ponent folklore have none yet. On the phone page, when the
 stable pointed vegueria is one the logged-in kid has conquered, it calls
 `GET /users/{id}/story?vegueria_id=..&culture_type=Castellers` (random story of the pair, or
 `story: null` if not conquered) and plays `GET /stories/{id}/audio` (Matxa WAV, cached on disk
@@ -176,7 +187,8 @@ Measured 2026-12-11: Matxa 6.4 s cold for a 68 s story (3 MB), 6 ms from the cac
 **Live mic captions (phone page).** The 🎤 button on the map page (`vision/client/mic.js`)
 shows what the child says, live, and does nothing else. Browser-side energy VAD (20 ms frames,
 adaptive noise floor, 700 ms of silence ends a segment, 10 s max, interim captions every 1.5 s)
-→ 16 kHz WAV → `/assistant/transcribe` → Whisper. Mic is paused while a story is narrated.
+→ 16 kHz WAV → `/assistant/transcribe` → Whisper. The mic keeps listening while Enruc or a story talks (echo cancellation keeps the app's voice
+out; not yet checked on a phone).
 Whisper **invents whole sentences on silence, noise or clicks** (measured), so the server
 refuses segments with < 250 ms of voiced audio and drops known invented phrases.
 Measured 2026-12-11 (`vision/eval_mic.py`, Matxa voice as the speaker, run
@@ -184,6 +196,77 @@ Measured 2026-12-11 (`vision/eval_mic.py`, Matxa voice as the speaker, run
 4 segments, 100 % words, Whisper 0.4 s; with background chatter 6–12 dB below the speaker,
 sentences merge into fewer segments (pauses are filled by other voices) but 92 % of words are
 right and the chatter is never captioned. Not yet tried on a real phone, mic or child's voice.
+
+### 6.2 Enruc, the kid's donkey (the ruc of `USERXP.md`)
+
+Enruc is the companion of `USERXP.md`, built in slices. **Slice 1 (done): the home loop of
+`USERXP.md` §2.** Placeholder art on the phone page: 🫏 + a speech bubble. Each kid has their own
+Enruc: one document per user in the Mongo collection `enruc` (stories heard, questions solved,
+the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints in `api/main.py`:
+
+| Endpoint | In | Out |
+|---|---|---|
+| `GET /assistant/enruc/{user}` | user id or name | hello line ("Hola Laia! …") |
+| `POST /assistant/enruc/place` | `{user, vegueria, figura}` (figura: casteller / gegant / llibre) | `kind`: `story` / `nothing` / `no_user`, `say`, `story?` |
+| `POST /assistant/enruc/heard` | `{user, story_id}` (story played to the end) | the question: `say` + `quiz` (no answer) |
+| `POST /assistant/enruc/answer` | `{user, choice}`: 0–2 = A–C, −1 = "No me'n recordo" | `correct` / `wrong` / `dont_know`, the right answer, reaction line |
+
+- A stable **(figurine, vegueria)** pair on the phone page (coloured bases, or finger +
+  chosen figurine), **confirmed by the child with OK** (the CV pauses meanwhile; "📷 Nova figura"
+  resumes it, see `vision/VISION.md`) → Enruc announces it ("Has posat el Gegant a l'Alt Pirineu i Aran!") and tells
+  a story of that pair (figurine → culture type). Unheard stories come first (random among them),
+  then he retells the one heard longest ago. **Stories are never locked** by conquests.
+- When the story ends, he asks **one question** about it. Answers are **taps** (A/B/C +
+  "No me'n recordo"), so no model has to interpret them. Right → "Iii-haaa!", wrong →
+  "Bueno… tal. Era …". He always says the right answer. A new placement drops an open question.
+- **Questions are not generated:** each is a sentence of the reviewed story, with a place or
+  year blanked out. Wrong options are other places from the facts, or years 4–30 years away
+  (seeded). 2026-12-11: 255 questions from the 59 stories, every story has ≥ 1. This stands in for
+  the ALIA-drafted, human-reviewed question per story of `USERXP.md` §11.
+- **Voice:** Enruc's lines are read by Matxa through `/assistant/speak`, now disk-cached by
+  (text, voice) like the stories (1.0 s cold, 4 ms cached). Voice: `ENRUC_VOICE`.
+- Phone page: on by default, `?enruc=0` gives back the plain story narration.
+
+**Slice 2 (done): his visible state.** Enruc is a big donkey peeking from the bottom-right
+corner of the phone page. The art is a placeholder (🫏) until the PNGs arrive: drop
+`vision/assets/enruc.png` (or one per mood, `enruc_content.png` / `enruc_normal.png` /
+`enruc_trist.png`) and reload, no code change. Above him, state icons: a mood face and one icon
+per need with a bar showing how full he is.
+- Needs, 0 (just fed) → 100: 📖 `historia` (being listened to: fed by a story heard to the end),
+  🎲 `joc` (playing: fed by an answer), 📷 `foto` (fed by the kid's latest photo or conquesta).
+  Each grows linearly with the time since it was last fed: 10 minutes to 100 for the hackathon
+  demo (`ENRUC_FILL_<NEED>_S`); for real families it would be about a day.
+- Mood follows the worst need: content (< 50), normal, trist (≥ 80: grey, slumped, a tear, and
+  his hello asks for that need). Levels are computed from timestamps already in Mongo when read,
+  so nothing runs in the background. Every Enruc reply carries `state`; the page also polls.
+
+**Slice 3 (done): he evolves and has a life of his own.**
+- Evolution (`USERXP.md` §3): XP per figurine, +10 for a story heard, +5 for an answer, to the
+  figurine of that story. Ruquet → at 150 XP *Ruc casteller / gegant / del llibre* (the figurine
+  with most XP) → at 500 XP *… savi*. He announces it with a flash. Art per form drops into
+  `vision/assets/` (`enruc_<form>_<mood>.png`, `enruc_<form>.png`, e.g. `enruc_gegant_savi.png`);
+  until then the 🫏 placeholder wears a badge (🧣 👑 📚, 🎓 for savi). XP chip above the needs.
+- Autonomy: after 40–70 s with nothing happening (and never while he talks, a story plays or a
+  question is open) he does something on his own: a hop, looking around, a remark, or asks for his
+  worst need (`POST /assistant/enruc/idle`, lines in `api/enruc.py`, never facts). He reacts when
+  his mood changes, and after 3 unanswered remarks he dozes (💤) until the kid acts. Tapping him
+  makes him hop.
+- Developer mode: `&dev=1` on the phone page shows a 🛠 panel: time travel (+10 min / +1 h /
+  +1 day), feed or starve each need, ± XP per figurine (evolves like the real thing), reset his
+  Enruc, trigger a behaviour or a mood reaction, idle every 8 s. It writes the database on
+  purpose, through `POST /assistant/enruc/dev`, which answers 403 unless the data API runs with
+  `ENRUC_DEV=1`. Never on at a public event.
+
+**Editable texts (no code).**
+- Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; aim for
+  under 50 words). After editing, from `api/`: `../.venv/bin/python ingest_stories.py` (add
+  `--warm all` to pre-record the audio). The first short versions only cut words from the
+  reviewed stories; the long originals stay in `histories_revisades.json`.
+- Enruc's lines: `api/enruc_lines.txt`, then restart the data API. No guilt, no photos of the child.
+- The 📷 need is off until the app can take photos (`ENRUC_NEEDS=historia,joc,foto` turns it on).
+
+Next slices (`USERXP.md`), each on its own: accessories (§5); regression with a conquest floor
+(§3); conquest per cell with `figura` and celebration (§4); trip hints from the curated sites (§7).
 
 ## 7. Content cards
 

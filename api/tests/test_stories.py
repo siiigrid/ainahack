@@ -166,3 +166,55 @@ def test_story_audio_synthesises_once_then_caches(tdb, monkeypatch):
     assert c.get(f"/stories/{other}/audio").status_code == 503
     # ...but cached audio is still served without a key (demo survives a dead API key)
     assert c.get(f"/stories/{sid}/audio").status_code == 200
+
+
+def test_variants_with_same_title_are_distinct(tdb):
+    """generate_stories.py variants can share a title: the variant number keeps them apart."""
+    same = [{**_story("Ponent", "castellers", "Castells a Ponent"), "variant": v} for v in (0, 1, 2)]
+    assert IS.load(tdb, same)["inserted"] == 3
+    assert IS.load(tdb, same)["updated"] == 3          # still idempotent
+    assert sorted(d["variant"] for d in tdb.stories.find()) == [0, 1, 2]
+
+
+# ------------------------------------------------------------------------------------------
+# Editable TXT texts (data/cultura/stories/)
+# ------------------------------------------------------------------------------------------
+def test_txt_overrides_text_and_edits_keep_the_story(tdb, tmp_path):
+    """Title/text come from the TXT, facts from the JSON; editing both keeps the same Mongo doc."""
+    import main
+    h = {**_story("Penedès", "castellers", "Vell", "Text llarg."), "slug": "penedes", "variant": 2}
+    IS.load(tdb, [h])                                     # loaded before the TXT files existed
+    sid = tdb.stories.find_one({})["_id"]
+    f = IS.txt_path(h, tmp_path)
+    f.parent.mkdir(parents=True)
+    paths = set()
+    for title, body in (("Nou", "Una frase.\nUna altra."), ("Més nou", "Curt.")):
+        f.write_text(f"{title}\n\n{body}\n", encoding="utf-8")
+        assert IS.load(tdb, IS.apply_txt([h], tmp_path)) == {"inserted": 0, "updated": 1, "skipped": 0}
+        d = tdb.stories.find_one({})
+        assert d["_id"] == sid and d["title"] == title and d["content"] == body.replace("\n", " ")
+        assert d["facts"][0]["lloc"] == "Valls"
+        paths.add(main.story_audio_path(d, "4"))
+    assert len(paths) == 2                                # new text -> new audio, not the old recording
+
+
+def test_txt_new_missing_and_broken_files(tmp_path):
+    """A new TXT is a new story without facts; no TXT -> not imported; no text -> clear error."""
+    h = {**_story("Penedès", "castellers", "Sense txt"), "slug": "penedes"}
+    f = tmp_path / "penedes" / "gegants" / "nou.txt"
+    f.parent.mkdir(parents=True)
+    f.write_text("Títol\n\nText.", encoding="utf-8")
+    out = IS.apply_txt([h], tmp_path)
+    assert [(x["titol"], x["vegueria"], x["tema"]) for x in out] == [("Títol", "Penedès", "gegants")]
+    f.write_text("Només títol", encoding="utf-8")
+    with pytest.raises(ValueError):
+        IS.apply_txt([h], tmp_path)
+
+
+def test_real_txt_stories_are_short():
+    """Every story has a TXT of at most 60 words (kids; ~25 s read aloud)."""
+    if not IS.TXT_DIR.is_dir():
+        pytest.skip("no TXT stories in this checkout")
+    for f in IS.TXT_DIR.glob("*/*/*.txt"):
+        _, text = IS.read_txt(f)
+        assert len(text.split()) <= 60, f"{f}: {len(text.split())} words"
