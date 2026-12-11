@@ -1,6 +1,15 @@
 """Load the kids' stories (sigrid branch, written by alia-40b from archive facts) into `stories`.
 
-Source: data/cultura/histories.json, a list of {vegueria, slug, tema, titol, text, fets_usats, ...}.
+TEXTS TO EDIT: data/cultura/stories/<vegueria slug>/<tema>/<n>.txt, one story per file (title on
+line 1, a blank line, then the text; one sentence per line reads best, lines are joined with
+spaces). When that folder exists, each TXT gives the title and text of its story and the JSON
+below only the metadata (facts, used by Enruc's questions, and review notes). A story without a
+TXT is not imported; a new TXT without JSON entry is imported without facts (so no questions).
+After editing: rerun this script (no server restart needed). Kept as short as ~50 words.
+
+Source: data/cultura/histories_revisades.json if present (review_stories.py: sigrid's stories +
+generated variants, reviewed against their facts), else sigrid's data/cultura/histories.json,
+a list of {vegueria, slug, tema, titol, text, fets_usats, ...}.
 That file lives on the `sigrid` branch. If it is not in this checkout, the loader reads it with
 `git show origin/sigrid:data/cultura/histories.json`, so nothing has to be copied into the tree.
 
@@ -10,8 +19,8 @@ Each story becomes one `stories` doc (same schema as POST /stories, plus provena
 
 tema -> culture_type:  castellers -> Castellers, gegants -> Gegants, folklore -> Histories.
 
-Idempotent: upsert on (vegueria_id, culture_type, title), so it can be rerun after the stories
-are regenerated. --reset first deletes the stories with this `source` (and nothing else).
+Idempotent: upsert on (vegueria_id, culture_type, variant, original title), so it can be rerun after
+the stories are regenerated or edited (an edited story keeps its id, and what kids heard). --reset first deletes the stories with this `source` (and nothing else).
 
 !! After `python ingest.py --reset` (which recreates the vegueries with NEW ObjectIds) rerun this
    with `--reset --warm`: a plain rerun would add new stories next to the old, now dangling ones,
@@ -23,6 +32,7 @@ Env: MONGO_URI / MONGO_DB as in main.py
 """
 import argparse
 import json
+import re
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -30,6 +40,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FILE = ROOT / "data" / "cultura" / "histories.json"
+REVIEWED_FILE = ROOT / "data" / "cultura" / "histories_revisades.json"   # see review_stories.py
+TXT_DIR = ROOT / "data" / "cultura" / "stories"      # the editable texts, see the docstring
 GIT_PATH = "data/cultura/histories.json"
 SOURCE = "sigrid/alia-40b"
 
@@ -38,7 +50,13 @@ TEMA_TO_CULTURE = {"castellers": "Castellers", "gegants": "Gegants", "folklore":
 
 
 def read_histories(path: Path = DEFAULT_FILE, ref: str = "origin/sigrid") -> list[dict]:
-    """The list of stories, from the file if present, else from the git ref (no checkout needed)."""
+    """
+    The list of stories. Preference: the reviewed file (review_stories.py apply: sigrid's stories
+    + generated variants, checked against their facts), else `path`, else the git ref.
+    """
+    if path == DEFAULT_FILE and REVIEWED_FILE.exists():
+        path = REVIEWED_FILE
+    print(f"reading {path if path.exists() else ref + ':' + GIT_PATH}")
     if path.exists():
         raw = path.read_text(encoding="utf-8")
     else:
@@ -47,17 +65,66 @@ def read_histories(path: Path = DEFAULT_FILE, ref: str = "origin/sigrid") -> lis
     return json.loads(raw)["histories"]
 
 
+def txt_path(h: dict, txt_dir: Path = TXT_DIR) -> Path:
+    """Where the editable text of a story lives: <slug>/<tema>/<variant>.txt."""
+    return txt_dir / h["slug"] / h["tema"] / f"{h.get('variant', 0)}.txt"
+
+
+def read_txt(path: Path) -> tuple[str, str]:
+    """(title, text) of a story TXT. Line breaks become spaces, blank lines separate paragraphs."""
+    title, _, body = path.read_text(encoding="utf-8-sig").strip().partition("\n")
+    paras = [" ".join(par.split()) for par in re.split(r"\n\s*\n", body) if par.strip()]
+    if not title.strip() or not paras:
+        raise ValueError(f"{path}: needs a title on line 1, a blank line and the text")
+    return title.strip(), "\n\n".join(paras)
+
+
+def apply_txt(histories: list[dict], txt_dir: Path = TXT_DIR) -> list[dict]:
+    """
+    Put the edited texts into the stories (copies). No txt_dir -> unchanged. `orig_titol` keeps
+    the JSON title, which identifies the story in Mongo even if its title is edited.
+    """
+    if not txt_dir.is_dir():
+        return histories
+    out, used = [], set()
+    for h in histories:
+        path = txt_path(h, txt_dir)
+        if not path.exists():
+            print(f"  no TXT, not imported: {path.relative_to(txt_dir)}  (--export-txt creates it)")
+            continue
+        used.add(path)
+        title, text = read_txt(path)
+        out.append({**h, "orig_titol": h["titol"], "titol": title, "text": text})
+    veg_of = {h["slug"]: h["vegueria"] for h in histories}
+    for path in sorted(set(txt_dir.glob("*/*/*.txt")) - used):       # new stories written by hand
+        slug, tema = path.parts[-3:-1]
+        if slug not in veg_of or tema not in TEMA_TO_CULTURE:
+            raise ValueError(f"{path}: unknown vegueria folder or tema ({', '.join(TEMA_TO_CULTURE)})")
+        title, text = read_txt(path)
+        out.append({"vegueria": veg_of[slug], "slug": slug, "tema": tema, "variant": path.stem,
+                    "orig_titol": path.stem, "titol": title, "text": text})   # stable across title edits
+    return out
+
+
 def to_doc(h: dict, veg_ids: dict[str, object]) -> dict:
     """One sigrid story -> one `stories` doc. Raises KeyError on an unknown vegueria or tema."""
     facts = [{k: f.get(k) for k in ("text", "lloc", "any", "font", "url")} for f in h.get("fets_usats", [])]
     return {
-        "title": h["titol"].strip().strip('"“”«» '),   # some titles come wrapped in quotes
+        "title": clean_title(h["titol"]),
+        "orig_title": clean_title(h.get("orig_titol", h["titol"])),   # identity, see load()
         "content": h["text"].strip(),
         "vegueria_id": veg_ids[h["vegueria"]],
         "culture_type": TEMA_TO_CULTURE[h["tema"]],
         "source": SOURCE,
         "facts": facts,
+        "variant": h.get("variant", 0),          # 0 = sigrid's original, >0 = generate_stories.py
+        **({"review": h["revisio"]} if h.get("revisio") else {}),
     }
+
+
+def clean_title(t: str) -> str:
+    """Some titles come wrapped in quotes."""
+    return t.strip().strip('"“”«» ')
 
 
 def load(db, histories: list[dict], reset: bool = False) -> dict:
@@ -73,11 +140,15 @@ def load(db, histories: list[dict], reset: bool = False) -> dict:
             print(f"  !! skipped {h.get('vegueria')!r}/{h.get('tema')!r}: unknown {e}")
             counts["skipped"] += 1
             continue
-        key = {k: doc[k] for k in ("vegueria_id", "culture_type", "title")}
-        res = db.stories.update_one(key, {"$set": doc,
-                                          "$setOnInsert": {"created_at": datetime.now(timezone.utc)}},
-                                    upsert=True)
-        counts["inserted" if res.upserted_id else "updated"] += 1
+        # Variants may share a title. Docs loaded before orig_title existed are found by title.
+        key = {k: doc[k] for k in ("vegueria_id", "culture_type", "variant")}
+        t = doc["orig_title"]
+        old = db.stories.find_one({**key, "$or": [{"orig_title": t}, {"orig_title": None, "title": t}]}, {"_id": 1})
+        if old:
+            db.stories.update_one({"_id": old["_id"]}, {"$set": doc})
+        else:
+            db.stories.insert_one({**doc, "created_at": datetime.now(timezone.utc)})
+        counts["updated" if old else "inserted"] += 1
     return counts
 
 
@@ -90,12 +161,22 @@ def main() -> None:
     ap.add_argument("--warm", nargs="?", const="Castellers", metavar="CULTURE_TYPE",
                     help="pre-synthesise the TTS audio of this culture type (default Castellers; "
                          "'all' for every story) into api/runs/tts_cache, ~6 s per story")
+    ap.add_argument("--export-txt", action="store_true",
+                    help="only write the missing TXT files from the JSON (never overwrites one), then stop")
     args = ap.parse_args()
+    if args.export_txt:
+        for h in read_histories(args.file, args.ref):
+            path = txt_path(h)
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"{clean_title(h['titol'])}\n\n{h['text'].strip()}\n", encoding="utf-8")
+                print(f"  wrote {path.relative_to(ROOT)}")
+        return
 
     from main import db, init_db, story_audio_bytes   # here, so tests can import without Mongo
     import assistant
     init_db()
-    hist = read_histories(args.file, args.ref)
+    hist = apply_txt(read_histories(args.file, args.ref))
     print(f"{len(hist)} stories read")
     print(load(db, hist, reset=args.reset))
     if args.warm:

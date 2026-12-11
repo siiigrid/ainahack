@@ -57,9 +57,8 @@ territoris. Avui on anem?"*
 | Complete a challenge (§7) | +20 |
 | Outdoor conquest | +100 |
 
-**Mood** depends on the days since the last interaction (start values):
-0–1 days → *content*, 2–4 → *avorrit*, ≥ 5 → *adormit*. Any interaction brings it back to
-*content*. Mood changes only the ruc's face and phrases, never the progress.
+**Mood** follows his most neglected need: *content*, *normal* or *trist* (details in §3.2).
+Mood changes only the ruc's face and phrases, never the progress.
 
 **Phases (evolution).** There are 3 phases. The XP thresholds are starting values:
 
@@ -82,6 +81,89 @@ So the ruc looks different depending on how the child has played. Ties keep the 
 and one more for every further 14 days. It **never goes below the floor** set by the outdoor
 conquests, and it **never loses accessories** (§5). When the child comes back, the ruc says it
 missed them, and a little play brings back its mood.
+
+### Enruc's states, as the child experiences them
+
+Enruc is the ruc. At any moment he is described by **three independent layers**, so he can be,
+for example, a *Ruc gegant* (form) who is *trist* (mood) and is *telling a story* (activity).
+
+| Layer | Question it answers | Values | Changes over |
+|---|---|---|---|
+| **Activity** (§3.1) | What is he doing now? | waiting, greeting, announcing, telling, asking, reacting, evolving, dozing | seconds |
+| **Mood** (§3.2) | How does he feel? | content, normal, trist | minutes in the demo, about a day at home |
+| **Form** (§3.3) | Who has he become? | Ruquet, Ruc, Ruc savi + style | weeks |
+
+✅ = on the phone today, 🔜 = designed, not built. The technical side is in `PROJECT.md` §6.2;
+what he says is in `api/enruc_lines.txt`.
+
+#### 3.1 Activity: one thing at a time
+
+```mermaid
+stateDiagram-v2
+    [*] --> Greeting: map aligned
+    Greeting --> Waiting
+    Waiting --> Announcing: figurine placed
+    Announcing --> Telling: there is a story
+    Announcing --> Waiting: no story for this pair
+    Telling --> Asking: heard to the end
+    Telling --> Waiting: child stops it
+    Asking --> Reacting: child taps an answer
+    Reacting --> Waiting
+    Waiting --> Dozing: 3 remarks ignored
+    Dozing --> Waiting: child taps him
+    Dozing --> Announcing: figurine placed
+```
+
+| State | Starts when | The child sees and hears | The child can | Ends when | |
+|---|---|---|---|---|---|
+| **Greeting** | The map is aligned | He says hello by name; if he is not content, he also says what he would like | Place a figurine | He finishes | ✅ |
+| **Waiting** | Nothing else is going on | He breathes in his corner. Every 40–70 s he does something on his own: hops, looks around, makes a remark or asks for what he needs most | Place a figurine, tap him (he hops) | The child acts, or ignores 3 remarks | ✅ |
+| **Announcing** | A figurine stays on a vegueria | *"Has posat el Gegant al Penedès!"* and a line leading into the story | Tap the bubble to stop him | He finishes; if he knows no story for the pair he says so and suggests another figurine | ✅ |
+| **Telling** | The announcement ends | Story title in the bubble and the narration. A story not heard before if there is one, else a retelling (*"Recordes…?"*) | Tap the bubble to stop it | The story ends. Stopped early, it doesn't count: no XP, no question | ✅ |
+| **Asking** | The story was heard to the end | One question and 3 answers, plus *"No me'n recordo"* | Tap an answer, even before he finishes speaking | An answer, or a new figurine (the question is dropped, no penalty) | ✅ |
+| **Reacting** | An answer is tapped | Right: *"Iii-haaa!"*. Wrong or don't know: encouragement. **Always** the right answer, highlighted | Listen | He finishes | ✅ |
+| **Evolving** | XP reaches a new phase, after a story (before the question) or after an answer (after the reaction) | Flash, new look, *"Estic creixent! Ara sóc un Ruc gegant!"* | Watch | He finishes, then the loop continues | ✅ |
+| **Dozing** | 3 remarks in a row ignored | 💤, silent | Tap him or place a figurine: he wakes at once | The child acts | ✅ |
+| **Hinting a trip** | After the reaction, if the cell is not conquered | *"Vine a veure'm a Solsona!"* (§2, §7) | Pick another figurine, or plan the trip | He finishes | 🔜 |
+| **Celebrating** | A cell is conquered; bigger if the vegueria is complete | Party, then accessory + easter egg + badge (§4, §5) | Watch | He finishes | 🔜 |
+
+Rules that hold in every state:
+- **The child is in charge.** Placing a new figurine interrupts whatever he is doing.
+- **He never interrupts himself.** Remarks and mood reactions wait until he is not announcing,
+  telling, asking, reacting or evolving.
+- **He never nags.** After 3 ignored remarks he goes quiet. Dozing is not a punishment, and he
+  can doze in any mood.
+- **Nothing blocks.** Without sound the text is still on screen, and every question has a way out.
+
+#### 3.2 Mood: what he needs
+
+Each need fills up with time and empties when the child feeds it. The icons above him show how
+satisfied each one is, and a neglected need pulses.
+
+| Need | Fed by | Asks with | |
+|---|---|---|---|
+| 📖 **Història** | Hearing a story to the end | *"Tinc moltes ganes d'explicar-te una història!"* | ✅ |
+| 🎲 **Joc** | Answering his question, right or wrong | *"Juguem?"* | ✅ |
+| 📷 **Foto** | A photo or a conquest | *"…fes-ne una foto i me l'ensenyes!"* | 🔜 hidden until the app takes photos |
+
+| Mood | When (most neglected need) | How he looks | How he behaves |
+|---|---|---|---|
+| 😄 **Content** | below 50 % | Lively | Cheerful remarks |
+| 🙂 **Normal** | 50–79 % | Calm | Looks around, sometimes asks for what he needs |
+| 😢 **Trist** | 80 % or more | Grey, slumped, a tear | Sighs and yawns, says he missed the child, asks for what he needs |
+
+- When his mood changes he says so. One full round (story + answer) always brings him back to *content*.
+- A need takes **10 minutes** to fill in the demo and should take **about a day** at home.
+- **Tone:** he misses the child but never blames them. Neglect never costs XP or stories.
+
+#### 3.3 Form: how he grows
+
+| Process | What the child notices | |
+|---|---|---|
+| **Growing** (Ruquet → Ruc → Ruc savi) | XP bar fills with stories and answers, then he evolves | ✅ |
+| **Taking a style** | At each new phase he takes the look of the figurine played most: casteller, gegant or llibre | ✅ |
+| **Dressing up** | One permanent accessory per completed vegueria (§5) | 🔜 |
+| **Shrinking** | After ~14 days away he is one phase smaller, never below the floor of the trips made. He says he missed the child, not that they lost something | 🔜 |
 
 ## 4. Conquest
 
@@ -131,7 +213,7 @@ view, so the child can see the long-term goal.
 ## 9. Art
 
 First pass **AI-generated** with one fixed style: 3 phases × 3 styles (only the base look in the
-Ruquet phase), mood variants (content / avorrit / adormit), and accessories as transparent PNG
+Ruquet phase), mood variants (content / normal / trist), and accessories as transparent PNG
 layers placed on top. A teammate may redraw by hand later.
 
 ## 10. Demo (~3 min)
@@ -144,8 +226,8 @@ these must be shown:
    that vegueria (Barcelona, to confirm).
 3. **Live evolution:** that conquest completes the vegueria, so the ruc puts on the accessory
    (and/or changes phase) and tells the easter egg. The badge appears in the list.
-4. **Passing of time:** a debug "time travel" control jumps days ahead, so the ruc gets bored,
-   falls asleep and regresses a phase (down to its floor), then recovers when the child plays.
+4. **Passing of time:** a debug "time travel" control jumps days ahead, so the ruc becomes
+   *trist* and regresses a phase (down to its floor), then recovers when the child plays.
 
 ## 11. Data and content needed
 
@@ -174,6 +256,7 @@ Kept for reference. Not in the agreed design unless noted.
 |---|---|---|
 | Decay | Pure tamagotchi: back to the initial state | Family trips are weeks apart, so the child would lose everything between trips and quit |
 | Decay | Regression without a floor | Outdoor conquests are the hardest effort and should never be undone |
+| Mood | By days since the last interaction: content / avorrit / adormit | Replaced by needs (§3.2): the child sees what he wants and how to cheer him up. Dozing is now an activity (§3.1) |
 | Decay | Fast pace (hours/days) | Too much pressure for 6–8 years |
 | Evolution | By home vs outdoor play (storyteller / explorer) | Less tied to the culture content; possible later as a second axis |
 | Evolution | Linear, one branch | Simplest art, but the child's choices wouldn't show |

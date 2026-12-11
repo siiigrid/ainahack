@@ -41,9 +41,11 @@ T0 = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
 FILL = {"historia": 100.0, "joc": 100.0, "foto": 100.0}
 
 
-def test_need_levels_linear_capped_and_never_fed_is_full():
-    lv = enruc.need_levels({"historia": T0, "joc": T0 - timedelta(seconds=50), "foto": None}, T0, FILL)
-    assert lv == {"historia": 0, "joc": 50, "foto": 100}
+def test_need_levels_linear_capped_and_never_fed_is_full(monkeypatch):
+    last = {"historia": T0, "joc": T0 - timedelta(seconds=50), "foto": None}
+    assert enruc.need_levels(last, T0, FILL) == {"historia": 0, "joc": 50}   # foto off by default
+    monkeypatch.setattr(enruc, "ACTIVE_NEEDS", enruc.NEEDS)
+    assert enruc.need_levels(last, T0, FILL) == {"historia": 0, "joc": 50, "foto": 100}
     assert enruc.need_levels({"historia": T0 - timedelta(seconds=900)}, T0, FILL)["historia"] == 100
 
 
@@ -54,7 +56,7 @@ def test_mood_worst_need_and_hello():
     assert enruc.worst_need({"historia": 30, "joc": 90, "foto": 90}) == "joc"      # tie -> order
     assert enruc.hello_line("Laia", {"historia": 0, "joc": 0, "foto": 0}).startswith("Hola Laia! Sóc l'Enruc")
     sad = enruc.hello_line("Laia", {"historia": 0, "joc": 0, "foto": 100})
-    assert "trist" in sad and "foto" in sad
+    assert "T'he trobat a faltar" in sad and "foto" in sad
 
 
 # ------------------------------------------------------------------------------------------
@@ -120,7 +122,7 @@ def test_verdict_and_lines_always_give_the_answer():
     assert enruc.verdict(enruc.DONT_KNOW, q) == "dont_know"
     for kind in ("correct", "wrong", "dont_know"):
         assert right in enruc.verdict_line(kind, q, key="k")
-    assert enruc.verdict_line("wrong", q, key="k").startswith("Bueno... tal")
+    assert enruc.verdict_line("wrong", q, key="k").startswith(("Gairebé", "Uix"))
 
 
 # ------------------------------------------------------------------------------------------
@@ -211,13 +213,16 @@ def test_home_loop_story_question_answer(api):
     assert r["quiz"]["key"] != pending["key"]
     ans = d.enruc.find_one({})["pending"]["quiz"]["answer"]
     r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": (ans + 1) % 3}).json()
-    assert r["kind"] == "wrong" and r["say"].startswith("Bueno... tal")
+    assert r["kind"] == "wrong" and r["say"].startswith(("Gairebé", "Uix"))
 
 
-def test_needs_are_fed_by_story_answer_and_photo(api):
+def test_needs_are_fed_by_story_answer_and_photo(api, monkeypatch):
     c, d, ids = api
+    monkeypatch.setattr(enruc, "ACTIVE_NEEDS", enruc.NEEDS)   # foto on for this test
     st = c.get("/assistant/enruc/Laia Vilaseca").json()["state"]
-    assert st == {"needs": {"historia": 100, "joc": 100, "foto": 100}, "mood": "trist", "worst_need": "historia"}
+    assert {k: st[k] for k in ("needs", "mood", "worst_need")} == {
+        "needs": {"historia": 100, "joc": 100, "foto": 100}, "mood": "trist", "worst_need": "historia"}
+    assert st["evolution"]["form"] == "ruquet" and st["evolution"]["xp_total"] == 0
     r = c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]}).json()
     assert r["state"]["needs"]["historia"] < 5 and r["state"]["needs"]["joc"] == 100
     r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": -1}).json()
@@ -248,3 +253,102 @@ def test_no_story_and_bad_input(api):
     assert place(c, user="Ningú")["kind"] == "no_user"
     assert c.post("/assistant/enruc/place", json={"user": "Laia Vilaseca", "vegueria": "Penedès",
                                                   "figura": "drac"}).status_code == 422
+
+
+# ---- slice 3: evolution, idle behaviour, developer tools ---------------------------------- #
+def test_evolution_phases_and_style():
+    """15 gegant stories -> Ruc gegant (150 XP); savi at 500; style = dominant figurine."""
+    evo, forms = enruc.new_evo(), []
+    for _ in range(50):
+        evo, ev = enruc.gain_xp(evo, "gegant", enruc.XP_STORY)
+        if ev:
+            forms.append(ev)
+    assert forms == ["gegant", "gegant_savi"]
+    assert enruc.form_label("gegant_savi") == "Ruc gegant savi"
+    # Mixed: castellers lead when the threshold is crossed -> Ruc casteller, kept on a later tie.
+    evo = {"xp": {"casteller": 80, "gegant": 60, "llibre": 0}, "style": None}
+    evo, ev = enruc.gain_xp(evo, "llibre", 10)
+    assert ev == "casteller" and enruc.evolution_state(evo)["next_xp"] == 500
+    assert enruc.dominant({"casteller": 5, "gegant": 5, "llibre": 0}, "gegant") == "gegant"
+    # Negative XP (dev) can bring him back to Ruquet.
+    evo, ev = enruc.gain_xp(evo, "casteller", -100)
+    assert ev == "ruquet" and evo["style"] is None
+
+
+def test_idle_behaviour_fits_mood_and_stops_nagging():
+    """Sad -> sad animation; a mood change is announced; after MAX_REMARKS he only dozes."""
+    sad = {"historia": 90, "joc": 10, "foto": 10}
+    b = enruc.idle_behaviour(sad, "timer", 0, key="a")
+    assert b["anim"] in enruc.IDLE_ANIMS["trist"] and b["say"]
+    m = enruc.idle_behaviour(sad, "mood", 0, key="a")
+    assert m["say"].startswith(enruc.MOOD_CHANGE_LINES["trist"]) and enruc.NEED_LINES["historia"] in m["say"]
+    assert enruc.idle_behaviour(sad, "timer", enruc.MAX_REMARKS, key="a") == {"say": "", "anim": "sleep"}
+    happy = {"historia": 0, "joc": 0, "foto": 0}
+    assert enruc.idle_behaviour(happy, "timer", 0, key="b")["say"] in enruc.IDLE_LINES["content"]
+
+
+def test_story_and_answer_give_xp_to_the_story_figurine(api):
+    c, d, ids = api
+    r = c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]}).json()
+    assert r["state"]["evolution"]["xp_total"] == enruc.XP_STORY and r["evolved"] is None
+    r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": -1}).json()
+    xp = r["state"]["evolution"]["xp"]
+    assert sum(xp.values()) == enruc.XP_STORY + enruc.XP_ANSWER and max(xp, key=xp.get) == "casteller"
+
+
+def test_idle_endpoint(api):
+    c, _, _ = api
+    r = c.post("/assistant/enruc/idle", json={"user": "Laia Vilaseca", "reason": "timer"}).json()
+    assert r["state"]["mood"] == "trist" and r["anim"]
+    assert c.post("/assistant/enruc/idle", json={"user": "Nobody"}).status_code == 404
+
+
+def test_dev_tools_are_off_by_default_and_force_state(api, monkeypatch):
+    import main
+    c, d, ids = api
+    monkeypatch.setattr(enruc, "ACTIVE_NEEDS", enruc.NEEDS)   # foto on for this test
+    dev = lambda **kw: c.post("/assistant/enruc/dev", json={"user": "Laia Vilaseca", **kw})
+    assert dev(action="feed").status_code == 403
+    monkeypatch.setattr(main, "ENRUC_DEV", True)
+    assert dev(action="feed").json()["state"]["mood"] == "content"
+    st = dev(action="travel", seconds=int(enruc.FILL_S["joc"] * 0.6)).json()["state"]
+    assert 55 <= min(st["needs"].values()) and max(st["needs"].values()) <= 65 and st["mood"] == "normal"
+    st = dev(action="starve", need="foto").json()["state"]
+    assert st["needs"]["foto"] == 100 and st["mood"] == "trist"
+    # A real photo after the travel still feeds foto.
+    kid = d.users.find_one({"name": "Laia Vilaseca"})["_id"]
+    r = c.post("/images", json={"user_id": str(kid), "data_base64": "x", "lat": 41.1, "lon": 1.2,
+                                "vegueria_id": ids["camp"]})
+    assert r.status_code == 201, r.text
+    assert c.get("/assistant/enruc/Laia Vilaseca").json()["state"]["needs"]["foto"] < 5
+    r = dev(action="xp", figura="gegant", amount=150).json()
+    assert r["evolved"]["form"] == "gegant" and r["state"]["evolution"]["label"] == "Ruc gegant"
+    r = dev(action="xp", figura="gegant", amount=400).json()
+    assert r["evolved"]["form"] == "gegant_savi"
+    assert dev(action="reset").json()["state"]["evolution"]["form"] == "ruquet"
+    assert dev(action="xp").status_code == 422 and dev(action="feed", need="x").status_code == 422
+
+
+# ---- enruc_lines.txt: editable texts, kid-safe ------------------------------------------- #
+def test_lines_file_is_loaded_and_bad_files_are_reported(tmp_path):
+    """Sections -> variants, comments and blanks skipped; an empty section or stray line fails."""
+    f = tmp_path / "l.txt"
+    f.write_text("# c\n[a.b]  # one line\nx {kid}\n\n# c\ny \n", encoding="utf-8")
+    assert enruc.load_lines(f) == {"a.b": ["x {kid}", "y "]}
+    for bad in ("[a]\n[b]\nx\n", "stray\n"):
+        f.write_text(bad, encoding="utf-8")
+        with pytest.raises(ValueError):
+            enruc.load_lines(f)
+
+
+def test_lines_are_kid_safe():
+    """No photos of the child, no guilt about his feelings, and no foto request while foto is off."""
+    lines = [l for v in enruc._L.values() for l in v]
+    for l in lines:
+        low = l.lower()
+        for bad in ("foto teva", "foto de tu", "selfie", "fa cas", "sol.", "trist", "snif", "m'avorr", "bueno"):
+            assert bad not in low, f"{bad!r} in {l!r}"
+    assert "foto" not in enruc.ACTIVE_NEEDS
+    worst = {"historia": 100, "joc": 100}
+    for k in range(30):
+        assert "foto" not in enruc.idle_behaviour(worst, "timer", 0, key=str(k))["say"]

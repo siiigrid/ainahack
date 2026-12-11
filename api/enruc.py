@@ -19,8 +19,16 @@ A need grows linearly with the time since it was last fed (FILL_S). Enruc's mood
 worst need: content (< 50), normal (< 80), trist (>= 80). Nothing runs in the background and no
 level is stored: levels are a pure function of timestamps already in Mongo.
 
-Not yet (USERXP.md, later slices): level / XP and accessories (§3, §5), regression and the
-time-travel demo control, conquest per cell with celebration (§4), trip hints (§7).
+Slice 3 — evolution and autonomy (USERXP.md §3):
+    XP per figurine: a story heard +10, an answer +5, both to the figurine of the story's culture.
+    Phases by total XP: Ruquet (0) -> Ruc <style> (150) -> Ruc <style> savi (500). The style is
+    the figurine with most XP, chosen each time he reaches a new phase (ties keep the current).
+    Idle behaviour: when the kid does nothing for a while, the phone asks idle_behaviour() for a
+    remark + an animation fitting his mood; after a few unanswered remarks he just dozes.
+    Developer mode (main.py /assistant/enruc/dev, env ENRUC_DEV=1) forces state for testing.
+
+Not yet (USERXP.md, later slices): accessories (§5), regression with a conquest floor, conquest
+per cell with celebration (§4), trip hints (§7).
 
 Questions are never generated: each is a sentence of the reviewed story the kid just heard, with
 the place or year blanked out (USERXP.md §11 plans one ALIA-drafted, human-reviewed question per
@@ -34,6 +42,7 @@ No Mongo here (main.py loads the data): everything is pure and tested offline.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import random
 import re
 from dataclasses import asdict, dataclass
@@ -55,6 +64,11 @@ MAX_SENTENCE = 240       # longer story sentences are not used as questions (too
 # change is visible in a demo; for real families this would be about a day (USERXP.md §13: a fast
 # pace is too much pressure for 6-8 years). Override per need: ENRUC_FILL_HISTORIA_S, ...
 NEEDS = ("historia", "joc", "foto")
+# Needs that count for his mood and are shown. "foto" is off until the app can take photos: an
+# unfeedable need would make him sad for ever and ask for something the kid can't do. Turn it on
+# with ENRUC_NEEDS=historia,joc,foto.
+ACTIVE_NEEDS = tuple(n for n in NEEDS
+                     if n in os.getenv("ENRUC_NEEDS", "historia,joc").replace(" ", "").split(","))
 FILL_S = {n: float(os.getenv(f"ENRUC_FILL_{n.upper()}_S", "600")) for n in NEEDS}
 
 # Figurines (vision slugs, VISION.md event contract) -> story culture type and how Enruc names them.
@@ -65,30 +79,52 @@ FIGURES = {
 }
 
 # --------------------------------------------------------------------------- #
-# Enruc's lines (Catalan, short, read aloud by Matxa). Variants are picked with a seeded RNG.
+# Enruc's lines (Catalan, short, read aloud by Matxa): edited in enruc_lines.txt, not here.
+# Variants are picked with a seeded RNG.
 # --------------------------------------------------------------------------- #
-HELLO = "Hola {kid}! Sóc l'Enruc, el teu ruc. Posa una figura al mapa i t'explicaré una història!"
-NEED_LINES = {   # what Enruc asks for when he is not content (his worst need)
-    "historia": "Tinc moltes ganes d'explicar-te una història! Posa una figura al mapa.",
-    "joc": "Juguem? Escolta una història i et faré una pregunta!",
-    "foto": "Fa molt que no veig cap foto teva... Quan surtis, fes-ne una i ensenya-me-la!",
-}
-MOOD_HELLO = {"normal": "", "trist": "Estic una mica trist... "}
-HELLO_ANON = "Hola! Sóc l'Enruc, el teu ruc. Encara no sé qui ets: entra amb el teu nom i juguem."
-ANNOUNCE = "Has posat {fig} {a_veg}!"
-STORY_NEW = ["Ohhh... ara me'n recordo d'una història. Escolta!",
-             "Mmm... això em porta records. T'explico una història!"]
-STORY_RETELL = "Recordes «{title}»? T'agrada tant que te la torno a explicar!"
-STORY_NONE = "Mmm, encara no sé cap història {stories} {de_veg}. Prova amb una altra figura!"
-QUESTION = "Ara una pregunta! Et vaig dir que {sentence}. {ask} {opts}?"
-QUIZ_ASK = {"lloc": "A quin lloc era?", "any": "Quin any era?"}
-HEARD_NO_QUESTION = "I així va ser! T'ha agradat?"
-CORRECT = ["Iii-haaa! Molt bé! Era {ans}!", "Iii-haaa! Ho has encertat: {ans}! Quina memòria!"]
-WRONG = ["Bueno... tal. Era {ans}. La pròxima segur que l'encertes!",
-         "Bueno... tal. No era aquesta: era {ans}. Ja la saps per a la pròxima!"]
-DONT_KNOW_LINES = ["Cap problema! Era {ans}. Ara ja ho saps!",
-                   "No passa res, a mi també se m'obliden les coses. Era {ans}!"]
-NO_QUIZ = "Ara no t'he fet cap pregunta. Posa una figura al mapa i t'explico una història!"
+LINES_FILE = Path(__file__).with_name("enruc_lines.txt")
+
+
+def load_lines(path: Path = LINES_FILE) -> dict[str, list[str]]:
+    """
+    Parse enruc_lines.txt: {section: [variant, ...]}. Lines before the first section, blank
+    lines and # comments are skipped; trailing spaces are kept out except a deliberate single
+    trailing space (lines that another line is appended to).
+    """
+    out: dict[str, list[str]] = {}
+    sec = None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if raw.startswith("["):
+            sec = raw[1:raw.index("]")].strip()
+            out[sec] = []
+            continue
+        if sec is None:
+            raise ValueError(f"{path.name}: line outside a [section]: {raw!r}")
+        out[sec].append(raw.rstrip() + (" " if raw.endswith(" ") else ""))
+    empty = [k for k, v in out.items() if not v]
+    if empty:
+        raise ValueError(f"{path.name}: sections without lines: {empty}")
+    return out
+
+
+_L = load_lines()
+HELLO = _L["hello"][0]
+NEED_LINES = {n: _L[f"need.{n}"][0] for n in NEEDS}   # what he would like (his worst need)
+MOOD_HELLO = {"normal": "", "trist": _L["mood_hello.trist"][0]}
+HELLO_ANON = _L["hello.anon"][0]
+ANNOUNCE = _L["announce"][0]
+STORY_NEW = _L["story.new"]
+STORY_RETELL = _L["story.retell"][0]
+STORY_NONE = _L["story.none"][0]
+QUESTION = _L["question"][0]
+QUIZ_ASK = {"lloc": _L["question.ask.lloc"][0], "any": _L["question.ask.any"][0]}
+HEARD_NO_QUESTION = _L["heard.no_question"][0]
+CORRECT = _L["answer.correct"]
+WRONG = _L["answer.wrong"]
+DONT_KNOW_LINES = _L["answer.dont_know"]
+NO_QUIZ = _L["answer.no_question"][0]
 LETTERS = "ABC"
 
 
@@ -146,7 +182,7 @@ def need_levels(last_fed: dict[str, Optional[datetime]], now: datetime,
     (main.py makes them all tz-aware UTC).
     """
     out = {}
-    for n in NEEDS:
+    for n in ACTIVE_NEEDS:
         t = last_fed.get(n)
         frac = 1.0 if t is None else max(0.0, (now - t).total_seconds()) / fill_s[n]
         out[n] = int(round(100 * min(1.0, frac)))
@@ -161,7 +197,7 @@ def mood(levels: dict[str, int]) -> str:
 
 def worst_need(levels: dict[str, int]) -> str:
     """The most urgent need (ties broken in NEEDS order: historia, joc, foto)."""
-    return max(NEEDS, key=lambda n: (levels[n], -NEEDS.index(n)))
+    return max(levels, key=lambda n: (levels[n], -NEEDS.index(n)))
 
 
 def state(levels: dict[str, int]) -> dict:
@@ -175,6 +211,108 @@ def hello_line(kid: str, levels: dict[str, int]) -> str:
     if m == "content":
         return HELLO.format(kid=kid)
     return f"Hola {kid}! {MOOD_HELLO[m]}{NEED_LINES[worst_need(levels)]}"
+
+
+# --------------------------------------------------------------------------- #
+# Evolution (slice 3, USERXP.md §3): XP per figurine, phases, style
+# --------------------------------------------------------------------------- #
+XP_STORY = 10            # a story heard to the end (USERXP.md §3 table)
+XP_ANSWER = 5            # an answer to his question
+PHASE_XP = (0, 150, 500)  # total XP to reach phase 0 (Ruquet), 1 (Ruc <style>), 2 (... savi)
+CULTURE_FIG = {f["culture"]: k for k, f in FIGURES.items()}   # "Gegants" -> "gegant"
+STYLE_LABEL = {"casteller": "Ruc casteller", "gegant": "Ruc gegant", "llibre": "Ruc del llibre"}
+EVOLVE_LINE = _L["evolve"][0]
+
+
+def new_evo() -> dict:
+    """Evolution state of a new Enruc: no XP, no style yet (Ruquet)."""
+    return {"xp": {f: 0 for f in FIGURES}, "style": None}
+
+
+def phase_of(total: int) -> int:
+    """0 Ruquet, 1 Ruc <style>, 2 Ruc <style> savi, from the total XP."""
+    return sum(total >= t for t in PHASE_XP[1:])
+
+
+def dominant(xp: dict[str, int], current: Optional[str]) -> str:
+    """Figurine with most XP; a tie with the current style keeps it (USERXP.md §3)."""
+    best = max(xp.values())
+    if current and xp.get(current, 0) == best:
+        return current
+    return next(f for f in FIGURES if xp[f] == best)      # FIGURES order breaks other ties
+
+
+def form_of(evo: dict) -> str:
+    """Art/look id: 'ruquet', 'gegant', 'gegant_savi', ... (vision/assets/enruc_<form>*.png)."""
+    ph = phase_of(sum(evo["xp"].values()))
+    if ph == 0 or not evo.get("style"):
+        return "ruquet"
+    return evo["style"] + ("_savi" if ph == 2 else "")
+
+
+def form_label(form: str) -> str:
+    """'gegant_savi' -> 'Ruc gegant savi', 'ruquet' -> 'Ruquet'."""
+    if form == "ruquet":
+        return "Ruquet"
+    style, _, savi = form.partition("_")
+    return STYLE_LABEL[style] + (" savi" if savi else "")
+
+
+def gain_xp(evo: dict, figura: str, amount: int) -> tuple[dict, Optional[str]]:
+    """
+    Add XP to one figurine. When the total crosses a phase threshold the style is chosen again
+    (dominant figurine). Returns (new evo, new form if he evolved else None). Pure: copies evo.
+    """
+    xp = dict(evo["xp"])
+    old_form, old_phase = form_of(evo), phase_of(sum(xp.values()))
+    xp[figura] = max(0, xp.get(figura, 0) + amount)
+    out = {"xp": xp, "style": evo.get("style")}
+    if phase_of(sum(xp.values())) != old_phase:
+        out["style"] = dominant(xp, out["style"]) if phase_of(sum(xp.values())) > 0 else None
+    new_form = form_of(out)
+    return out, (new_form if new_form != old_form else None)
+
+
+def evolution_state(evo: dict) -> dict:
+    """JSON view: form + label, XP per figurine, total, phase and XP of the next phase."""
+    total = sum(evo["xp"].values())
+    ph = phase_of(total)
+    form = form_of(evo)
+    return {"form": form, "label": form_label(form), "phase": ph, "style": evo.get("style"),
+            "xp": evo["xp"], "xp_total": total,
+            "next_xp": PHASE_XP[ph + 1] if ph + 1 < len(PHASE_XP) else None}
+
+
+# --------------------------------------------------------------------------- #
+# Autonomy (slice 3): what Enruc does on his own when the kid does nothing
+#
+# The phone decides WHEN (a timer after some idle time, or right after his mood changes); this
+# decides WHAT, from his state. Lines are playful, never facts (facts only come from stories).
+# --------------------------------------------------------------------------- #
+IDLE_LINES = {m: _L[f"idle.{m}"] for m in ("content", "normal", "trist")}
+IDLE_ANIMS = {"content": ["hop", "look", "wiggle"], "normal": ["look", "sigh"], "trist": ["sigh", "yawn"]}
+MOOD_CHANGE_LINES = {m: _L[f"mood_change.{m}"][0] for m in ("content", "normal", "trist")}
+MAX_REMARKS = 3          # unanswered idle remarks before he only dozes (no nagging)
+
+
+def idle_behaviour(levels: dict[str, int], reason: str, remarks: int, key: str) -> dict:
+    """
+    One spontaneous behaviour -> {"say": str ("" = just animate), "anim": str}.
+
+    reason:  "timer" (kid idle for a while) or "mood" (his mood just changed).
+    remarks: how many idle remarks he already made since the kid last did something.
+    Not content -> half the remarks ask for his worst need. After MAX_REMARKS: doze silently.
+    """
+    m = mood(levels)
+    rng = random.Random(f"{SEED}:idle:{key}")
+    if reason == "mood":
+        say = MOOD_CHANGE_LINES[m] + (NEED_LINES[worst_need(levels)] if m == "trist" else "")
+        return {"say": say, "anim": "hop" if m == "content" else "sigh"}
+    if remarks >= MAX_REMARKS:
+        return {"say": "", "anim": "sleep"}
+    if m != "content" and rng.random() < 0.5:
+        return {"say": NEED_LINES[worst_need(levels)], "anim": rng.choice(IDLE_ANIMS[m])}
+    return {"say": rng.choice(IDLE_LINES[m]), "anim": rng.choice(IDLE_ANIMS[m])}
 
 
 # --------------------------------------------------------------------------- #

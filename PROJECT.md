@@ -161,10 +161,20 @@ again); keyword fallback alone 64 % on held-out. CatDecide p50 0.35 s / p95 0.5 
 p50 1.6 s (max 3.8 s); TTS 0.7 s; Whisper 0.5 s. The sets are small and written by us, not by
 children: re-run the eval on real utterances from `api/runs/*_assistant/decisions.jsonl`.
 
-**Stories read aloud (conquered vegueries).** The 24 stories from the `sigrid` branch
-(`data/cultura/histories.json`: 8 vegueries × castellers/gegants/folklore, written by ALIA-40B
-from archive facts) are loaded into `stories` by `api/ingest_stories.py` (folklore →
-`Histories`; idempotent; `--warm` pre-synthesises the audio). On the phone page, when the
+**Stories read aloud (conquered vegueries).** Stories come from sigrid's archive facts
+(`sigrid` branch, `data/cultura/<vegueria>/<tema>/curiositats.json`), written by ALIA-40B, and
+**only stories that pass a review against their own facts reach Mongo**:
+1. `api/generate_stories.py` (sigrid's prompt rules + checker): ALIA retells 4–6 facts of a
+   random, theme-filtered sample; free-form stories invented details in every pilot.
+2. `api/review_stories.py`: every story (sigrid's 24 + variants) is read against its facts by an
+   independent reviewer (Claude, offline QA); it may only *delete* unsupported sentences, never
+   rewrite. 2026-12-11: 137 reviewed → 59 kept (12 ok, 47 after deletions; 78 rejected, incl.
+   most of sigrid's 24). Main errors: facts mixed (colla/place/year of another fact), facts
+   without a subject credited to a nearby colla, invented "Sabies que…" lines.
+3. `api/ingest_stories.py --reset --warm all` loads `data/cultura/histories_revisades.json`
+   (folklore → `Histories`) and pre-synthesises the audio. Castellers: 1–5 stories per vegueria
+   (Terres de l'Ebre has 1: its castellers data is thin). Gaps: Alt Pirineu gegants, Barcelona
+   and Ponent folklore have none yet. On the phone page, when the
 stable pointed vegueria is one the logged-in kid has conquered, it calls
 `GET /users/{id}/story?vegueria_id=..&culture_type=Castellers` (random story of the pair, or
 `story: null` if not conquered) and plays `GET /stories/{id}/audio` (Matxa WAV, cached on disk
@@ -226,9 +236,33 @@ per need with a bar showing how full he is.
   his hello asks for that need). Levels are computed from timestamps already in Mongo when read,
   so nothing runs in the background. Every Enruc reply carries `state`; the page also polls.
 
-Next slices (`USERXP.md`), each on its own: level/XP and accessories that depend on what the kid
-does (§3, §5); regression and the "time travel" demo control (§3, §10); conquest per cell with
-`figura` and celebration (§4); trip hints from the curated sites (§7).
+**Slice 3 (done): he evolves and has a life of his own.**
+- Evolution (`USERXP.md` §3): XP per figurine, +10 for a story heard, +5 for an answer, to the
+  figurine of that story. Ruquet → at 150 XP *Ruc casteller / gegant / del llibre* (the figurine
+  with most XP) → at 500 XP *… savi*. He announces it with a flash. Art per form drops into
+  `vision/assets/` (`enruc_<form>_<mood>.png`, `enruc_<form>.png`, e.g. `enruc_gegant_savi.png`);
+  until then the 🫏 placeholder wears a badge (🧣 👑 📚, 🎓 for savi). XP chip above the needs.
+- Autonomy: after 40–70 s with nothing happening (and never while he talks, a story plays or a
+  question is open) he does something on his own: a hop, looking around, a remark, or asks for his
+  worst need (`POST /assistant/enruc/idle`, lines in `api/enruc.py`, never facts). He reacts when
+  his mood changes, and after 3 unanswered remarks he dozes (💤) until the kid acts. Tapping him
+  makes him hop.
+- Developer mode: `&dev=1` on the phone page shows a 🛠 panel: time travel (+10 min / +1 h /
+  +1 day), feed or starve each need, ± XP per figurine (evolves like the real thing), reset his
+  Enruc, trigger a behaviour or a mood reaction, idle every 8 s. It writes the database on
+  purpose, through `POST /assistant/enruc/dev`, which answers 403 unless the data API runs with
+  `ENRUC_DEV=1`. Never on at a public event.
+
+**Editable texts (no code).**
+- Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; aim for
+  under 50 words). After editing, from `api/`: `../.venv/bin/python ingest_stories.py` (add
+  `--warm all` to pre-record the audio). The first short versions only cut words from the
+  reviewed stories; the long originals stay in `histories_revisades.json`.
+- Enruc's lines: `api/enruc_lines.txt`, then restart the data API. No guilt, no photos of the child.
+- The 📷 need is off until the app can take photos (`ENRUC_NEEDS=historia,joc,foto` turns it on).
+
+Next slices (`USERXP.md`), each on its own: accessories (§5); regression with a conquest floor
+(§3); conquest per cell with `figura` and celebration (§4); trip hints from the curated sites (§7).
 
 ## 7. Content cards
 

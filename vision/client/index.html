@@ -37,6 +37,12 @@
              enruc_<mood>.png or enruc.png, else the 🫏 placeholder), with state icons above him:
              mood face + 📖 listen to him / 🎲 play / 📷 photos. Ignored needs grow with time and
              make him sad (grey, slumped, a tear). The state comes with every Enruc reply + a poll.
+             Slice 3: he evolves (XP per figurine: Ruquet -> Ruc gegant -> Ruc gegant savi, ...),
+             and he has a life of his own: after ~40-70 s with nothing happening he does something
+             (hop, look around, a remark, asks for his worst need) via /enruc/idle, reacts when
+             his mood changes, and dozes (💤) after 3 unanswered remarks. &dev=1 shows a 🛠
+             developer panel (time travel, feed/starve, XP, reset, behave now; the data API must
+             run with ENRUC_DEV=1).
              Display/audio only: never touches the /ws/events contract.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
@@ -128,6 +134,45 @@
   #enruc-quiz button.right { background: #4caf50; color: #fff; }
   #enruc-quiz button.wrong { background: #e53935; color: #fff; }
   body.enruc #name { bottom: auto; top: 118px; font-size: 26px; }   /* the bottom belongs to Enruc */
+  /* Slice 3. Evolution: placeholder badge per form (until its PNG exists) + size per phase; the
+     XP chip under the need icons. Spontaneous animations go on the art (#enruc-art), not on
+     #enruc-body, so they don't fight the mood transform. */
+  #enruc-art { position: absolute; inset: 0; transform-origin: 70% 100%; }
+  #enruc-badge { position: absolute; left: 18%; top: 2%; font-size: calc(var(--ruc) * .26);
+                 filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  #enruc.ph0 #enruc-art { scale: .78; } #enruc.ph2 #enruc-art { scale: 1.08; }
+  #enruc-xp { position: absolute; right: 6px; bottom: calc(100% + 50px); padding: 2px 7px; border-radius: 9px;
+              background: rgba(0,0,0,.6); font-size: 12px; white-space: nowrap; }
+  #enruc-xp i { display: inline-block; vertical-align: middle; width: 46px; height: 5px; margin-left: 5px;
+                border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
+  #enruc-xp b { display: block; height: 100%; background: #ffd54f; }
+  #enruc.anim-hop #enruc-art { animation: hop .45s ease-out 2; }
+  #enruc.anim-look #enruc-art { animation: look 1.6s ease-in-out; }
+  #enruc.anim-wiggle #enruc-art { animation: wiggle .25s ease-in-out 5 alternate; }
+  #enruc.anim-sigh #enruc-art { animation: sigh 2s ease-in-out; }
+  #enruc.anim-yawn #enruc-art { animation: yawn 1.8s ease-in-out; }
+  #enruc.evolving #enruc-art { animation: evolve 2.6s ease-in-out; }
+  @keyframes hop { 50% { translate: 0 -22% } }
+  @keyframes look { 30% { rotate: -9deg } 70% { rotate: 7deg } }
+  @keyframes wiggle { to { rotate: 6deg } }
+  @keyframes sigh { 50% { translate: 0 6%; scale: 1 .94 } }
+  @keyframes yawn { 50% { scale: 1.06 1.12 } }
+  @keyframes evolve { 0% { filter: brightness(1) } 40% { filter: brightness(3) drop-shadow(0 0 30px #fff); rotate: 360deg }
+                      100% { filter: brightness(1) } }
+  #enruc-zzz { position: absolute; left: 10%; top: 0; font-size: calc(var(--ruc) * .2); display: none;
+               animation: zzz 2s ease-in-out infinite; }
+  #enruc.sleep #enruc-zzz { display: block; }
+  #enruc.sleep #enruc-art { scale: 1 .94; translate: 0 5%; }
+  @keyframes zzz { 50% { translate: 0 -12px; opacity: .5 } }
+  /* Developer panel (&dev=1). */
+  #devbtn { position: fixed; left: 8px; top: 160px; z-index: 6; font-size: 20px; border: 0; border-radius: 10px;
+            background: rgba(0,0,0,.6); padding: 4px 8px; display: none; }
+  #devpanel { position: fixed; left: 8px; top: 196px; z-index: 6; width: min(78vw, 330px); max-height: 52vh;
+              overflow: auto; background: rgba(20,20,20,.92); border-radius: 10px; padding: 8px; font-size: 13px;
+              display: none; }
+  #devpanel h4 { margin: 6px 0 3px; font-size: 12px; opacity: .7; }
+  #devpanel button { margin: 2px; padding: 6px 8px; font-size: 13px; border: 0; border-radius: 7px; background: #eee; color: #111; }
+  #devpanel pre { white-space: pre-wrap; font-size: 11px; margin: 6px 0 0; opacity: .85; }
 </style>
 </head>
 <body>
@@ -143,7 +188,8 @@
 <div id="bar"></div>
 <button id="mic" aria-label="Micròfon">🎤</button>
 <div id="caption"></div>
-<div id="enruc"><div id="enruc-needs"></div><div id="enruc-body"><img id="enruc-img" alt=""><span id="enruc-emoji">🫏</span><span id="enruc-tear">💧</span></div></div>
+<div id="enruc"><div id="enruc-xp"></div><div id="enruc-needs"></div><div id="enruc-body"><div id="enruc-art"><img id="enruc-img" alt=""><span id="enruc-emoji">🫏</span><span id="enruc-badge"></span></div><span id="enruc-tear">💧</span><span id="enruc-zzz">💤</span></div></div>
+<button id="devbtn">🛠</button><div id="devpanel"></div>
 <div id="enruc-left"><div id="enruc-bubble"></div><div id="enruc-quiz"></div></div>
 
 <script>
@@ -709,7 +755,9 @@ async function onVegueriaChange(vegName, fig) {
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     if (seq !== narrSeq) return;
     if (!j.conquered) { narrVeg = null; showStoryCaption(`🔒 Conquereix ${vegName} per escoltar una història`); return; }
-    if (!j.story) { narrVeg = null; return; }
+    if (!j.story) {   // conquered, but no reviewed story for this pair yet: say so, don't stay silent
+      narrVeg = null; showStoryCaption(`Encara no tinc cap història de castells de ${vegName}`); return;
+    }
     showStoryCaption(`⏳ ${j.story.title}`);
     const blob = await fetch(API + j.story.audio_url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
     if (seq !== narrSeq) return;
@@ -754,31 +802,50 @@ function enrucSay(html) {
 }
 
 /**
- * Art for a mood: /assets/enruc_<mood>.png, else /assets/enruc.png, else the 🫏 placeholder.
- * Drop the PNGs in vision/assets/ and reload: no code change. Missing files are remembered.
+ * Art for a form + mood, first that exists in vision/assets/: enruc_<form>_<mood>.png,
+ * enruc_<form>.png, enruc_<mood>.png, enruc.png; else the 🫏 placeholder with a badge per form.
+ * form = ruquet | casteller | gegant | llibre | <style>_savi. Drop PNGs and reload: no code change.
  */
 let enrucArtMood = null;
 const enrucMissing = new Set();
-function enrucArt(mood) {
-  if (mood === enrucArtMood) return;
-  enrucArtMood = mood;
-  const tries = [`/assets/enruc_${mood}.png`, "/assets/enruc.png"].filter(u => !enrucMissing.has(u));
+const FORM_BADGE = { ruquet: "", casteller: "🧣", gegant: "👑", llibre: "📚",
+                     casteller_savi: "🧣🎓", gegant_savi: "👑🎓", llibre_savi: "📚🎓" };
+function enrucArt(mood, form = "ruquet") {
+  const id = form + "|" + mood;
+  if (id === enrucArtMood) return;
+  enrucArtMood = id;
+  const tries = [`/assets/enruc_${form}_${mood}.png`, `/assets/enruc_${form}.png`, `/assets/enruc_${mood}.png`,
+                 "/assets/enruc.png"].filter(u => !enrucMissing.has(u));
+  const badge = document.getElementById("enruc-badge");
   const next = () => {
     const u = tries.shift();
-    if (!u) { enrucImg.style.display = "none"; enrucEmoji.style.display = "block"; return; }
-    enrucImg.onload = () => { if (enrucArtMood === mood) { enrucImg.style.display = "block"; enrucEmoji.style.display = "none"; } };
+    if (!u) { enrucImg.style.display = "none"; enrucEmoji.style.display = "block"; badge.textContent = FORM_BADGE[form] || ""; return; }
+    enrucImg.onload = () => { if (enrucArtMood === id) { enrucImg.style.display = "block"; enrucEmoji.style.display = "none";
+                                                         badge.textContent = u.includes(form) ? "" : FORM_BADGE[form] || ""; } };
     enrucImg.onerror = () => { enrucMissing.add(u); next(); };
     enrucImg.src = u;
   };
   next();
 }
-/** Redraw Enruc's state ({needs, mood, worst_need}): mood look + one icon per need. */
+/**
+ * Redraw Enruc's state ({needs, mood, worst_need, evolution}): mood look, form, XP chip, one
+ * icon per need. A mood change (after the first render) makes him react on his own.
+ */
+let enrucMood = null, enrucState = null;
 function enrucRender(st) {
   if (!st || !st.needs) return;
+  enrucState = st;
   enrucEl.style.display = "block";
-  enrucEl.classList.remove("content", "normal", "trist");
+  enrucEl.classList.remove("content", "normal", "trist", "ph0", "ph1", "ph2");
   enrucEl.classList.add(st.mood);
-  enrucArt(st.mood);
+  const ev = st.evolution || { form: "ruquet", label: "Ruquet", phase: 0, xp_total: 0, next_xp: 150 };
+  enrucEl.classList.add("ph" + ev.phase);
+  enrucArt(st.mood, ev.form);
+  const pct = ev.next_xp ? Math.min(100, Math.round(100 * ev.xp_total / ev.next_xp)) : 100;
+  document.getElementById("enruc-xp").innerHTML =
+    `${esc(ev.label)} · ${ev.xp_total}${ev.next_xp ? "/" + ev.next_xp : ""} XP<i><b style="width:${pct}%"></b></i>`;
+  if (enrucMood && st.mood !== enrucMood) enrucIdle("mood");     // he notices he feels different
+  enrucMood = st.mood;
   // Bars show how FULL he is (100 - need): green >= 50, amber >= 20, red below.
   enrucNeeds.innerHTML = `<div>${MOOD_FACE[st.mood] || "🙂"}</div>` + Object.entries(st.needs).map(([k, v]) => {
     const full = 100 - v, col = full >= 50 ? "#4caf50" : full >= 20 ? "#ffb300" : "#e53935";
@@ -845,6 +912,7 @@ async function enrucHello() {
 async function enrucPlace(vegName, fig) {
   const pair = vegName + "|" + fig;
   if (pair === narrVeg) return;              // same pair re-detected while its story plays
+  enrucActive();
   stopStory();
   enrucQuizButtons(null);                    // a new placement drops an unanswered question
   if (!meId) return enrucHello();
@@ -868,6 +936,7 @@ async function enrucPlace(vegName, fig) {
     const h = await enrucPost("heard", { user: meId, story_id: j.story.id });
     if (seq !== narrSeq) return;
     enrucRender(h.state);
+    if (h.evolved && !(await enrucEvolve(h.evolved, seq))) return;   // he grows, then asks
     if (h.kind === "question") {
       enrucQuizButtons(h.quiz);
       enrucSay(`Ara una pregunta!<br><b>${esc(h.quiz.sentence)}</b>`);
@@ -884,6 +953,7 @@ async function enrucPlace(vegName, fig) {
 async function enrucAnswer(choice) {
   if (!enrucQuiz || !meId) return;
   stopStory();                        // stop Enruc mid-question if the kid already knows
+  enrucActive();
   enrucQuiz = null;                   // one answer per question (no double taps)
   const seq = narrSeq;
   const bs = [...enrucQuizEl.querySelectorAll("button")];
@@ -896,7 +966,7 @@ async function enrucAnswer(choice) {
       if (j.kind === "wrong") bs.find(b => +b.dataset.choice === j.choice)?.classList.add("wrong");
     }
     setTimeout(() => { if (!enrucQuiz) enrucQuizButtons(null); }, 4000);
-    await enrucSpeak(j.say, seq);
+    if (await enrucSpeak(j.say, seq) && j.evolved) await enrucEvolve(j.evolved, seq);
   } catch (e) { console.warn("enruc answer", e); }
 }
 enrucBubble.addEventListener("click", stopStory);   // tap the bubble to make Enruc stop talking
@@ -904,6 +974,119 @@ if (ENRUC) setInterval(() => {
   if (meId && mode === "point") fetch(`${API}/assistant/enruc/${encodeURIComponent(meId)}`)
     .then(r => r.json()).then(st => enrucRender(st.state)).catch(() => {});
 }, ENRUC_POLL_MS);
+
+// ---- Slice 3: evolution playback, a life of his own, developer panel ----------------------
+/** He evolved ({form, label, say}): flash + spin, new look, he says it. Resolves like enrucSpeak. */
+async function enrucEvolve(ev, seq) {
+  enrucEl.classList.add("evolving");
+  setTimeout(() => enrucEl.classList.remove("evolving"), 2700);
+  enrucSay(`✨ <b>${esc(ev.label)}</b> ✨<br>${esc(ev.say)}`);
+  return enrucSpeak(ev.say, seq);
+}
+
+/*
+ * Autonomy. The phone decides WHEN, the server (/enruc/idle) decides WHAT from his state.
+ * - Idle timer: no kid activity for a random 40-70 s and he is not busy -> one behaviour.
+ * - Mood change seen in enrucRender -> he reacts at once ("Snif... em sento sol").
+ * - After MAX_REMARKS (server) unanswered remarks he only dozes (💤) until the kid acts.
+ * Busy = talking, a story playing, a question open, or a placement in progress: never interrupt.
+ */
+const IDLE_MIN_MS = 40000, IDLE_JITTER_MS = 30000;   // dev panel can shorten these
+let enrucLastAct = Date.now(), enrucRemarks = 0, enrucNextIdle = IDLE_MIN_MS + Math.random() * IDLE_JITTER_MS;
+let enrucIdleBusy = false, enrucFast = false;   // enrucFast: dev "idle every 8 s"
+const nextIdleMs = () => enrucFast ? 8000 : IDLE_MIN_MS + Math.random() * IDLE_JITTER_MS;
+/** The kid did something (placed a figurine, answered, tapped him): wake up, reset the timer. */
+function enrucActive() {
+  enrucLastAct = Date.now(); enrucRemarks = 0;
+  enrucNextIdle = nextIdleMs();
+  enrucEl.classList.remove("sleep");
+}
+function enrucBusy() { return enrucIdleBusy || !narr.paused || !!enrucQuiz || !!narrVeg; }
+/** Play one animation class for its duration. */
+function enrucAnim(name) {
+  if (!name || name === "sleep") { if (name) enrucEl.classList.add("sleep"); return; }
+  enrucEl.classList.add("anim-" + name);
+  setTimeout(() => enrucEl.classList.remove("anim-" + name), 2200);
+}
+/**
+ * Ask the server for a spontaneous behaviour and perform it (reason: "timer" | "mood").
+ * force (dev panel): even if busy or not aligned yet.
+ */
+async function enrucIdle(reason = "timer", force = false) {
+  if (!ENRUC || !meId || (!force && (mode !== "point" || enrucBusy()))) return;
+  enrucIdleBusy = true;
+  try {
+    const b = await enrucPost("idle", { user: meId, reason, remarks: enrucRemarks });
+    if (b.anim !== "sleep") enrucEl.classList.remove("sleep");
+    enrucAnim(b.anim);
+    if (b.say) {
+      enrucRemarks++;
+      enrucSay(esc(b.say));
+      stopStory(); await enrucSpeak(b.say, narrSeq);
+    }
+  } catch (e) { console.warn("enruc idle", e); }
+  finally {
+    enrucIdleBusy = false;
+    enrucLastAct = Date.now();      // next remark counts from now, not from the kid's last act
+    enrucNextIdle = nextIdleMs();
+  }
+}
+if (ENRUC) setInterval(() => { if (Date.now() - enrucLastAct > enrucNextIdle) enrucIdle("timer"); }, 3000);
+document.getElementById("enruc-body").style.pointerEvents = "auto";
+document.getElementById("enruc-body").addEventListener("click", () => {   // tap him: he reacts
+  enrucActive(); enrucAnim("hop");
+});
+
+/*
+ * Developer panel (&dev=1): forces his state through /enruc/dev (data API with ENRUC_DEV=1).
+ * Time travel ages every need; feed/starve set needs; XP buttons make him evolve; reset makes a
+ * fresh Ruquet; "Fes alguna cosa" / "Canvi d'humor" trigger his autonomy now.
+ */
+const DEV = QS.has("dev");
+if (ENRUC && DEV) {
+  const btn = document.getElementById("devbtn"), panel = document.getElementById("devpanel");
+  btn.style.display = "block";
+  btn.addEventListener("click", () => { panel.style.display = panel.style.display === "block" ? "none" : "block"; devShow(); });
+  const B = (label, fn) => `<button data-f="${fn}">${label}</button>`;
+  panel.innerHTML = `
+    <h4>⏩ Temps</h4>${B("+10 min", "travel:600")}${B("+1 h", "travel:3600")}${B("+1 dia", "travel:86400")}
+    <h4>🍽 Necessitats</h4>${B("Alimenta tot", "feed:all")}${B("📖 0", "feed:historia")}${B("🎲 0", "feed:joc")}${B("📷 0", "feed:foto")}
+      ${B("📖 100", "starve:historia")}${B("🎲 100", "starve:joc")}${B("📷 100", "starve:foto")}${B("Tot 100", "starve:all")}
+    <h4>⭐ XP</h4>${B("+50 castellers", "xp:casteller:50")}${B("+50 gegants", "xp:gegant:50")}${B("+50 llibre", "xp:llibre:50")}
+      ${B("+150 gegants", "xp:gegant:150")}${B("−50 gegants", "xp:gegant:-50")}
+    <h4>🫏 Comportament</h4>${B("Fes alguna cosa", "idle:timer")}${B("Canvi d'humor", "idle:mood")}
+      ${B("Hola", "hello")}${B("Idle cada 8 s", "fast")}${B("Reset Enruc", "reset")}
+    <pre id="devout"></pre>`;
+  const out = () => document.getElementById("devout");
+  async function devShow() {
+    try { const st = await fetch(`${API}/assistant/enruc/${encodeURIComponent(meId || "-")}`).then(r => r.json());
+          enrucRender(st.state); out().textContent = JSON.stringify(st.state, null, 1); } catch (e) { out().textContent = String(e); }
+  }
+  panel.addEventListener("click", async e => {
+    const f = e.target.dataset && e.target.dataset.f;
+    if (!f) return;
+    if (!meId) { out().textContent = "Cap nen: obre la pàgina amb ?user=..."; return; }
+    const [act, a1, a2] = f.split(":");
+    try {
+      if (act === "idle") { stopStory(); enrucQuizButtons(null); narrVeg = null;
+                            await enrucIdle(a1, true); return devShow(); }
+      if (act === "hello") { await enrucHello(); return devShow(); }
+      if (act === "fast") { enrucFast = !enrucFast; enrucNextIdle = nextIdleMs();
+                            out().textContent = enrucFast ? "Idle cada 8 s (torna-hi per desactivar)" : "Idle normal (40-70 s)"; return; }
+      const body = { user: meId, action: act };
+      if (act === "travel") body.seconds = +a1;
+      if (act === "feed" || act === "starve") body.need = a1;
+      if (act === "xp") { body.figura = a1; body.amount = +a2; }
+      const r = await fetch(`${API}/assistant/enruc/dev`, { method: "POST", headers: { "content-type": "application/json" },
+                                                            body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!r.ok) { out().textContent = `${r.status}: ${j.detail || ""}`; return; }
+      if (act === "reset") enrucMood = null;                 // a fresh Ruquet: no "mood change" reaction
+      enrucRender(j.state); out().textContent = JSON.stringify(j.state, null, 1);
+      if (j.evolved) { stopStory(); await enrucEvolve(j.evolved, narrSeq); }
+    } catch (err) { out().textContent = String(err); }
+  });
+}
 
 // ------------------------------------------------------------------------------------------
 // Main loop
@@ -1057,6 +1240,8 @@ micBtn.addEventListener("click", async () => {
   const mod = await micMod;
   if (!mod) return;
   mic = new mod.LiveMic({ audioContext: ac, captionEl: document.getElementById("caption"),
+                          // &micprobe=1: upload what the mic heard when it is switched off (debug)
+                          probeUrl: QS.has("micprobe") ? "/api/assistant/micprobe" : null,
                           onState: s => {
                             micBtn.className = s === "off" ? "" : s;
                             micBtn.textContent = s === "held" ? "🔇" : "🎤";   // muted while the app talks

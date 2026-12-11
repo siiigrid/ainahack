@@ -37,3 +37,6 @@ api/.env
 
 # Assistant logs (decisions, eval runs)
 api/runs/
+
+# Story JSONs with archive image links (the editable texts in data/cultura/stories/ ARE committed)
+data/cultura/*.json
