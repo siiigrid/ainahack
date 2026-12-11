@@ -174,7 +174,8 @@ Measured 2026-12-11: Matxa 6.4 s cold for a 68 s story (3 MB), 6 ms from the cac
 **Live mic captions (phone page).** The 🎤 button on the map page (`vision/client/mic.js`)
 shows what the child says, live, and does nothing else. Browser-side energy VAD (20 ms frames,
 adaptive noise floor, 700 ms of silence ends a segment, 10 s max, interim captions every 1.5 s)
-→ 16 kHz WAV → `/assistant/transcribe` → Whisper. Mic is paused while a story is narrated.
+→ 16 kHz WAV → `/assistant/transcribe` → Whisper. The mic keeps listening while Enruc or a story talks (echo cancellation keeps the app's voice
+out; not yet checked on a phone).
 Whisper **invents whole sentences on silence, noise or clicks** (measured), so the server
 refuses segments with < 250 ms of voiced audio and drops known invented phrases.
 Measured 2026-12-11 (`vision/eval_mic.py`, Matxa voice as the speaker, run
@@ -212,9 +213,22 @@ the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints 
   (text, voice) like the stories (1.0 s cold, 4 ms cached). Voice: `ENRUC_VOICE`.
 - Phone page: on by default, `?enruc=0` gives back the plain story narration.
 
-Next slices (`USERXP.md`), each on its own: XP + phases + style (§3); mood by days, regression and
-the "time travel" demo control (§3, §10); conquest per cell with `figura`, celebration and
-accessories (§4, §5); trip hints from the curated sites (§7).
+**Slice 2 (done): his visible state.** Enruc is a big donkey peeking from the bottom-right
+corner of the phone page. The art is a placeholder (🫏) until the PNGs arrive: drop
+`vision/assets/enruc.png` (or one per mood, `enruc_content.png` / `enruc_normal.png` /
+`enruc_trist.png`) and reload, no code change. Above him, state icons: a mood face and one icon
+per need with a bar showing how full he is.
+- Needs, 0 (just fed) → 100: 📖 `historia` (being listened to: fed by a story heard to the end),
+  🎲 `joc` (playing: fed by an answer), 📷 `foto` (fed by the kid's latest photo or conquesta).
+  Each grows linearly with the time since it was last fed: 10 minutes to 100 for the hackathon
+  demo (`ENRUC_FILL_<NEED>_S`); for real families it would be about a day.
+- Mood follows the worst need: content (< 50), normal, trist (≥ 80: grey, slumped, a tear, and
+  his hello asks for that need). Levels are computed from timestamps already in Mongo when read,
+  so nothing runs in the background. Every Enruc reply carries `state`; the page also polls.
+
+Next slices (`USERXP.md`), each on its own: level/XP and accessories that depend on what the kid
+does (§3, §5); regression and the "time travel" demo control (§3, §10); conquest per cell with
+`figura` and celebration (§4); trip hints from the curated sites (§7).
 
 ## 7. Content cards
 

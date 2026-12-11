@@ -11,8 +11,16 @@ llibre) on a vegueria and vision reports the stable pair (figura, vegueria):
        the kid taps (A / B / C, or "No me'n recordo"); right -> "Iii-haaa!", wrong ->
        "Bueno... tal". He always says the right answer.
 
-Not in this slice (USERXP.md, later slices): XP, phases and style (§3), mood by days and
-regression, conquest per cell with celebration and accessories (§4, §5), trip hints (§7).
+Slice 2 — his visible state. Three needs, each 0 (just fed) .. 100 (ignored):
+    historia  being listened to: fed when the kid hears one of his stories to the end
+    joc       playing with him: fed when the kid answers one of his questions
+    foto      receiving photos: fed by the kid's latest photo or conquesta
+A need grows linearly with the time since it was last fed (FILL_S). Enruc's mood follows the
+worst need: content (< 50), normal (< 80), trist (>= 80). Nothing runs in the background and no
+level is stored: levels are a pure function of timestamps already in Mongo.
+
+Not yet (USERXP.md, later slices): level / XP and accessories (§3, §5), regression and the
+time-travel demo control, conquest per cell with celebration (§4), trip hints (§7).
 
 Questions are never generated: each is a sentence of the reviewed story the kid just heard, with
 the place or year blanked out (USERXP.md §11 plans one ALIA-drafted, human-reviewed question per
@@ -29,6 +37,7 @@ import os
 import random
 import re
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from typing import Optional
 
 import assistant
@@ -42,6 +51,12 @@ VOICE = os.getenv("ENRUC_VOICE", assistant.DEFAULT_VOICE)   # Matxa voice of Enr
 CURRENT_YEAR = 2026      # year distractors never go past this
 MAX_SENTENCE = 240       # longer story sentences are not used as questions (too long to hear)
 
+# Needs: seconds for a need to go from 0 (just fed) to 100. Hackathon default 10 minutes, so the
+# change is visible in a demo; for real families this would be about a day (USERXP.md §13: a fast
+# pace is too much pressure for 6-8 years). Override per need: ENRUC_FILL_HISTORIA_S, ...
+NEEDS = ("historia", "joc", "foto")
+FILL_S = {n: float(os.getenv(f"ENRUC_FILL_{n.upper()}_S", "600")) for n in NEEDS}
+
 # Figurines (vision slugs, VISION.md event contract) -> story culture type and how Enruc names them.
 FIGURES = {
     "casteller": {"culture": "Castellers", "name": "el Casteller", "stories": "de castellers"},
@@ -53,6 +68,12 @@ FIGURES = {
 # Enruc's lines (Catalan, short, read aloud by Matxa). Variants are picked with a seeded RNG.
 # --------------------------------------------------------------------------- #
 HELLO = "Hola {kid}! Sóc l'Enruc, el teu ruc. Posa una figura al mapa i t'explicaré una història!"
+NEED_LINES = {   # what Enruc asks for when he is not content (his worst need)
+    "historia": "Tinc moltes ganes d'explicar-te una història! Posa una figura al mapa.",
+    "joc": "Juguem? Escolta una història i et faré una pregunta!",
+    "foto": "Fa molt que no veig cap foto teva... Quan surtis, fes-ne una i ensenya-me-la!",
+}
+MOOD_HELLO = {"normal": "", "trist": "Estic una mica trist... "}
 HELLO_ANON = "Hola! Sóc l'Enruc, el teu ruc. Encara no sé qui ets: entra amb el teu nom i juguem."
 ANNOUNCE = "Has posat {fig} {a_veg}!"
 STORY_NEW = ["Ohhh... ara me'n recordo d'una història. Escolta!",
@@ -112,6 +133,48 @@ def fix_place(name: str) -> str:
 
 # Story sentences that don't make a good "et vaig dir que ..." question (addressing the kid).
 SKIP_SENTENCE = re.compile(r"^(imagina|sabies|escolta|mira|saps|recorda)", re.IGNORECASE)
+
+
+# --------------------------------------------------------------------------- #
+# Needs and mood (slice 2)
+# --------------------------------------------------------------------------- #
+def need_levels(last_fed: dict[str, Optional[datetime]], now: datetime,
+                fill_s: dict[str, float] = FILL_S) -> dict[str, int]:
+    """
+    Need levels 0..100 from the last time each need was fed (None = never -> 100).
+    Linear: 0 right after feeding, 100 after fill_s[need] seconds. Datetimes must be comparable
+    (main.py makes them all tz-aware UTC).
+    """
+    out = {}
+    for n in NEEDS:
+        t = last_fed.get(n)
+        frac = 1.0 if t is None else max(0.0, (now - t).total_seconds()) / fill_s[n]
+        out[n] = int(round(100 * min(1.0, frac)))
+    return out
+
+
+def mood(levels: dict[str, int]) -> str:
+    """content (every need < 50), normal (< 80) or trist (some need >= 80)."""
+    m = max(levels.values())
+    return "content" if m < 50 else ("normal" if m < 80 else "trist")
+
+
+def worst_need(levels: dict[str, int]) -> str:
+    """The most urgent need (ties broken in NEEDS order: historia, joc, foto)."""
+    return max(NEEDS, key=lambda n: (levels[n], -NEEDS.index(n)))
+
+
+def state(levels: dict[str, int]) -> dict:
+    """Enruc's visible state for the phone: need levels, mood and the worst need."""
+    return {"needs": levels, "mood": mood(levels), "worst_need": worst_need(levels)}
+
+
+def hello_line(kid: str, levels: dict[str, int]) -> str:
+    """Hello by first name; when he isn't content he also asks for his worst need."""
+    m = mood(levels)
+    if m == "content":
+        return HELLO.format(kid=kid)
+    return f"Hola {kid}! {MOOD_HELLO[m]}{NEED_LINES[worst_need(levels)]}"
 
 
 # --------------------------------------------------------------------------- #

@@ -214,11 +214,14 @@ export class Captions {
 
 /**
  * Microphone -> live captions. Create the AudioContext inside the user's tap (iOS needs that)
- * and pass it in. onState(name) gets "listening" | "speaking" | "off" for the button style.
+ * and pass it in. onState(name) gets "listening" | "speaking" | "held" (muted while the app
+ * talks) | "off" for the button style. onLevel(db) gets the input level (dBFS, ~12 times/s) so
+ * the page can show that the mic hears something.
  */
 export class LiveMic {
-  constructor({ audioContext, captionEl, url = "/api/assistant/transcribe", onState = () => {} }) {
-    this.ac = audioContext; this.url = url; this.onState = onState;
+  constructor({ audioContext, captionEl, url = "/api/assistant/transcribe", onState = () => {},
+                onLevel = () => {} }) {
+    this.ac = audioContext; this.url = url; this.onState = onState; this.onLevel = onLevel;
     this.captions = new Captions(captionEl);
     this.interimBusy = false;   // at most one interim request in flight (finals always go)
     this.held = false;
@@ -236,18 +239,22 @@ export class LiveMic {
     this.res = new Resampler(this.ac.sampleRate);
     this.seg = new Segmenter(s => this._onSegment(s));
     this.proc.onaudioprocess = e => {
-      if (this.held) return;
-      this.seg.push(this.res.push(e.inputBuffer.getChannelData(0)));
+      if (this.held) { this.onLevel(-100); return; }
+      const x = e.inputBuffer.getChannelData(0);
+      this.onLevel(frameDb(x));                      // device-rate buffer, fine for a meter
+      this.seg.push(this.res.push(x));
       this.onState(this.seg.speaking ? "speaking" : "listening");
     };
     this.src.connect(this.proc); this.proc.connect(this.mute); this.mute.connect(this.ac.destination);
     this.onState("listening");
+    this.captions.update({ seg: -1, text: "🎤 Parla, t'escolto…", final: true });   // fades out (seg -1: first)
   }
-  /** Ignore the mic while the app itself is talking (story narration), so it isn't captioned. */
+  /** Ignore the mic while the app itself is talking (Enruc, stories), so it isn't captioned. */
   hold(on) {
     if (on === this.held) return;
     this.held = on;
     if (on && this.seg) { this.seg.reset(); }
+    this.onState(on ? "held" : "listening");
   }
   stop() {
     clearInterval(this.timer);

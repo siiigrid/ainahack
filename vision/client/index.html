@@ -24,7 +24,8 @@
              /api/users/{me}/story?vegueria_id=..  then  /api/stories/{id}/audio. A new vegueria
              stops the current story; lifting the finger does not. Tap the caption to stop.
              Display/audio only: never touches the /ws/events contract.
-  5. MIC:     the 🎤 button shows live captions of what is said (client/mic.js: browser VAD ->
+  5. MIC:     the 🎤 button shows live captions of what is said; a white ring around it follows
+             the input level; it keeps listening while the app talks (client/mic.js: browser VAD ->
              /api/assistant/transcribe -> Whisper). Captions only, never touches /ws/events.
   6. ENRUC:   (default; ?enruc=0 falls back to plain story narration) the kid's donkey, home loop
              of USERXP.md §2: a new stable (figurine, vegueria) -> POST /api/assistant/enruc/place:
@@ -32,6 +33,10 @@
              unheard first) -> at the end of the story /enruc/heard -> ONE question, answered by
              tapping A / B / C / "No me'n recordo" (/enruc/answer). Lines read with Matxa via
              /api/assistant/speak. State per kid in Mongo (api/main.py `enruc`).
+             Slice 2: he is a big donkey peeking from the bottom-right corner (art: vision/assets/
+             enruc_<mood>.png or enruc.png, else the 🫏 placeholder), with state icons above him:
+             mood face + 📖 listen to him / 🎲 play / 📷 photos. Ignored needs grow with time and
+             make him sad (grey, slumped, a tear). The state comes with every Enruc reply + a poll.
              Display/audio only: never touches the /ws/events contract.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
@@ -80,25 +85,49 @@
   #mic { position: fixed; top: 56px; right: 10px; width: 56px; height: 56px; border-radius: 50%;
          border: 2px solid #fff; background: rgba(0,0,0,.55); color: #fff; font-size: 26px; padding: 0; }
   #mic.listening { background: #c0392b; }
-  #mic.speaking  { background: #e74c3c; box-shadow: 0 0 0 6px rgba(231,76,60,.45); }
-  #caption { position: fixed; top: 70px; left: 12px; right: 78px; font-size: 20px; line-height: 1.3;
+  #mic.speaking  { background: #e74c3c; }
+  #mic.held { background: #555; opacity: .7; }   /* muted while Enruc / a story talks */
+  #caption { position: fixed; z-index: 5; top: 70px; left: 12px; right: 78px; font-size: 20px; line-height: 1.3;
              padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.65); display: none; }
   #caption .interim { opacity: .6; font-style: italic; }
-  /* Enruc (placeholder art: emoji donkey + mood face; real drawing later) */
-  #enruc { position: fixed; left: 8px; top: 130px; display: none; align-items: flex-start; gap: 8px;
-           right: 78px; pointer-events: none; }
-  #enruc-av { position: relative; width: 68px; height: 68px; border-radius: 50%; flex: none;
-              background: #f5e6c8; border: 3px solid #8d6e63; font-size: 44px; line-height: 68px;
-              text-align: center; pointer-events: auto; }
-  #enruc-av.talking { animation: bob .35s ease-in-out infinite alternate; }
-  @keyframes bob { from { transform: translateY(0) } to { transform: translateY(-5px) } }
-  #enruc-bubble { background: #fff; color: #222; border-radius: 12px; padding: 7px 10px; font-size: 15px;
-                  line-height: 1.3; max-height: 40vh; overflow: auto; display: none; pointer-events: auto; }
-  #enruc-quiz { position: fixed; left: 12px; right: 12px; bottom: 140px; display: none; gap: 6px; flex-wrap: wrap; }
-  #enruc-quiz button { flex: 1 1 30%; padding: 14px 4px; font-size: 17px; border: 0; border-radius: 10px;
+  /* Enruc: a big donkey peeking from the bottom-right corner, his need icons above him, and on
+     the left his speech bubble with the answer buttons under it. Art: /assets/enruc_<mood>.png or
+     /assets/enruc.png when they exist (vision/assets/), else the 🫏 emoji placeholder. */
+  :root { --ruc: min(42vw, 210px); }
+  #enruc { position: fixed; right: 0; bottom: 56px; width: var(--ruc); height: var(--ruc);
+           display: none; pointer-events: none; z-index: 2; }
+  #enruc-body { position: absolute; inset: 0; transform: translate(18%, 14%); transform-origin: 70% 100%;
+                transition: filter .8s, transform .8s; }
+  #enruc-img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom; display: none; }
+  #enruc-emoji { display: block; font-size: calc(var(--ruc) * .9); line-height: 1; text-align: center;
+                 filter: drop-shadow(0 4px 10px rgba(0,0,0,.55)); }
+  #enruc-tear { position: absolute; left: 28%; top: 40%; font-size: calc(var(--ruc) * .14); display: none; }
+  #enruc.content #enruc-body { animation: idle 2.4s ease-in-out infinite alternate; }
+  #enruc.trist #enruc-body { filter: grayscale(.75) brightness(.8); transform: translate(18%, 24%) rotate(7deg); }
+  #enruc.trist #enruc-tear { display: block; }
+  #enruc.talking #enruc-body { animation: bob .35s ease-in-out infinite alternate; }
+  @keyframes idle { from { translate: 0 0 } to { translate: 0 -4px } }
+  @keyframes bob { from { translate: 0 0 } to { translate: 0 -9px } }
+  /* State icons: mood face + one icon per need with a "how full" bar; a need he wants pulses. */
+  #enruc-needs { position: absolute; right: 6px; bottom: 100%; margin-bottom: 4px; display: flex; gap: 4px; }
+  #enruc-needs div { display: flex; flex-direction: column; align-items: center; padding: 3px 5px;
+                     border-radius: 10px; background: rgba(0,0,0,.6); font-size: 20px; line-height: 1.1; }
+  #enruc-needs i { display: block; width: 26px; height: 5px; margin-top: 2px; border-radius: 3px;
+                   background: rgba(255,255,255,.25); overflow: hidden; }
+  #enruc-needs b { display: block; height: 100%; }
+  #enruc-needs div.want { animation: want .9s ease-in-out infinite alternate; }
+  @keyframes want { from { transform: scale(1) } to { transform: scale(1.18) } }
+  #enruc-left { position: fixed; left: 10px; right: calc(var(--ruc) - 28px); bottom: 112px; z-index: 3;
+                display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  #enruc-bubble { pointer-events: auto; background: #fff; color: #222; border-radius: 14px 14px 4px 14px;
+                  padding: 8px 11px; font-size: 16px; line-height: 1.3; max-height: 34vh; overflow: auto;
+                  display: none; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  #enruc-quiz { pointer-events: auto; display: none; gap: 6px; flex-wrap: wrap; }
+  #enruc-quiz button { flex: 1 1 45%; padding: 12px 4px; font-size: 16px; border: 0; border-radius: 10px;
                        background: #fff; color: #222; font-weight: 600; }
   #enruc-quiz button.right { background: #4caf50; color: #fff; }
   #enruc-quiz button.wrong { background: #e53935; color: #fff; }
+  body.enruc #name { bottom: auto; top: 118px; font-size: 26px; }   /* the bottom belongs to Enruc */
 </style>
 </head>
 <body>
@@ -114,8 +143,8 @@
 <div id="bar"></div>
 <button id="mic" aria-label="Micròfon">🎤</button>
 <div id="caption"></div>
-<div id="enruc"><div id="enruc-av">🫏</div><div id="enruc-bubble"></div></div>
-<div id="enruc-quiz"></div>
+<div id="enruc"><div id="enruc-needs"></div><div id="enruc-body"><img id="enruc-img" alt=""><span id="enruc-emoji">🫏</span><span id="enruc-tear">💧</span></div></div>
+<div id="enruc-left"><div id="enruc-bubble"></div><div id="enruc-quiz"></div></div>
 
 <script>
   // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS server (port 8443).
@@ -700,7 +729,13 @@ async function onVegueriaChange(vegName, fig) {
 // story (never locked) -> story heard to the end -> /heard -> ONE question, tapped -> /answer.
 // ------------------------------------------------------------------------------------------
 const ENRUC = QS.get("enruc") !== "0";
-const enrucEl = document.getElementById("enruc"), enrucAv = document.getElementById("enruc-av");
+const enrucEl = document.getElementById("enruc"), enrucAv = enrucEl;   // .talking goes on #enruc
+const enrucNeeds = document.getElementById("enruc-needs"), enrucImg = document.getElementById("enruc-img");
+const enrucEmoji = document.getElementById("enruc-emoji");
+const MOOD_FACE = { content: "😄", normal: "🙂", trist: "😢" };
+const NEED_ICON = { historia: "📖", joc: "🎲", foto: "📷" };   // listen to him, play, photos
+const ENRUC_POLL_MS = 20000;      // redraw the needs (they grow with time on the server)
+if (ENRUC) document.body.classList.add("enruc");
 const enrucBubble = document.getElementById("enruc-bubble"), enrucQuizEl = document.getElementById("enruc-quiz");
 let enrucQuiz = null;             // the open question (public part, no answer), or null
 let enrucVoice = "4";
@@ -714,8 +749,41 @@ async function enrucPost(path, body) {
 }
 /** Show Enruc's bubble (html already escaped); empty hides it. */
 function enrucSay(html) {
-  enrucEl.style.display = "flex";
+  enrucEl.style.display = "block";
   enrucBubble.innerHTML = html; enrucBubble.style.display = html ? "block" : "none";
+}
+
+/**
+ * Art for a mood: /assets/enruc_<mood>.png, else /assets/enruc.png, else the 🫏 placeholder.
+ * Drop the PNGs in vision/assets/ and reload: no code change. Missing files are remembered.
+ */
+let enrucArtMood = null;
+const enrucMissing = new Set();
+function enrucArt(mood) {
+  if (mood === enrucArtMood) return;
+  enrucArtMood = mood;
+  const tries = [`/assets/enruc_${mood}.png`, "/assets/enruc.png"].filter(u => !enrucMissing.has(u));
+  const next = () => {
+    const u = tries.shift();
+    if (!u) { enrucImg.style.display = "none"; enrucEmoji.style.display = "block"; return; }
+    enrucImg.onload = () => { if (enrucArtMood === mood) { enrucImg.style.display = "block"; enrucEmoji.style.display = "none"; } };
+    enrucImg.onerror = () => { enrucMissing.add(u); next(); };
+    enrucImg.src = u;
+  };
+  next();
+}
+/** Redraw Enruc's state ({needs, mood, worst_need}): mood look + one icon per need. */
+function enrucRender(st) {
+  if (!st || !st.needs) return;
+  enrucEl.style.display = "block";
+  enrucEl.classList.remove("content", "normal", "trist");
+  enrucEl.classList.add(st.mood);
+  enrucArt(st.mood);
+  // Bars show how FULL he is (100 - need): green >= 50, amber >= 20, red below.
+  enrucNeeds.innerHTML = `<div>${MOOD_FACE[st.mood] || "🙂"}</div>` + Object.entries(st.needs).map(([k, v]) => {
+    const full = 100 - v, col = full >= 50 ? "#4caf50" : full >= 20 ? "#ffb300" : "#e53935";
+    return `<div class="${v >= 80 ? "want" : ""}">${NEED_ICON[k] || k}<i><b style="width:${full}%;background:${col}"></b></i></div>`;
+  }).join("");
 }
 
 /**
@@ -768,7 +836,7 @@ async function enrucHello() {
   try {
     const st = await fetch(`${API}/assistant/enruc/${encodeURIComponent(meId || "-")}`).then(r => r.json());
     enrucVoice = st.voice || enrucVoice;
-    enrucSay(esc(st.say));
+    enrucRender(st.state); enrucSay(esc(st.say));
     stopStory(); await enrucSpeak(st.say, narrSeq);
   } catch (e) { console.warn("enruc hello", e); }
 }
@@ -785,20 +853,21 @@ async function enrucPlace(vegName, fig) {
   try {
     const j = await enrucPost("place", { user: meId, vegueria: vegName, figura: fig });
     if (seq !== narrSeq) return;
-    enrucSay(esc(j.say));
+    enrucRender(j.state); enrucSay(esc(j.say));
     // Fetch the story audio while Enruc announces (Matxa is ~6 s cold for a story).
     const storyBlob = j.story ? fetch(API + j.story.audio_url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }) : null;
     const spoke = await enrucSpeak(j.say, seq);
     if (!j.story || !spoke) { if (seq === narrSeq) narrVeg = null; return; }
-    showStoryCaption(`⏳ ${esc(j.story.title)}`);
+    enrucSay(`⏳ ${esc(j.story.title)}`);
     const blob = await storyBlob;
     if (seq !== narrSeq) return;
-    showStoryCaption(`🔊 ${esc(j.story.title)} <small>(toca per aturar)</small>`);
+    enrucSay(`🔊 <b>${esc(j.story.title)}</b> <small>(toca per aturar)</small>`);
     const heard = await playBlob(blob, seq);
     storyEl.style.display = "none";
     if (!heard) return;                      // interrupted: no question, not counted as heard
     const h = await enrucPost("heard", { user: meId, story_id: j.story.id });
     if (seq !== narrSeq) return;
+    enrucRender(h.state);
     if (h.kind === "question") {
       enrucQuizButtons(h.quiz);
       enrucSay(`Ara una pregunta!<br><b>${esc(h.quiz.sentence)}</b>`);
@@ -821,7 +890,7 @@ async function enrucAnswer(choice) {
   bs.forEach(b => b.disabled = true);
   try {
     const j = await enrucPost("answer", { user: meId, choice });
-    enrucSay(esc(j.say));
+    enrucRender(j.state); enrucSay(esc(j.say));
     if (j.kind !== "no_quiz") {
       bs.find(b => +b.dataset.choice === j.answer)?.classList.add("right");
       if (j.kind === "wrong") bs.find(b => +b.dataset.choice === j.choice)?.classList.add("wrong");
@@ -831,6 +900,10 @@ async function enrucAnswer(choice) {
   } catch (e) { console.warn("enruc answer", e); }
 }
 enrucBubble.addEventListener("click", stopStory);   // tap the bubble to make Enruc stop talking
+if (ENRUC) setInterval(() => {
+  if (meId && mode === "point") fetch(`${API}/assistant/enruc/${encodeURIComponent(meId)}`)
+    .then(r => r.json()).then(st => enrucRender(st.state)).catch(() => {});
+}, ENRUC_POLL_MS);
 
 // ------------------------------------------------------------------------------------------
 // Main loop
@@ -984,13 +1057,23 @@ micBtn.addEventListener("click", async () => {
   const mod = await micMod;
   if (!mod) return;
   mic = new mod.LiveMic({ audioContext: ac, captionEl: document.getElementById("caption"),
-                          onState: s => { micBtn.className = s === "off" ? "" : s; } });
+                          onState: s => {
+                            micBtn.className = s === "off" ? "" : s;
+                            micBtn.textContent = s === "held" ? "🔇" : "🎤";   // muted while the app talks
+                          },
+                          // Level ring: grows with the input level from -60 dBFS (0 px) to -20 (14 px),
+                          // so you see the mic hears you even before a caption arrives.
+                          onLevel: db => {
+                            const px = Math.max(0, Math.min(14, (db + 60) * 14 / 40));
+                            micBtn.style.boxShadow = mic && !mic.held ? `0 0 0 ${px.toFixed(1)}px rgba(255,255,255,.55)` : "";
+                          } });
   try { await mic.start(); }
   catch (e) { mic.stop(); mic = null; banner.textContent = "Mic error: " + e.message + " (needs HTTPS and permission)"; }
 });
-// Don't caption the app's own voice: pause the mic while a story is narrated.
-narr.addEventListener("play", () => { if (mic) mic.hold(true); });
-for (const ev of ["pause", "ended"]) narr.addEventListener(ev, () => { if (mic) mic.hold(false); });
+// The mic keeps listening while Enruc / a story talks (decided 2026-12-11: the kid must be able to
+// talk at any time). The browser's echo cancellation (getUserMedia echoCancellation) is what keeps
+// the app's own voice out of the captions; if it leaks on a phone, mic.hold(true/false) on narr's
+// play / pause / ended events is the switch to mute it again.
 
 main();
 </script>

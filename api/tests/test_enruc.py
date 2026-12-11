@@ -8,7 +8,7 @@ the throwaway database `ainahack_test` on the local MongoDB and are skipped with
 calls: the API key is blanked (answers are taps, so nothing needs a model).
 Quizzes and line variants are seeded inside enruc.py (enruc.SEED), so results are repeatable.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -32,6 +32,29 @@ STORY = {
               {"text": "Esborrat", "lloc": "Reus", "any": 1999}],
 }
 POOL = ["Valls", "Tarragona", "Reus", "Sort", "Berga", "Fatarella, la"]
+
+
+# ------------------------------------------------------------------------------------------
+# Needs and mood (slice 2)
+# ------------------------------------------------------------------------------------------
+T0 = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+FILL = {"historia": 100.0, "joc": 100.0, "foto": 100.0}
+
+
+def test_need_levels_linear_capped_and_never_fed_is_full():
+    lv = enruc.need_levels({"historia": T0, "joc": T0 - timedelta(seconds=50), "foto": None}, T0, FILL)
+    assert lv == {"historia": 0, "joc": 50, "foto": 100}
+    assert enruc.need_levels({"historia": T0 - timedelta(seconds=900)}, T0, FILL)["historia"] == 100
+
+
+def test_mood_worst_need_and_hello():
+    assert enruc.mood({"historia": 10, "joc": 20, "foto": 49}) == "content"
+    assert enruc.mood({"historia": 10, "joc": 79, "foto": 0}) == "normal"
+    assert enruc.mood({"historia": 80, "joc": 0, "foto": 0}) == "trist"
+    assert enruc.worst_need({"historia": 30, "joc": 90, "foto": 90}) == "joc"      # tie -> order
+    assert enruc.hello_line("Laia", {"historia": 0, "joc": 0, "foto": 0}).startswith("Hola Laia! Sóc l'Enruc")
+    sad = enruc.hello_line("Laia", {"historia": 0, "joc": 0, "foto": 100})
+    assert "trist" in sad and "foto" in sad
 
 
 # ------------------------------------------------------------------------------------------
@@ -154,7 +177,7 @@ def place(c, veg="Camp de Tarragona", fig="casteller", user="Laia Vilaseca"):
 
 def test_hello_and_one_enruc_per_kid(api):
     c, d, _ = api
-    assert c.get("/assistant/enruc/Laia Vilaseca").json()["say"].startswith("Hola Laia!")
+    assert c.get("/assistant/enruc/Laia Vilaseca").json()["say"].startswith("Hola Laia!")   # sad: asks for a need
     c.get("/assistant/enruc/laia vilaseca")
     c.get("/assistant/enruc/Other")
     assert d.enruc.count_documents({}) == 2                       # one per kid, never duplicated
@@ -189,6 +212,22 @@ def test_home_loop_story_question_answer(api):
     ans = d.enruc.find_one({})["pending"]["quiz"]["answer"]
     r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": (ans + 1) % 3}).json()
     assert r["kind"] == "wrong" and r["say"].startswith("Bueno... tal")
+
+
+def test_needs_are_fed_by_story_answer_and_photo(api):
+    c, d, ids = api
+    st = c.get("/assistant/enruc/Laia Vilaseca").json()["state"]
+    assert st == {"needs": {"historia": 100, "joc": 100, "foto": 100}, "mood": "trist", "worst_need": "historia"}
+    r = c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]}).json()
+    assert r["state"]["needs"]["historia"] < 5 and r["state"]["needs"]["joc"] == 100
+    r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": -1}).json()
+    assert r["state"]["needs"]["joc"] < 5
+    kid = d.users.find_one({"name": "Laia Vilaseca"})["_id"]
+    c.post("/images", json={"user_id": str(kid), "data_base64": "x", "lat": 41.1, "lon": 1.2,
+                            "vegueria_id": ids["camp"]})
+    st = c.get("/assistant/enruc/Laia Vilaseca").json()["state"]
+    assert st["mood"] == "content" and max(st["needs"].values()) < 5
+    assert place(c)["state"]["mood"] == "content"
 
 
 def test_dont_know_bad_choice_and_moving_drops_question(api):

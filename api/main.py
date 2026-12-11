@@ -788,13 +788,14 @@ def assistant_speak(body: SpeakIn):
 # Enruc: each kid's own donkey (logic in enruc.py, state in the `enruc` collection)
 # Slice 1 = the home loop of USERXP.md §2: announce (figura, vegueria) -> story -> one question.
 #
-#   GET  /assistant/enruc/{user}   -> {name, stats, say: hello line}
+#   GET  /assistant/enruc/{user}   -> {name, stats, state: {needs, mood, worst_need}, say: hello}
 #   POST /assistant/enruc/place    {user, vegueria, figura}  a figurine stood still on a vegueria
 #                                  -> {kind: story|nothing|no_user, say, story?}
 #   POST /assistant/enruc/heard    {user, story_id}  story listened to the end -> the question
 #   POST /assistant/enruc/answer   {user, choice}    tapped answer: 0..2, or -1 = "no me'n recordo"
 #
 # Under /assistant so the phone reaches them through the vision server's /api/assistant* proxy.
+# Every response carries `state` (needs 0..100 + mood, slice 2) so the phone redraws Enruc.
 # Every call is appended to <ASSISTANT_LOG dir>/enruc.jsonl.
 # --------------------------------------------------------------------------- #
 Figura = Literal["casteller", "gegant", "llibre"]   # vision slugs (VISION.md event contract)
@@ -813,9 +814,28 @@ def enruc_doc(user_oid: ObjectId) -> dict:
            "heard": [],        # [{story_id, vegueria_id, at}]: what he has told this kid
            "solved": [],       # quiz keys answered right (they are not asked again first)
            "pending": None,    # the open question {quiz (with answer), story_id, asked_at}
+           "last_answer_at": None,   # feeds the `joc` need
            "stats": {"stories": 0, "correct": 0, "wrong": 0}}
     db.enruc.update_one({"user_id": user_oid}, {"$setOnInsert": new}, upsert=True)
     return db.enruc.find_one({"user_id": user_oid})
+
+
+def enruc_state(doc: dict) -> dict:
+    """
+    Enruc's needs and mood now. Last-fed times come from what the kid did: the last story heard
+    to the end (historia), the last answer (joc), the latest photo or conquesta (foto).
+    """
+    uid = doc["user_id"]
+    photo = [utc(d.get("created_at")) for d in
+             db.images.find({"user_id": uid}, {"created_at": 1}).sort("created_at", -1).limit(1)]
+    photo += [utc(d.get("conquered_at")) for d in
+              db.conquestes.find({"user_id": uid}, {"conquered_at": 1}).sort("conquered_at", -1).limit(1)]
+    photo = [t for t in photo if t]
+    heard = [utc(h["at"]) for h in doc.get("heard", [])]
+    last = {"historia": max(heard) if heard else None,
+            "joc": utc(doc.get("last_answer_at")),
+            "foto": max(photo) if photo else None}
+    return enruc.state(enruc.need_levels(last, now()))
 
 
 def enruc_log(entry: dict) -> None:
@@ -878,8 +898,9 @@ def enruc_get(user: str):
     if not u:
         return {"name": "Enruc", "stats": {}, "say": enruc.HELLO_ANON, "voice": enruc.VOICE}
     doc = enruc_doc(u["_id"])
-    return {"name": doc["name"], "stats": doc["stats"], "voice": enruc.VOICE,
-            "say": enruc.HELLO.format(kid=first_name(u))}
+    st = enruc_state(doc)
+    return {"name": doc["name"], "stats": doc["stats"], "voice": enruc.VOICE, "state": st,
+            "say": enruc.hello_line(first_name(u), st["needs"])}
 
 
 @app.post("/assistant/enruc/place", tags=["enruc"])
@@ -912,6 +933,7 @@ def enruc_place(body: EnrucPlaceIn):
     if r["kind"] == "story":
         out["story"] = story_out(r["story"])
         out["retell"] = r["retell"]
+    out["state"] = enruc_state(doc)
     enruc_log({"call": "place", "user": str(u["_id"]), "vegueria": veg["name"], "figura": body.figura,
                "kind": out["kind"], "story": out.get("story", {}).get("id")})
     return out
@@ -936,7 +958,7 @@ def enruc_heard(body: EnrucHeardIn):
     db.enruc.update_one({"_id": doc["_id"]}, {
         "$push": {"heard": {"story_id": story["_id"], "vegueria_id": story["vegueria_id"], "at": now()}},
         "$set": {"pending": pending}, "$inc": {"stats.stories": 1}})
-    out = {"voice": enruc.VOICE}
+    out = {"voice": enruc.VOICE, "state": enruc_state(db.enruc.find_one({"_id": doc["_id"]}))}
     if q:
         out.update(kind="question", say=enruc.question_speech(q), quiz=q.public())
     else:
@@ -957,13 +979,14 @@ def enruc_answer(body: EnrucAnswerIn):
         return {"kind": "no_quiz", "say": enruc.NO_QUIZ, "voice": enruc.VOICE}
     q = enruc.Quiz(**pending["quiz"])
     kind = enruc.verdict(body.choice, q)
-    upd: dict = {"$set": {"pending": None},
+    upd: dict = {"$set": {"pending": None, "last_answer_at": now()},
                  "$inc": {f"stats.{'correct' if kind == 'correct' else 'wrong'}": 1}}
     if kind == "correct":
         upd["$addToSet"] = {"solved": q.key}
     db.enruc.update_one({"_id": doc["_id"]}, upd)
     n = sum(doc["stats"].get(k, 0) for k in ("correct", "wrong"))
     out = {"kind": kind, "choice": body.choice, "answer": q.answer, "voice": enruc.VOICE,
-           "say": enruc.verdict_line(kind, q, key=f"{u['_id']}:{q.key}:{n}")}
+           "say": enruc.verdict_line(kind, q, key=f"{u['_id']}:{q.key}:{n}"),
+           "state": enruc_state(db.enruc.find_one({"_id": doc["_id"]}))}
     enruc_log({"call": "answer", "user": str(u["_id"]), "choice": body.choice, "quiz": q.key, "kind": kind})
     return out
