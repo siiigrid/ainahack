@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ruc parlant</title>
+<style>
+  body { margin:0; background:#f3efe6; font:14px/1.4 system-ui, sans-serif; color:#4a4038; }
+  h1 { font-size:18px; padding:16px; margin:0; }
+  .grid { display:flex; flex-wrap:wrap; gap:16px; padding:0 16px 32px; }
+  figure { margin:0; text-align:center; background:#fff; border-radius:14px; padding:10px; }
+  /* image-rendering: pixelated keeps the pixel-art edges crisp when scaled */
+  img { width:220px; height:220px; image-rendering:pixelated; display:block; }
+  figcaption { font-size:12px; margin-top:6px; }
+</style>
+<h1>El ruc parlant — animacions</h1>
+<div class="grid" id="g"></div>
+<script>
+  const names = ["inicial","casteller_normal","casteller_savi","gegant_normal",
+                 "gegant_savi","llegendes_normal","llegendes_savi"];
+  // WebP keeps the soft alpha edge; the GIF next to it is the fallback.
+  document.getElementById("g").innerHTML = names.map(n => `
+    <figure><img src="${n}_talk.webp" alt="${n}"><figcaption>${n} (webp)</figcaption></figure>
+    <figure><img src="${n}_talk.gif"  alt="${n}"><figcaption>${n} (gif)</figcaption></figure>
+  `).join("");
+</script>

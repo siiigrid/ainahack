@@ -1,0 +1,149 @@
+[
+  {
+    "source": "/home/sigrid/ainahack/mascot/casteller_normal.png",
+    "sprite_box": [
+      224,
+      95,
+      811,
+      939
+    ],
+    "frames": 12,
+    "fps": 16,
+    "loop_seconds": 0.75,
+    "mouth_v": 0.42,
+    "head": 1.0,
+    "fit_factor": 1.0,
+    "size": 512,
+    "gif": "mascot/anim/casteller_normal_talk.gif",
+    "gif_bytes": 657622,
+    "webp": "mascot/anim/casteller_normal_talk.webp",
+    "webp_bytes": 548826,
+    "seconds": 4.4
+  },
+  {
+    "source": "/home/sigrid/ainahack/mascot/casteller_savi.png",
+    "sprite_box": [
+      64,
+      76,
+      871,
+      967
+    ],
+    "frames": 18,
+    "fps": 11,
+    "loop_seconds": 1.64,
+    "mouth_v": 0.455,
+    "head": 0.68,
+    "fit_factor": 1.0,
+    "size": 512,
+    "gif": "mascot/anim/casteller_savi_talk.gif",
+    "gif_bytes": 1343135,
+    "webp": "mascot/anim/casteller_savi_talk.webp",
+    "webp_bytes": 1144696,
+    "seconds": 7.38
+  },
+  {
+    "source": "/home/sigrid/ainahack/mascot/gegant_normal.png",
+    "sprite_box": [
+      52,
+      72,
+      848,
+      968
+    ],
+    "frames": 12,
+    "fps": 13,
+    "loop_seconds": 0.92,
+    "mouth_v": 0.42,
+    "head": 1.0,
+    "fit_factor": 0.891,
+    "size": 512,
+    "gif": "mascot/anim/gegant_normal_talk.gif",
+    "gif_bytes": 798584,
+    "webp": "mascot/anim/gegant_normal_talk.webp",
+    "webp_bytes": 640892,
+    "seconds": 5.18
+  },
+  {
+    "source": "/home/sigrid/ainahack/mascot/gegant_savi.png",
+    "sprite_box": [
+      197,
+      184,
+      783,
+      888
+    ],
+    "frames": 16,
+    "fps": 10,
+    "loop_seconds": 1.6,
+    "mouth_v": 0.525,
+    "head": 0.62,
+    "fit_factor": 1.0,
+    "size": 512,
+    "gif": "mascot/anim/gegant_savi_talk.gif",
+    "gif_bytes": 786659,
+    "webp": "mascot/anim/gegant_savi_talk.webp",
+    "webp_bytes": 642732,
+    "seconds": 7.47
+  },
+  {
+    "source": "/home/sigrid/ainahack/mascot/inicial.png",
+    "sprite_box": [
+      111,
+      95,
+      839,
+      943
+    ],
+    "frames": 16,
+    "fps": 13,
+    "loop_seconds": 1.23,
+    "mouth_v": 0.53,
+    "head": 1.0,
+    "fit_factor": 1.0,
+    "size": 512,
+    "gif": "mascot/anim/inicial_talk.gif",
+    "gif_bytes": 1033029,
+    "webp": "mascot/anim/inicial_talk.webp",
+    "webp_bytes": 651644,
+    "seconds": 7.69
+  },
+  {
+    "source": "/home/sigrid/ainahack/mascot/llegendes_normal.png",
+    "sprite_box": [
+      135,
+      55,
+      872,
+      976
+    ],
+    "frames": 12,
+    "fps": 15,
+    "loop_seconds": 0.8,
+    "mouth_v": 0.42,
+    "head": 1.0,
+    "fit_factor": 0.748,
+    "size": 512,
+    "gif": "mascot/anim/llegendes_normal_talk.gif",
+    "gif_bytes": 832837,
+    "webp": "mascot/anim/llegendes_normal_talk.webp",
+    "webp_bytes": 574020,
+    "seconds": 5.55
+  },
+  {
+    "source": "/home/sigrid/ainahack/mascot/llegendes_savi.png",
+    "sprite_box": [
+      223,
+      184,
+      775,
+      896
+    ],
+    "frames": 18,
+    "fps": 10,
+    "loop_seconds": 1.8,
+    "mouth_v": 0.52,
+    "head": 0.62,
+    "fit_factor": 1.0,
+    "size": 512,
+    "gif": "mascot/anim/llegendes_savi_talk.gif",
+    "gif_bytes": 851699,
+    "webp": "mascot/anim/llegendes_savi_talk.webp",
+    "webp_bytes": 647830,
+    "seconds": 8.53
+  }
+]
