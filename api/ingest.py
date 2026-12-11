@@ -252,7 +252,8 @@ def main():
         if not reset:
             sys.exit("Database already has data; pass --reset to wipe and re-seed.")
     if reset:
-        for c in ("users", "vegueries", "comarques", "images", "stories", "conquestes"):
+        # "stories" is deliberately NOT wiped: it is loaded separately (ingest_stories.py)
+        for c in ("users", "vegueries", "comarques", "images", "conquestes"):
             db[c].delete_many({})
     veg_ids = load_geography()
     veg_by_id = {str(v): k for k, v in veg_ids.items()}

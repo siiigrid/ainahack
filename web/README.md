@@ -10,6 +10,9 @@ The camera + map page (align, tracking, fingertip -> vegueria, photos of the veg
 
 1. MongoDB: `docker compose up -d` (repo root), then seed it with `api/ingest.py` (needs the raw data files, which are not in git).
 2. Data API: `cd api && ../.venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000`
+   The voice/text assistant (`/assistant*`) needs `api/.env` (git-ignored) with
+   `AINA_BASE_URL=...` and `AINA_API_KEY=...`; without it it runs in keyword-only mock mode.
+   Evaluate it with `cd api && ../.venv/bin/python eval_assistant.py`; tests: `cd api && ../.venv/bin/python -m pytest tests`.
 3. Vision server (HTTPS for the phone camera, tracking, events, and `/api/*` proxied to the data API):
    `.venv/bin/python -m pip install -r vision/requirements.txt`, then `cd vision && ../.venv/bin/python server.py`
 4. This login app (optional): `cd web && python3 -m http.server 8081`

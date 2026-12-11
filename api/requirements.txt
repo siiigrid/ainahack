@@ -2,3 +2,7 @@ fastapi
 uvicorn
 pymongo
 pillow
+httpx
+python-multipart
+pytest
+numpy

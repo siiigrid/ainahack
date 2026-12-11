@@ -157,6 +157,15 @@ def asset(name: str):
     return FileResponse(path)
 
 
+@app.get("/client/{name}")
+def client_file(name: str):
+    """JS modules of the phone page (e.g. mic.js). Only .js files directly in client/."""
+    path = (CLIENT / name).resolve()
+    if path.parent != CLIENT.resolve() or path.suffix != ".js" or not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="text/javascript", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/health")
 def health():
     """Liveness check."""
@@ -365,6 +374,25 @@ async def ws_track(ws: WebSocket):
         await emit(stab.flush(n, time.time()))   # phone gone: whatever was placed is removed
         if log:
             log.close()
+
+
+@app.post("/api/assistant{rest:path}")
+async def assistant_proxy(rest: str, request: Request):
+    """
+    POST proxy for the voice/text assistant of the data API (api/main.py, api/assistant.py):
+    /api/assistant, /api/assistant/listen (multipart audio), /api/assistant/speak (-> wav).
+    The body is forwarded as-is (JSON or multipart). Only the /assistant prefix is proxied: the
+    phone gets no write access to the rest of the data API. Nothing here touches /ws/events.
+    """
+    body = await request.body()
+    headers = {"content-type": request.headers.get("content-type", "application/json")}
+    try:
+        async with httpx.AsyncClient(timeout=60) as c:
+            r = await c.post(f"{DATA_API}/assistant{rest}", content=body, headers=headers)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"data API unreachable: {e}")
+    return Response(r.content, status_code=r.status_code,
+                    media_type=r.headers.get("content-type", "application/json"))
 
 
 @app.get("/api/{path:path}")

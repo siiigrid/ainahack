@@ -13,6 +13,13 @@
              server's /api proxy: /api/vegueries/{id}/images. "Me" = ?user=<name or id>, else the
              name saved by the web/ login page. Photos are display only: they never touch the
              /ws/events contract.
+  4. STORIES: when the stable pointed vegueria is one "me" has conquered (>= 1 conquesta), a random
+             story of (vegueria, NARR_CULTURE) is read aloud (Matxa TTS, cached on the data API):
+             /api/users/{me}/story?vegueria_id=..  then  /api/stories/{id}/audio. A new vegueria
+             stops the current story; lifting the finger does not. Tap the caption to stop.
+             Display/audio only: never touches the /ws/events contract.
+  4. MIC:     the 🎤 button shows live captions of what is said (client/mic.js: browser VAD ->
+             /api/assistant/transcribe -> Whisper). Captions only, never touches /ws/events.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
   Frames: "img"   = pixels of the camera video (the canvas has the same size);
@@ -43,8 +50,19 @@
                 background: #c0392b; color: #fff; }
   #bar button:disabled { opacity: .35; }
   #bar button.secondary { background: #555; }
+  #story { position: fixed; bottom: 150px; left: 12px; right: 12px; text-align: center;
+           font-size: 17px; padding: 8px 10px; background: rgba(0,0,0,.65);
+           display: none; }
   #mini { position: fixed; top: 48px; right: 8px; width: 120px; height: 118px;
           background: rgba(255,255,255,.85); display: none; }
+  /* Live mic captions (mic.js). Button top-right, captions under the banner. */
+  #mic { position: fixed; top: 56px; right: 10px; width: 56px; height: 56px; border-radius: 50%;
+         border: 2px solid #fff; background: rgba(0,0,0,.55); color: #fff; font-size: 26px; padding: 0; }
+  #mic.listening { background: #c0392b; }
+  #mic.speaking  { background: #e74c3c; box-shadow: 0 0 0 6px rgba(231,76,60,.45); }
+  #caption { position: fixed; top: 70px; left: 12px; right: 78px; font-size: 20px; line-height: 1.3;
+             padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.65); display: none; }
+  #caption .interim { opacity: .6; font-style: italic; }
 </style>
 </head>
 <body>
@@ -54,7 +72,10 @@
 <div id="banner">Starting camera…</div>
 <div id="status"></div>
 <div id="name"></div>
+<div id="story"></div>
 <div id="bar"></div>
+<button id="mic" aria-label="Micròfon">🎤</button>
+<div id="caption"></div>
 
 <script>
   // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS server (port 8443).
@@ -124,6 +145,17 @@ let meId = null;                // data API id of the current user
 let photos = {};                // data API vegueria id -> {mine: [Image], others: [Image]} | "loading"
 let lastP = null, lastPAt = 0;  // last fingertip (img px) and when it was seen
 const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+// Stories read aloud for conquered vegueries (data API, through the /api proxy)
+const NARR_CULTURE = "Castellers";  // for now always castellers; later the figurine picks it
+// 0-sample WAV, played on the Align tap: mobile browsers only let an <audio> element play with
+// sound later (outside a tap) if it was first played inside a user gesture.
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+const narr = new Audio();
+const storyEl = document.getElementById("story");
+let narrVeg = null;             // vegueria name whose story is playing (or being fetched)
+let narrSeq = 0;                // request counter: replies to an older request are dropped
+let narrUrl = null;             // blob: URL of the current story audio (revoked on stop)
 
 // ------------------------------------------------------------------------------------------
 // Small geometry helpers (3x3 homographies as nested arrays)
@@ -312,6 +344,7 @@ function setMode(m) {
   nameEl.innerHTML = ""; history = []; shown = null;
   if (m === "guide") {
     stopTracking();
+    stopStory();
     banner.textContent = "Fit the red map on the drawing: drag with 1 finger, pinch/rotate with 2. Then Align.";
     buttons([["Align", align],
              ["Reset guide", () => { guide = { dx: 0, dy: 0, s: 1, rot: 0 }; }, { secondary: true }]]);
@@ -327,6 +360,7 @@ function setMode(m) {
 
 /** Align: freeze the guide as H, send the current frame as keyframe, start tracking. */
 function align() {
+  unlockAudio();                 // we are inside the Align tap: the only chance to unlock audio
   Hguide = guideH();
   H = Hguide; Hinv = inv3(H);
   euro = null; gateCount = 0;
@@ -466,7 +500,9 @@ async function loadApi() {
     const [vegs, users] = await Promise.all([
       fetch(API + "/vegueries").then(r => r.json()), fetch(API + "/users?limit=200").then(r => r.json())]);
     vegs.forEach(v => { vegIds[norm(v.name)] = v.id; });
-    let me = QS.get("user");
+    // ?user=..., tolerant of a stray space or capital in the key (a phone URL bar easily
+    // produces "/? user=..."; that silently disabled the stories once).
+    let me = [...QS].find(([k]) => k.trim().toLowerCase() === "user")?.[1]?.trim() || null;
     if (!me) { try { me = JSON.parse(localStorage.getItem("user")); } catch {} }
     const u = users.find(u => u.id === me || norm(u.name) === norm(me));
     meId = u ? u.id : null;
@@ -511,6 +547,61 @@ function drawPhotos(vegName, p, now) {
     const a = now / 2500 + i * 2 * Math.PI / n;
     drawPhoto(im, p[0] + r * Math.cos(a), p[1] + r * Math.sin(a), size);
   });
+}
+
+// ------------------------------------------------------------------------------------------
+// Stories (audio only)
+// ------------------------------------------------------------------------------------------
+/** Must run inside a user gesture (the Align tap): unlocks later play() calls on `narr`. */
+function unlockAudio() {
+  narr.src = SILENT_WAV;
+  narr.play().catch(() => {});
+}
+/** Stop any story (playing or still being fetched) and hide the caption. */
+function stopStory() {
+  narrSeq++;                     // invalidates an in-flight fetch
+  narr.pause();
+  if (narrUrl) { URL.revokeObjectURL(narrUrl); narrUrl = null; }
+  narrVeg = null;
+  storyEl.style.display = "none";
+}
+function showStoryCaption(html) { storyEl.innerHTML = html; storyEl.style.display = "block"; }
+storyEl.addEventListener("click", stopStory);
+narr.addEventListener("ended", () => { narrVeg = null; storyEl.style.display = "none"; });
+
+/**
+ * The stable pointed vegueria changed to vegName (non-null). If "me" conquered it, fetch a random
+ * story and play it. The audio is fetched as a blob (not as narr.src = url) because iOS Safari
+ * wants HTTP Range replies for media URLs, which the /api proxy does not give.
+ */
+async function onVegueriaChange(vegName) {
+  if (vegName === narrVeg) return;          // same vegueria re-pointed while its story plays
+  stopStory();
+  const vid = vegIds[norm(vegName)];
+  if (!meId) {                              // no kid identified: say so instead of staying silent
+    showStoryCaption("👤 No sé qui ets: obre la pàgina amb ?user=&lt;el teu nom&gt; per escoltar històries");
+    return;
+  }
+  if (!vid) return;                         // data API down: no stories
+  const seq = narrSeq;
+  narrVeg = vegName;
+  try {
+    const j = await fetch(`${API}/users/${meId}/story?vegueria_id=${vid}&culture_type=${NARR_CULTURE}`)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    if (seq !== narrSeq) return;
+    if (!j.conquered) { narrVeg = null; showStoryCaption(`🔒 Conquereix ${vegName} per escoltar una història`); return; }
+    if (!j.story) { narrVeg = null; return; }
+    showStoryCaption(`⏳ ${j.story.title}`);
+    const blob = await fetch(API + j.story.audio_url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+    if (seq !== narrSeq) return;
+    narrUrl = URL.createObjectURL(blob);
+    narr.src = narrUrl;
+    await narr.play();
+    showStoryCaption(`🔊 ${j.story.title} <small>(toca per aturar)</small>`);
+  } catch (e) {
+    console.warn("story", vegName, e);
+    if (seq === narrSeq) { narrVeg = null; storyEl.style.display = "none"; }
+  }
 }
 
 // ------------------------------------------------------------------------------------------
@@ -564,6 +655,8 @@ function pointStep() {
   // Stability: show a name only after STABLE_FRAMES identical lookups in a row.
   history.push(hit ? hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();
   if (history.length === STABLE_FRAMES && history.every(h => h === history[0])) {
+    // A new stable vegueria may start a story; pointing at nothing (hit null) keeps it playing.
+    if (hit && (!shown || shown.veg !== hit.veg)) onVegueriaChange(hit.veg);
     shown = hit; nameEl.innerHTML = hit ? `${hit.veg}<span id="sub">${hit.com}</span>` : "";
   }
   if (shown && debug) {
@@ -613,6 +706,29 @@ async function main() {
   loadHands().then(h => { hands = h; if (mode === "point") banner.textContent = "Point at a vegueria with your finger (or tap the screen)."; })
              .catch(e => { banner.textContent = "Hand model failed (" + e.message + "). Tap to test."; });
 }
+
+// ------------------------------------------------------------------------------------------
+// Live mic captions (client/mic.js): tap the mic, speak, see what you said. Captions only, no
+// actions. Loaded lazily: if mic.js fails, the button hides and the map keeps working.
+// ------------------------------------------------------------------------------------------
+const micBtn = document.getElementById("mic");
+const micMod = import("/client/mic.js").catch(e => { console.warn("mic.js", e); micBtn.style.display = "none"; return null; });
+let mic = null;
+micBtn.addEventListener("click", async () => {
+  if (mic) { mic.stop(); mic = null; return; }
+  // AudioContext created synchronously inside the tap: iOS only unlocks audio in a user gesture.
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const mod = await micMod;
+  if (!mod) return;
+  mic = new mod.LiveMic({ audioContext: ac, captionEl: document.getElementById("caption"),
+                          onState: s => { micBtn.className = s === "off" ? "" : s; } });
+  try { await mic.start(); }
+  catch (e) { mic.stop(); mic = null; banner.textContent = "Mic error: " + e.message + " (needs HTTPS and permission)"; }
+});
+// Don't caption the app's own voice: pause the mic while a story is narrated.
+narr.addEventListener("play", () => { if (mic) mic.hold(true); });
+for (const ev of ["pause", "ended"]) narr.addEventListener(ev, () => { if (mic) mic.hold(false); });
+
 main();
 </script>
 </body>

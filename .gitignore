@@ -30,3 +30,10 @@ data/updated.tsv
 data/localitzacions.json
 data/agent/
 web/divisions-comarques.json
+
+# Secrets (AINA API key)
+.env
+api/.env
+
+# Assistant logs (decisions, eval runs)
+api/runs/

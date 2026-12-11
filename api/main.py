@@ -10,20 +10,29 @@ stories      : {title, content, vegueria_id -> vegueries, culture_type in Gegant
 conquestes   : {user_id -> users, vegueria_id -> vegueries, image_base64, conquered_at}
                (a user may have many conquestes in the same vegueria)
 
+assistant    : POST /assistant, /assistant/listen, /assistant/speak (see assistant.py)
+
 Run:  uvicorn main:app --reload      (from the api/ folder)
-Env:  MONGO_URI (default mongodb://localhost:27017), MONGO_DB (default ainahack)
+Env:  MONGO_URI (default mongodb://localhost:27017), MONGO_DB (default ainahack),
+      AINA_BASE_URL / AINA_API_KEY (or api/.env, git-ignored) for the assistant
 """
+import json
 import os
+import time
 from datetime import datetime, timezone
 from enum import Enum
+from pathlib import Path
 from typing import Any, Literal, Optional
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from pymongo import ASCENDING, DESCENDING, MongoClient
+
+import assistant  # voice/text assistant (CatDecide routing, Whisper, Matxa, ALIA)
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 MONGO_DB = os.getenv("MONGO_DB", "ainahack")
@@ -428,6 +437,72 @@ def delete_story(story_id: str):
         raise HTTPException(404, "story not found")
 
 
+@app.get("/users/{user_id}/story", tags=["stories"])
+def user_story(user_id: str, vegueria_id: str,
+               culture_type: CultureType = CultureType.castellers):
+    """
+    Story to tell a kid who points at a vegueria: a random story of (vegueria, culture_type),
+    but only if the kid has conquered that vegueria (>= 1 conquesta). GET, so the phone can call
+    it through the vision server's GET-only /api proxy.
+
+    -> {conquered, times, story: {id, title, content, culture_type, audio_url} | null}
+       story is null when not conquered, or when the pair has no stories yet.
+    culture_type defaults to Castellers: for now the figurine choice is not wired in.
+    """
+    must_exist("users", user_id)
+    must_exist("vegueries", vegueria_id)
+    times = db.conquestes.count_documents({"user_id": oid(user_id), "vegueria_id": oid(vegueria_id)})
+    out: dict = {"conquered": times > 0, "times": times, "story": None}
+    if times:
+        # $sample picks uniformly at random among the stories of the pair (one today, more later).
+        picked = list(db.stories.aggregate([
+            {"$match": {"vegueria_id": oid(vegueria_id), "culture_type": culture_type.value}},
+            {"$sample": {"size": 1}},
+            {"$project": {"title": 1, "content": 1, "culture_type": 1}},
+        ]))
+        if picked:
+            s = ser(picked[0])
+            out["story"] = {**s, "audio_url": f"/stories/{s['id']}/audio"}
+    return out
+
+
+# TTS cache: stories are fixed text, and Matxa takes ~6 s per story (measured 2026-12-11:
+# 6.4 s for a 1069-char story = 68 s of audio, 3 MB WAV), too slow to synthesise on every point.
+TTS_CACHE = Path(__file__).resolve().parent / "runs" / "tts_cache"   # git-ignored (api/runs/)
+
+
+def story_speech_text(story: dict) -> str:
+    """What is read aloud: the title, a pause, then the story."""
+    return f"{story.get('title', '').strip()}.\n\n{story.get('content', '').strip()}"
+
+
+def story_audio_bytes(story: dict, voice: str) -> bytes:
+    """WAV of a story, from the disk cache or synthesised once with Matxa and cached."""
+    path = TTS_CACHE / f"{story['_id']}_v{voice}.wav"
+    if path.exists():
+        return path.read_bytes()
+    wav = assistant.speak(story_speech_text(story), voice)
+    TTS_CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(wav)
+    tmp.replace(path)   # atomic: a concurrent reader never sees half a file
+    return wav
+
+
+@app.get("/stories/{story_id}/audio", tags=["stories"])
+def story_audio(story_id: str, voice: str = assistant.DEFAULT_VOICE):
+    """A story read aloud (audio/wav, Matxa TTS, cached on disk per story and voice)."""
+    story = must_exist("stories", story_id)
+    cached = (TTS_CACHE / f"{story['_id']}_v{voice}.wav").exists()
+    if not cached and not assistant.has_key():
+        raise HTTPException(503, "Text to speech needs AINA_API_KEY (api/.env)")
+    try:
+        wav = story_audio_bytes(story, voice)
+    except Exception as e:
+        raise HTTPException(502, f"speech synthesis failed: {e!r}"[:300])
+    return Response(wav, media_type="audio/wav", headers={"Cache-Control": "max-age=3600"})
+
+
 @app.get("/culture-types", tags=["stories"])
 def culture_types():
     return [c.value for c in CultureType]
@@ -487,3 +562,205 @@ def get_conquesta(conquesta_id: str):
 def health():
     client.admin.command("ping")
     return {"status": "ok", "db": MONGO_DB}
+
+
+# --------------------------------------------------------------------------- #
+# Assistant: voice/text commands routed by CatDecide-1 (logic in assistant.py)
+#
+#   POST /assistant         {text, user?, vegueria?}         -> action JSON
+#   POST /assistant/listen  multipart audio (+ user, vegueria) -> Whisper, then as /assistant
+#   POST /assistant/speak   {text, voice?}                   -> audio/wav (Matxa TTS)
+#   POST /assistant/transcribe  multipart WAV segment         -> {text} only (live captions)
+#
+# Every /assistant call is appended to api/runs/<start>_assistant/decisions.jsonl (git-ignored)
+# so the thresholds and option wording can be tuned on real utterances. It contains what the
+# user said: delete the folder after the event (PROJECT.md §8, no personal data from children).
+# --------------------------------------------------------------------------- #
+ASSISTANT_LOG = (Path(__file__).resolve().parent / "runs"
+                 / f"{datetime.now().strftime('%Y%m%d-%H%M')}_assistant" / "decisions.jsonl")
+
+
+class AssistantIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    user: Optional[str] = None       # user id or name (the phone page uses either)
+    vegueria: Optional[str] = None   # vegueria name the child is pointing at, if any (context)
+
+
+class SpeakIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    voice: str = assistant.DEFAULT_VOICE   # Matxa voices "0".."7"
+
+
+def resolve_user(user: Optional[str]) -> Optional[dict]:
+    """User doc from an id or a (case-insensitive, exact) name; None if not found."""
+    if not user:
+        return None
+    if ObjectId.is_valid(user):
+        doc = db.users.find_one({"_id": ObjectId(user)})
+        if doc:
+            return doc
+    import re
+    return db.users.find_one({"name": {"$regex": f"^{re.escape(user.strip())}$", "$options": "i"}})
+
+
+def assistant_docs() -> list["assistant.Doc"]:
+    """Retrieval corpus: all stories (title+content) and photo titles/captions, from Mongo."""
+    veg_names = {v["_id"]: v["name"] for v in db.vegueries.find()}
+    docs = [assistant.Doc("story", str(s["_id"]), s.get("title", ""), s.get("content", ""),
+                          s.get("culture_type"), veg_names.get(s.get("vegueria_id")))
+            for s in db.stories.find()]
+    for im in db.images.find({}, {"data_base64": 0}):
+        caption = im.get("caption") or ""
+        caption = "" if caption.strip() == "<unk>" else caption   # archive placeholder
+        place = f" ({im['toponim']})" if im.get("toponim") else ""
+        docs.append(assistant.Doc("image", str(im["_id"]), im.get("title") or "", caption + place,
+                                  im.get("culture_type"), veg_names.get(im.get("vegueria_id"))))
+    return docs
+
+
+def show_data_payload(user_doc: dict, kind: Optional[str]) -> tuple[str, dict]:
+    """The user's conquered vegueries and/or photos, plus a short sentence to read aloud."""
+    uid = str(user_doc["_id"])
+    data: dict = {}
+    parts: list[str] = []
+    if kind in (None, "conquestes"):
+        summ = user_conquest_summary(uid)
+        data["conquestes"] = summ
+        if summ:
+            names = ", ".join(s["vegueria"] for s in summ)
+            parts.append(f"Has conquerit {len(summ)} vegueries: {names}.")
+        else:
+            parts.append("Encara no has conquerit cap vegueria.")
+    if kind in (None, "images"):
+        imgs = user_images(uid, include_data=False, skip=0, limit=50)
+        data["images"] = imgs
+        parts.append(f"Tens {len(imgs)} fotos." if imgs else "Encara no tens cap foto.")
+    return " ".join(parts), data
+
+
+def run_assistant(text: str, user: Optional[str], vegueria: Optional[str]) -> dict:
+    """Decide (CatDecide or keywords) and execute the action. Never raises for model failures."""
+    t0 = time.perf_counter()
+    vegueries = [v["name"] for v in db.vegueries.find().sort("name", 1)]
+    d = assistant.decide(text, vegueries)
+    action = assistant.route(d)
+    degraded = [d.error] if d.error else []
+    out: dict = {"action": action, "message": "", "data": None, "sources": []}
+
+    if action == "add_image":
+        u = resolve_user(user)
+        out["message"] = assistant.ADD_IMAGE_MESSAGE
+        # The server can't take the photo: the app opens the camera, then POSTs it here.
+        out["data"] = {"user_id": str(u["_id"]) if u else None,
+                       "next": {"method": "POST", "path": "/images",
+                                "fields": ["user_id", "data_base64", "lat", "lon", "vegueria_id?"]}}
+    elif action == "show_data":
+        u = resolve_user(user)
+        if not u:
+            out["message"] = "No sé qui ets. Entra amb el teu nom i torna-m'ho a demanar."
+        else:
+            out["message"], out["data"] = show_data_payload(u, assistant.sub(d.data_kind, "all"))
+    elif action == "troubleshoot":
+        topic = assistant.sub(d.problem, "other") or "other"
+        out["message"] = assistant.TROUBLE_MESSAGES[topic]
+        out["data"] = {"topic": topic}
+    elif action == "ask":
+        veg = assistant.sub(d.vegueria) or vegueria   # spoken vegueria wins over pointed one
+        hits, notes = assistant.retrieve(text, assistant_docs(), assistant.sub(d.culture), veg)
+        out["message"], notes2 = assistant.answer(text, hits)
+        degraded += notes + notes2
+        out["sources"] = [{"kind": doc.kind, "id": doc.id, "title": doc.title,
+                           "vegueria": doc.vegueria, "culture_type": doc.culture_type,
+                           "score": round(s, 3)} for doc, s in hits]
+    else:  # clarify
+        out["message"] = assistant.CLARIFY_MESSAGE
+
+    out["decision"] = d.as_dict()
+    out["degraded"] = degraded
+    out["latency_ms"] = {"decide": round(d.latency_ms, 1),
+                         "total": round(1000 * (time.perf_counter() - t0), 1)}
+    try:
+        ASSISTANT_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with ASSISTANT_LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": now().isoformat(), "text": text, "vegueria_ctx": vegueria,
+                                **{k: out[k] for k in ("action", "message", "decision", "degraded",
+                                                       "latency_ms", "sources")}},
+                               ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass   # logging must never break the assistant
+    return out
+
+
+@app.post("/assistant", tags=["assistant"])
+def assistant_text(body: AssistantIn):
+    """Text command (e.g. already transcribed on the phone) -> action + message."""
+    return run_assistant(body.text, body.user, body.vegueria)
+
+
+@app.post("/assistant/listen", tags=["assistant"])
+def assistant_listen(audio: UploadFile = File(...), user: Optional[str] = Form(None),
+                     vegueria: Optional[str] = Form(None)):
+    """Recorded audio (webm/ogg/wav/mp3) -> Whisper transcript -> same as POST /assistant."""
+    if not assistant.has_key():
+        raise HTTPException(503, "Speech to text needs AINA_API_KEY (api/.env)")
+    try:
+        text = assistant.transcribe(audio.file.read(), audio.filename or "audio.webm",
+                                    audio.content_type or "application/octet-stream")
+    except Exception as e:
+        raise HTTPException(502, f"transcription failed: {e!r}"[:300])
+    if not text:
+        return {"action": "clarify", "transcript": "", "message": assistant.CLARIFY_MESSAGE,
+                "data": None, "sources": [], "decision": None, "degraded": ["empty transcript"]}
+    return {"transcript": text, **run_assistant(text, user, vegueria)}
+
+
+@app.post("/assistant/transcribe", tags=["assistant"])
+def assistant_transcribe(audio: UploadFile = File(...), seq: Optional[int] = Form(None),
+                         final: bool = Form(True)):
+    """
+    Live captions: one speech segment (16-bit WAV from the phone's VAD, vision/client/mic.js)
+    -> Whisper text. No routing, no actions. Segments with too little voiced audio are refused
+    *before* Whisper (it invents whole sentences on silence/noise, see assistant.py), and known
+    invented phrases are dropped after. `seq`/`final` are echoed so the phone can order replies
+    (interim = the segment so far, final = the whole segment).
+    """
+    if not assistant.has_key():
+        raise HTTPException(503, "Speech to text needs AINA_API_KEY (api/.env)")
+    data = audio.file.read()
+    stats = assistant.speech_stats(data)   # None for non-WAV input: no gate
+    out = {"seq": seq, "final": final, "text": "", "rejected": None, "stats": stats, "ms": None}
+    if stats is not None and stats["voiced_ms"] < assistant.MIN_VOICED_MS:
+        out["rejected"] = "no speech"
+    else:
+        t0 = time.perf_counter()
+        try:
+            text = assistant.transcribe(data, audio.filename or "segment.wav",
+                                        audio.content_type or "audio/wav")
+        except Exception as e:
+            raise HTTPException(502, f"transcription failed: {e!r}"[:300])
+        out["ms"] = round(1000 * (time.perf_counter() - t0))
+        if assistant.is_hallucination(text):
+            out["rejected"] = f"hallucination: {text}"[:200]
+        else:
+            out["text"] = text
+    try:   # same run folder as the assistant decisions; contains what was said (see above)
+        log = ASSISTANT_LOG.with_name("transcripts.jsonl")
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": now().isoformat(), "bytes": len(data), **out},
+                               ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass
+    return out
+
+
+@app.post("/assistant/speak", tags=["assistant"])
+def assistant_speak(body: SpeakIn):
+    """Text -> Catalan speech (audio/wav). Catalan only; write dates as words (guide tip)."""
+    if not assistant.has_key():
+        raise HTTPException(503, "Text to speech needs AINA_API_KEY (api/.env)")
+    try:
+        wav = assistant.speak(body.text, body.voice)
+    except Exception as e:
+        raise HTTPException(502, f"speech synthesis failed: {e!r}"[:300])
+    return Response(wav, media_type="audio/wav")
