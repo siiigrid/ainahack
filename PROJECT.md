@@ -175,8 +175,9 @@ One card per *(vegueria, figurine)* pair. Proposed fields:
 2. Map: hand-drawn, ≤ 40 × 60 cm, no printing. Still open: who draws it, and the **map cue**
    (none / colour dots / drawn ArUco), decided by the vision spike (`VISION.md` §5.1). Vision
    gives the illustrators a drawing spec.
-3. Figurines: source (craft, buy) and size. Base design decided: a flat coloured disc per
-   figurine (`VISION.md` §3, §6).
+3. Figurines: source (craft, buy) and size. Base design decided: a flat coloured disc of
+   3–4 cm per figurine: cyan = casteller, royal blue = llibre, magenta/pink = gegant
+   (`VISION.md` §3, §6). The map must not use these colours.
 4. Client: web page vs native app.
 5. Is the experience interactive (questions) or narrative only for the MVP?
 6. Check AinaHack rules on what can be prepared before the event (map, markers, content).

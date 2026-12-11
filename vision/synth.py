@@ -152,3 +152,64 @@ def write_synthetic_video(path: str, n_frames: int = 20, seed: int = SEED, fps: 
         frame, _ = random_view(sheet, seed + i, frame_size)
         vw.write(frame)
     vw.release()
+
+
+# --------------------------------------------------------------------------------------------
+# Satellite-style painted map in the REAL map frame (assets/, 1000 x 981 px) + coloured bases
+# --------------------------------------------------------------------------------------------
+
+#: Paper colours of the figurine bases, BGR (OpenCV hue in brackets; see pipeline.BASE_COLOURS).
+PAPER_BGR = {"casteller": (230, 210, 30),   # cyan (~93)
+             "llibre": (210, 60, 30),       # royal blue (~115)
+             "gegant": (180, 40, 240)}      # fluorescent pink (~159)
+#: Colours that must NOT be detected as a base: map paint, foam, skin.
+DISTRACTOR_BGR = {"forest": (40, 110, 40), "field": (60, 170, 120), "brown": (40, 80, 130),
+                  "ochre": (40, 150, 200), "peach_foam": (150, 190, 240), "skin": (130, 160, 210),
+                  "teal_paint": (110, 140, 60)}
+
+
+def make_satellite_map(label_mask: np.ndarray, seed: int = SEED) -> np.ndarray:
+    """
+    Paint a satellite-style map in the **map** frame: greens, browns and ochre patches inside
+    Catalonia (label > 0), a pale brown board outside, plus fine texture for tracking.
+
+    Args:
+        label_mask: uint8 label mask (map px), 0 = outside.
+        seed: RNG seed.
+    Returns:
+        BGR image, same size as the mask.
+    """
+    rng = np.random.default_rng(seed)
+    h, w = label_mask.shape
+    img = np.full((h, w, 3), (170, 190, 205), np.uint8)          # board (BGR, pale brown)
+    paint = np.full((h, w, 3), (50, 120, 70), np.uint8)          # base green
+    palette = [(40, 110, 40), (60, 170, 120), (40, 80, 130), (40, 150, 200), (70, 140, 90), (30, 60, 90)]
+    for _ in range(900):                                          # patches: forests, fields, soil
+        c = palette[rng.integers(len(palette))]
+        cv2.circle(paint, (int(rng.integers(w)), int(rng.integers(h))), int(rng.integers(6, 40)), c, -1)
+    for _ in range(2500):                                         # fine texture (trees, roads)
+        c = tuple(int(v) for v in np.clip(np.array(palette[rng.integers(len(palette))]) + rng.integers(-40, 40, 3), 0, 255))
+        p = (int(rng.integers(w)), int(rng.integers(h)))
+        cv2.line(paint, p, (p[0] + int(rng.integers(-12, 12)), p[1] + int(rng.integers(-12, 12))), c, 2)
+    inside = label_mask > 0
+    img[inside] = paint[inside]
+    return img
+
+
+def draw_disc(img_map: np.ndarray, centre_map, diam_cm: float, bgr, px_per_cm: float) -> np.ndarray:
+    """Draw a filled disc (a base, or a distractor) of `diam_cm` at `centre_map` (map px), in place."""
+    r = int(round(diam_cm * px_per_cm / 2))
+    cv2.circle(img_map, (int(centre_map[0]), int(centre_map[1])), r, bgr, -1, cv2.LINE_AA)
+    return img_map
+
+
+def view_of_map(img_map: np.ndarray, seed: int = SEED, frame_size=(640, 480), max_tilt: float = 0.08,
+                noise_sigma: float = 3.0):
+    """
+    The painted map seen by a handheld phone at track resolution (camera px).
+
+    Returns:
+        (frame_bgr, H_map2img) — ground-truth homography **map px -> camera px**.
+    """
+    frame, H_cam2map = random_view(img_map, seed, frame_size, max_tilt, noise_sigma)
+    return frame, np.linalg.inv(H_cam2map)

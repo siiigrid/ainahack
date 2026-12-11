@@ -1,9 +1,8 @@
 """
 pipeline.py — vision pipeline for Catalunya Màgica (see VISION.md).
 
-Current content: the **map-cue detectors** (§5) and the **coloured-blob detector** used for the
-figurine bases (§6). They are shared by `spike_map_cues.py` (which measures them) and by the
-future real-time pipeline (which will use the cue the spike selects).
+Content: map-cue detectors (§5, earlier design), keyframe tracking (§5.0), figurine-base
+detection by colour (§6, Option A), vegueria lookup (§8) and the stability state machine (§9).
 
 Coordinate frames (VISION.md §4) — every point says which frame it is in:
   * camera : pixels of the processed frame (after resizing to the processing width)
@@ -577,6 +576,275 @@ class KeyframeTracker:
 
 
 # --------------------------------------------------------------------------------------------
+# Figurine bases, Option A (VISION.md §6): one saturated colour per figurine, no calibration
+# --------------------------------------------------------------------------------------------
+
+#: Base colour presets. The map is painted like a satellite map (greens, browns, ochre) on
+#: peach foam, and skin is orange-ish: all of that lives at OpenCV hue < ~80 (hue = degrees/2).
+#: The bases use the free half of the wheel. Each figurine has a hue CENTRE; a blob is assigned
+#: to the nearest centre (by its median hue) if within its band [lo, hi]. No user calibration:
+#: presets are tuned offline from logged sessions with replay_bases.py.
+BASE_COLOURS = {
+    # figura      centre  lo   hi    paper colour
+    "casteller": (93,     80,  104),  # cyan / turquoise   (~186°)
+    "llibre":    (115,    104, 128),  # deep / royal blue  (~230°)
+    "gegant":    (160,    145, 170),  # magenta / fluorescent pink (~320°); >170 = reddish skin in sun
+}
+#: Minimum saturation / value of a base pixel (0-255). Satellite-style paint and skin are much
+#: less saturated than fluorescent or coloured paper.
+BASE_S_MIN = 110
+BASE_V_MIN = 50
+
+#: Physical size of the map: the outline's horizontal extent, in cm (user: map ~40 cm wide).
+MAP_WIDTH_CM = 40.0
+#: Accepted base size as the diameter (cm) of a disc with the blob's area, measured in the MAP
+#: plane (so it doesn't depend on camera distance). Bases are 3-4 cm; figurines are fully
+#: coloured and <= 5 cm tall, and a tall body seen at an angle "smears" away from the base on
+#: the map plane, so the blob can be bigger than the base (and the figurine may hide part of it).
+BASE_DIAM_CM = (1.5, 8.0)
+#: Shape checks (map plane): blob area / convex hull area (rejects stringy rivers or edges),
+#: and the long/short side ratio of its min-area rectangle.
+BASE_MIN_SOLIDITY = 0.6
+BASE_MAX_ELONGATION = 3.5   # base + smeared body; painted rivers are far longer than this
+#: Radius (cm) of the disc sampled in the label mask around the contact point (majority vote).
+LOOKUP_RADIUS_CM = 0.6
+
+
+@dataclass
+class BaseDetection:
+    """
+    One detected figurine base.
+
+    Attributes:
+        figura: figurine slug (key of BASE_COLOURS).
+        vegueria: vegueria slug under the base centre, or None (outside Catalonia).
+        pt_img: base centroid in **camera** (track) px.
+        pt_map: base centroid in **map** px.
+        diam_cm: equivalent diameter of the visible blob, in cm on the map plane.
+        hue, sat: median hue (OpenCV units) and saturation of the blob pixels (for tuning).
+    """
+    figura: str
+    vegueria: str | None
+    pt_img: np.ndarray
+    pt_map: np.ndarray
+    diam_cm: float
+    hue: float
+    sat: float
+
+    def to_json(self) -> dict:
+        """JSON-friendly dict (rounded) for the phone reply and the logs."""
+        return {"figura": self.figura, "vegueria": self.vegueria,
+                "pt": [round(float(v), 1) for v in self.pt_img],
+                "pt_map": [round(float(v), 1) for v in self.pt_map],
+                "diam_cm": round(self.diam_cm, 2), "hue": round(self.hue, 1), "sat": round(self.sat)}
+
+
+def classify_hue(hue: float) -> str | None:
+    """Figurine whose hue centre is nearest to `hue` (OpenCV units), if `hue` is in its band."""
+    best, best_d = None, 1e9
+    for fig, (c, lo, hi) in BASE_COLOURS.items():
+        if lo <= hue <= hi and abs(hue - c) < best_d:
+            best, best_d = fig, abs(hue - c)
+    return best
+
+
+def base_candidate_mask(hsv: np.ndarray) -> np.ndarray:
+    """
+    uint8 mask (255 = could be a base pixel): saturated, not too dark, hue inside any band.
+
+    Args:
+        hsv: HSV image (any frame; the mask is in the same frame).
+    """
+    m = np.zeros(hsv.shape[:2], np.uint8)
+    for _, lo, hi in BASE_COLOURS.values():
+        m |= cv2.inRange(hsv, (lo, BASE_S_MIN, BASE_V_MIN), (hi, 255, 255))
+    return m
+
+
+class VegueriaLookup:
+    """Label-mask lookup (VISION.md §8): map px -> vegueria slug, by majority in a small disc."""
+
+    def __init__(self, mask: np.ndarray, id2slug: dict[int, str], px_per_cm: float):
+        """
+        Args:
+            mask: uint8 label mask in **map** px (0 = outside, 1..8 = vegueria id).
+            id2slug: vegueria id -> slug.
+            px_per_cm: map px per cm of the physical map (sets the sampling radius).
+        """
+        self.mask, self.id2slug, self.px_per_cm = mask, id2slug, px_per_cm
+        self.r = max(1, int(round(LOOKUP_RADIUS_CM * px_per_cm)))
+        yy, xx = np.mgrid[-self.r:self.r + 1, -self.r:self.r + 1]
+        self.disc = xx ** 2 + yy ** 2 <= self.r ** 2
+
+    @staticmethod
+    def from_assets(assets_dir) -> "VegueriaLookup":
+        """Load assets/vegueries_mask.png + vegueries.json + map_geometry.json (map size in cm)."""
+        import json
+        from pathlib import Path
+        d = Path(assets_dir)
+        mask = cv2.imread(str(d / "vegueries_mask.png"), cv2.IMREAD_UNCHANGED)
+        id2slug = {int(k): v["slug"] for k, v in json.loads((d / "vegueries.json").read_text()).items()}
+        outline = np.float64(json.loads((d / "map_geometry.json").read_text())["outline"])
+        return VegueriaLookup(mask, id2slug, map_px_per_cm(outline))
+
+    def __call__(self, pt_map: np.ndarray) -> str | None:
+        """Majority vegueria slug around `pt_map` (**map** px); None if mostly outside (label 0)."""
+        h, w = self.mask.shape
+        x, y = int(round(pt_map[0])), int(round(pt_map[1]))
+        if not (0 <= x < w and 0 <= y < h):
+            return None
+        x0, x1, y0, y1 = max(0, x - self.r), min(w, x + self.r + 1), max(0, y - self.r), min(h, y + self.r + 1)
+        win = self.mask[y0:y1, x0:x1]
+        disc = self.disc[y0 - (y - self.r):y1 - (y - self.r), x0 - (x - self.r):x1 - (x - self.r)]
+        labels = np.bincount(win[disc].ravel(), minlength=256)
+        lab = int(labels.argmax())   # label 0 (outside) wins if most of the disc is outside
+        return self.id2slug.get(lab) if lab else None
+
+
+def map_px_per_cm(outline_map: np.ndarray) -> float:
+    """Map px per physical cm: the outline's horizontal extent is MAP_WIDTH_CM wide."""
+    return float(np.ptp(outline_map[:, 0])) / MAP_WIDTH_CM
+
+
+def detect_bases(bgr: np.ndarray, H_map2img: np.ndarray, outline_map: np.ndarray,
+                 lookup: VegueriaLookup) -> list[BaseDetection]:
+    """
+    Detect coloured figurine bases in a frame (VISION.md §6).
+
+    Steps: HSV -> candidate mask (saturated, hue in a base band) restricted to the projected
+    map region -> clean up -> contours -> each contour projected to the **map** plane to measure
+    its real size and shape (independent of camera distance/tilt) -> class from the median hue
+    of its pixels -> contact point = centroid -> map px -> vegueria (majority in a small disc).
+
+    Args:
+        bgr: frame in **camera** (track) px.
+        H_map2img: homography **map px -> camera px** for this frame.
+        outline_map: (N,2) outline of Catalonia in **map** px.
+        lookup: VegueriaLookup (label mask in map px).
+    Returns:
+        Detections sorted by decreasing size (MVP: one figurine at a time -> use the first).
+        Only pieces whose contact point is inside Catalonia are returned (vegueria never None);
+        the 4 % search margin only lets a piece straddling the cut-out edge stay one blob.
+    """
+    h, w = bgr.shape[:2]
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    # The map region plus a small margin (a base can stick out over the cut-out edge).
+    roi = map_region_mask(H_map2img, outline_map, (w, h), dilate_frac=0.04)
+    m = base_candidate_mask(hsv) & roi
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    H_img2map = np.linalg.inv(H_map2img)
+    ppc = lookup.px_per_cm                       # map px per physical cm
+    out = []
+    for c in contours:
+        if cv2.contourArea(c) < 12:                 # camera px²: pure noise, skip early
+            continue
+        # Contour in MAP px: real size and shape on the map plane.
+        cm = cv2.perspectiveTransform(c.reshape(-1, 1, 2).astype(np.float64), H_img2map).astype(np.float32)
+        area_map = cv2.contourArea(cm)
+        diam_cm = 2.0 * np.sqrt(area_map / np.pi) / ppc
+        if not (BASE_DIAM_CM[0] <= diam_cm <= BASE_DIAM_CM[1]):
+            continue
+        hull = cv2.contourArea(cv2.convexHull(cm))
+        (_, _), (rw, rh), _ = cv2.minAreaRect(cm)
+        if hull <= 0 or area_map / hull < BASE_MIN_SOLIDITY or max(rw, rh) > BASE_MAX_ELONGATION * max(1e-6, min(rw, rh)):
+            continue
+        # Class from the median hue of the blob's own candidate pixels (camera px).
+        blob = np.zeros((h, w), np.uint8)
+        cv2.drawContours(blob, [c], -1, 255, -1)
+        px = hsv[(blob > 0) & (m > 0)]
+        if len(px) == 0:
+            continue
+        hue, sat = float(np.median(px[:, 0])), float(np.median(px[:, 1]))
+        fig = classify_hue(hue)
+        if fig is None:
+            continue
+        mo = cv2.moments(c)
+        pt_img = np.float64([mo["m10"] / mo["m00"], mo["m01"] / mo["m00"]]) if mo["m00"] else c.reshape(-1, 2).mean(0)
+        pt_map = cam_to_map(H_img2map, pt_img)
+        veg = lookup(pt_map)
+        if veg is None:
+            # Inside the map = contact point inside Catalonia. A piece lying next to the map
+            # (on the board, in the search margin) is ignored: no name, no popup, no event.
+            continue
+        out.append(BaseDetection(fig, veg, pt_img, pt_map, float(diam_cm), hue, sat))
+    return sorted(out, key=lambda d: -d.diam_cm)
+
+
+def figures_on_map(bases: list[BaseDetection]) -> int:
+    """Number of DISTINCT figurines among detections: there is one figurine per colour, so two
+    fragments of one figurine (split by a hand or a shadow) never count as two."""
+    return len({b.figura for b in bases})
+
+
+#: How long (s) the last good homography is reused for base detection when tracking fails
+#: (VISION.md §5.3). Short drops happen exactly while a hand is placing a figurine.
+HOLD_H_S = 1.0
+#: ...but only if the camera barely moved since that good frame: global shift measured by
+#: phase correlation on a HOLD_SMALL_W-px-wide grey copy, at most HOLD_MAX_SHIFT_FRAC of the
+#: width, with a correlation peak of at least HOLD_MIN_RESPONSE.
+HOLD_SMALL_W = 160
+HOLD_MAX_SHIFT_FRAC = 0.03
+HOLD_MIN_RESPONSE = 0.05
+
+
+class HeldHomography:
+    """
+    Reuse the last good homography (**map px -> track px**) for up to HOLD_H_S seconds, if the
+    camera has not moved (much) since then.
+
+    Why: on the 2026-12-11 paper-bases sessions only 40 % of frames tracked (blank test sheet,
+    hand over the features). Lowering the inlier threshold was measured to give wrong H (median
+    13-175 px off). Reusing the old H blindly was also wrong when the phone moved: the replay
+    showed a piece assigned to the wrong vegueria and a spare piece beside the map pulled in.
+    So the old H is reused only after a cheap motion check (phase correlation of a small grey
+    copy against the last good frame), and compensated by the measured translation.
+    """
+
+    def __init__(self, hold_s: float = HOLD_H_S):
+        """Args: hold_s: maximum age (s) of a reused homography (0 = never reuse)."""
+        self.hold_s = hold_s
+        self.H, self.t, self.small, self.scale = None, -1e9, None, 1.0
+
+    def _small(self, gray: np.ndarray) -> np.ndarray:
+        """Downscaled float32 grey copy for phase correlation; sets self.scale (small px / track px)."""
+        self.scale = HOLD_SMALL_W / gray.shape[1]
+        sm = cv2.resize(gray, (HOLD_SMALL_W, int(round(gray.shape[0] * self.scale))), interpolation=cv2.INTER_AREA)
+        return np.float32(sm)
+
+    def update(self, H: np.ndarray | None, t: float, gray: np.ndarray | None = None
+               ) -> tuple[np.ndarray | None, bool]:
+        """
+        Feed this frame's homography (None if tracking failed) and its grey image (track px).
+
+        Returns:
+            (H to use or None, held) — held=True when it is the older homography, shifted by
+            the measured camera translation.
+        """
+        if H is not None:
+            self.H, self.t = H, t
+            self.small = self._small(gray) if gray is not None else None
+            return H, False
+        if self.H is None or t - self.t > self.hold_s or gray is None or self.small is None:
+            return None, False
+        cur = self._small(gray)
+        if cur.shape != self.small.shape:
+            return None, False
+        win = cv2.createHanningWindow(cur.shape[::-1], cv2.CV_32F)
+        (dx, dy), resp = cv2.phaseCorrelate(self.small, cur, win)   # small px: cur ≈ last shifted by (dx, dy)
+        if resp < HOLD_MIN_RESPONSE or np.hypot(dx, dy) > HOLD_MAX_SHIFT_FRAC * HOLD_SMALL_W:
+            return None, False
+        T = np.float64([[1, 0, dx / self.scale], [0, 1, dy / self.scale], [0, 0, 1]])  # track px
+        return T @ self.H, True
+
+
+#: Base observations fed to Stability at most this often (s): the phone sends ~30 frames/s, but
+#: the stability counts (N, M, K) are designed for 10 observations/s (VISION.md §9).
+OBS_PERIOD_S = 0.1
+
+
+# --------------------------------------------------------------------------------------------
 # Temporal stability -> events (VISION.md §9, §11)
 # --------------------------------------------------------------------------------------------
 
@@ -591,15 +859,18 @@ STABILITY = {
 
 class Stability:
     """
-    Turn per-frame observations (vegueria slug or None) into placed/removed events.
+    Turn per-frame observations into placed/removed events.
+
+    An observation is a **key** = (figura, vegueria slug), or None (nothing seen). Changing the
+    figurine on the same vegueria is a change of key, like moving to another vegueria.
 
     Rules (VISION.md §9):
-      * placed:   the same vegueria in N consecutive observations;
-      * switch:   while confirmed, another vegueria needs M consecutive observations
+      * placed:   the same key in N consecutive observations;
+      * switch:   while confirmed, another key needs M consecutive observations
                   -> "removed" (old) then "placed" (new);
       * removed:  K consecutive empty observations;
-      * cooldown: after "removed" of v, "placed" of v is held back until T seconds passed
-                  (stops rapid on/off re-triggering of the narration).
+      * cooldown: after "removed" of a key, "placed" of that key is held back until T seconds
+                  passed (stops rapid on/off re-triggering of the narration).
     Event dicts follow the contract in VISION.md §11.
     """
 
@@ -607,21 +878,21 @@ class Stability:
         """
         Args:
             params: overrides for STABILITY (keys N, M, K, T).
-            figura: figurine for the events; None until the figurine method is decided.
+            figura: default figurine when update() gets none (finger mode without a choice).
         """
         self.p = {**STABILITY, **(params or {})}
         self.figura = figura
-        self.confirmed = None          # confirmed vegueria slug, or None
+        self.confirmed = None          # confirmed key (figura, vegueria), or None
         self.cand, self.cand_n = None, 0
         self.absent = 0
-        self.window = []               # last N observations, for confianza
-        self.removed_at = {}           # slug -> time of its last "removed"
+        self.window = []               # last N observations (keys), for confianza
+        self.removed_at = {}           # key -> time of its last "removed"
 
-    def _event(self, kind: str, veg: str, frame_id: int, t: float) -> dict:
-        """Build a contract event (VISION.md §11)."""
-        ev = {"type": kind, "figura": self.figura, "vegueria": veg, "frame_id": frame_id, "ts": round(t, 3)}
+    def _event(self, kind: str, key: tuple, frame_id: int, t: float) -> dict:
+        """Build a contract event (VISION.md §11) for key = (figura, vegueria)."""
+        ev = {"type": kind, "figura": key[0], "vegueria": key[1], "frame_id": frame_id, "ts": round(t, 3)}
         if kind == "placed":
-            ev["confianza"] = round(self.window.count(veg) / max(1, len(self.window)), 2)
+            ev["confianza"] = round(self.window.count(key) / max(1, len(self.window)), 2)
         return ev
 
     def _remove(self, frame_id, t) -> dict:
@@ -631,18 +902,21 @@ class Stability:
         self.confirmed = None
         return ev
 
-    def update(self, veg: str | None, t: float, frame_id: int = 0) -> list[dict]:
+    def update(self, veg: str | None, t: float, frame_id: int = 0, figura: str | None = None) -> list[dict]:
         """
         Feed one observation.
 
         Args:
-            veg: vegueria slug under the fingertip, or None (no finger / outside Catalonia).
+            veg: vegueria slug under the base / fingertip, or None (nothing / outside Catalonia).
             t: time in seconds.
             frame_id: id of the frame the observation comes from (logged in events).
+            figura: figurine of this observation (None -> the constructor's default).
         Returns:
             Events emitted by this observation (usually none).
         """
         N, M, K, T = (self.p[k] for k in "NMKT")
+        # From here on "veg" is the full key (figura, vegueria), or None.
+        veg = (figura if figura is not None else self.figura, veg) if veg is not None else None
         self.window = (self.window + [veg])[-N:]
         out = []
         if veg is None:

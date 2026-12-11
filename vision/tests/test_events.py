@@ -95,7 +95,7 @@ def test_events_follow_contract():
     for _, e in ev:
         assert set(e) == (PLACED_KEYS if e["type"] == "placed" else REMOVED_KEYS)
         assert e["vegueria"] in server.VEGUERIA_SLUGS
-        assert e["figura"] is None          # until the figurine method is decided
+        assert e["figura"] is None          # no figurine given in these observations
         if e["type"] == "placed":
             assert 0.0 <= e["confianza"] <= 1.0
 
@@ -112,8 +112,9 @@ def test_mock_sequence_is_contract_valid():
 def test_ws_obs_to_events_broadcast(tmp_path, monkeypatch):
     """Observations on /ws/track -> 'placed' on /ws/events after N obs; 'removed' on disconnect."""
     monkeypatch.setattr(server, "RUNS_DIR", tmp_path)
-    client = TestClient(server.app)
-    with client.websocket_connect("/ws/events") as events:
+    # One shared portal (event loop) for both sockets: without it each socket runs on its own
+    # loop and a broadcast from /ws/track to /ws/events can miss its wake-up and hang.
+    with TestClient(server.app) as client, client.websocket_connect("/ws/events") as events:
         with client.websocket_connect("/ws/track") as track:
             for _ in range(P.STABILITY["N"]):
                 track.send_text(json.dumps({"type": "obs", "vegueria": "ponent"}))

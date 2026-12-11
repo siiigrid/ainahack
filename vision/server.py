@@ -3,17 +3,18 @@ server.py — HTTPS server for the phone page and the event stream (VISION.md §
 
   GET  /              phone page (client/index.html)
   GET  /assets/...    map geometry
-  WS   /ws/track      phone -> keyframe + frames (tracking replies) + fingertip observations
+  WS   /ws/track      phone -> keyframe + frames (tracking + coloured-base replies) + fingertip observations
   WS   /ws/events     app/AI teammates subscribe here: placed / removed / status events
   POST /api/calibration  landmark calibration (iteration 1, hidden in the UI)
 
 Run:
     ../.venv/bin/python server.py            # https://<this-mac-ip>:8443
     ../.venv/bin/python server.py --mock     # + scripted events on /ws/events, no camera needed
+    ../.venv/bin/python server.py --no-bases # disable coloured-base detection (finger only)
 Phone: same Wi-Fi, open the printed URL, accept the self-signed certificate once.
 Listen to events:  ../.venv/bin/python events_listen.py
 
-Logs: runs/<YYYYMMDD-HHMMSS>_track/ (frames, track.csv, events.jsonl, meta.json);
+Logs: runs/<YYYYMMDD-HHMMSS>_track/ (frames, track.csv, bases.csv, events.jsonl, meta.json);
 calibrations in data/calib/<YYYYMMDD-HHMMSS>/.
 """
 
@@ -52,6 +53,12 @@ LANDMARKS = {l["id"]: (l["x"], l["y"]) for l in GEOMETRY["landmarks"]}  # map px
 MAP_W = GEOMETRY["size"][0]
 
 VEGUERIA_SLUGS = {v["slug"] for v in GEOMETRY["vegueries"]}
+FIGURES = set(pipeline.BASE_COLOURS)                    # casteller, gegant, llibre
+
+#: Coloured-base detection (VISION.md §6) on every tracked frame. --no-bases turns it off
+#: (finger pointing keeps working either way: the baseline is never broken).
+BASES_ENABLED = True
+LOOKUP = pipeline.VegueriaLookup.from_assets(ASSETS)    # label mask lookup, map px
 
 #: Mock mode (--mock): scripted events on /ws/events, so teammates can work without camera.
 MOCK = False
@@ -242,8 +249,12 @@ async def ws_track(ws: WebSocket):
     Keyframe tracking for the Align guide, plus fingertip observations -> events.
 
     Protocol:
-        text  {"type": "obs", "vegueria": slug | null}  (≤ 10/s in point mode): what is under
-              the fingertip; fed to pipeline.Stability, events go to /ws/events. No reply.
+        text  {"type": "source", "source": "bases" | "finger"}: who produces observations.
+              "finger" (default): the phone's obs messages. "bases": the coloured bases
+              detected here on every frame. Switching flushes the stability state. No reply.
+        text  {"type": "obs", "vegueria": slug | null, "figura": slug | null}  (≤ 10/s,
+              finger mode): what is under the fingertip and the figurine chosen in the app;
+              fed to pipeline.Stability, events go to /ws/events. No reply.
         text  {"type": "keyframe", "H_map2key": 3x3}  (optional, sent just before "K"):
               Align guide in track px (map px -> keyframe px); restricts keyframe features
               to the map region. No reply.
@@ -252,13 +263,25 @@ async def ws_track(ws: WebSocket):
     Reply (JSON text) to every binary message:
         {"type": "keyframe", "keypoints": n, "masked": bool}  or
         {"type": "track", "ok": bool, "H": 3x3 keyframe->current (track px) | null,
-         "inliers": n, "ms": processing time, "reason": str}
+         "inliers": n, "ms": processing time, "reason": str,
+         "bases": [{figura, vegueria, pt (track px), pt_map (map px), diam_cm, hue, sat}, ...],
+         "held": bool, "figures_on_map": n}
+        ("bases" sorted by size; empty without a homography, Align guide, or with --no-bases.
+         When tracking fails the last good homography is reused for up to HOLD_H_S if the
+         camera barely moved ("held", pipeline.HeldHomography). Observations ≤ 10/s.
+         figures_on_map = distinct figurines seen; with >= 2 the events freeze, VISION.md §6.)
     The phone waits for each reply before sending the next frame ("latest frame wins").
     Each session is logged to runs/<YYYYMMDD-HHMMSS>_track/ (incl. every raw frame, for replay).
     """
     await ws.accept()
     tracker = pipeline.KeyframeTracker()
     run, log, n, key_bgr, H_map2key = None, None, 0, None, None
+    H_map2key_session = None    # Align guide of the current keyframe (map px -> keyframe px)
+    source = "finger"           # who feeds Stability: "finger" (phone obs) or "bases" (here)
+    blog = None                 # bases.csv of the session
+    held_H = pipeline.HeldHomography()   # last good map -> current homography, reused ≤ 1 s
+    last_obs_t = 0.0            # bases observations are fed to Stability ≤ 10/s (OBS_PERIOD_S)
+    figs_hist = []              # [(t, figures_on_map)] of the last ~0.5 s, for the status event
     outline = np.float64(GEOMETRY["outline"])     # map px
     stab = pipeline.Stability()
     last_ok_t, last_status_t, n_at_status = 0.0, time.time(), 0
@@ -279,7 +302,10 @@ async def ws_track(ws: WebSocket):
         if now - last_status_t >= 1.0:
             fps = (n - n_at_status) / (now - last_status_t)
             last_status_t, n_at_status = now, n
-            await broadcast({"type": "status", "map_visible": now - last_ok_t < 1.0, "fps": round(fps, 1)})
+            # figures_on_map: max over the last 0.5 s (one dropped frame doesn't hide a 2nd figure).
+            figs = max([c for tt, c in figs_hist if now - tt <= 0.5], default=0)
+            await broadcast({"type": "status", "map_visible": now - last_ok_t < 1.0, "fps": round(fps, 1),
+                             "figures_on_map": figs})
 
     try:
         while True:
@@ -290,10 +316,18 @@ async def ws_track(ws: WebSocket):
                 meta = json.loads(m["text"])
                 if meta.get("type") == "keyframe" and meta.get("H_map2key") is not None:
                     H_map2key = np.float64(meta["H_map2key"])
-                elif meta.get("type") == "obs":
+                elif meta.get("type") == "source" and meta.get("source") in ("bases", "finger"):
+                    if meta["source"] != source:
+                        await emit(stab.flush(n, time.time()))   # placement of the old source ends
+                        stab = pipeline.Stability()
+                    source = meta["source"]
+                    print(f"[track] source = {source}")
+                elif meta.get("type") == "obs" and source == "finger":
                     veg = meta.get("vegueria")
                     veg = veg if veg in VEGUERIA_SLUGS else None
-                    await emit(stab.update(veg, time.time(), n))
+                    fig = meta.get("figura")
+                    fig = fig if fig in FIGURES else None
+                    await emit(stab.update(veg, time.time(), n, figura=fig))
                     await maybe_status()
                 continue
             msg = m.get("bytes") or b""
@@ -309,12 +343,18 @@ async def ws_track(ws: WebSocket):
                 mask = pipeline.map_region_mask(H_map2key, outline, size) if use_mask else None
                 nkp = tracker.set_keyframe(gray, mask)
                 key_bgr, n = bgr, 0
+                H_map2key_session = H_map2key
+                held_H = pipeline.HeldHomography()     # an old homography belongs to the old keyframe
                 run = RUNS_DIR / (time.strftime("%Y%m%d-%H%M%S") + "_track")
                 (run / "frames").mkdir(parents=True, exist_ok=True)
                 cv2.imwrite(str(run / "keyframe.jpg"), bgr)
                 (run / "meta.json").write_text(json.dumps({
                     "H_map2key": H_map2key.tolist() if H_map2key is not None else None,
-                    "keyframe_size": size, "keypoints": nkp, "stability": stab.p}, indent=1))
+                    "keyframe_size": size, "keypoints": nkp, "stability": stab.p,
+                    "bases_enabled": BASES_ENABLED, "base_colours": pipeline.BASE_COLOURS,
+                    "base_s_min": pipeline.BASE_S_MIN, "base_v_min": pipeline.BASE_V_MIN,
+                    "base_diam_cm": pipeline.BASE_DIAM_CM, "map_width_cm": pipeline.MAP_WIDTH_CM},
+                    indent=1))
                 if mask is not None:
                     cv2.imwrite(str(run / "keyframe_mask.png"), mask)
                 H_map2key = None   # a meta message applies to one keyframe only
@@ -322,6 +362,10 @@ async def ws_track(ws: WebSocket):
                     log.close()
                 log = open(run / "track.csv", "w")
                 log.write("frame,t,ok,inliers,ms,reason\n")
+                if blog:
+                    blog.close()
+                blog = open(run / "bases.csv", "w")
+                blog.write("frame,t,source,n,figura,vegueria,x_map,y_map,diam_cm,hue,sat,ms,held,figures\n")
                 print(f"[track] keyframe {bgr.shape[1]}x{bgr.shape[0]}, {nkp} keypoints, "
                       f"masked={mask is not None} -> {run.name}")
                 await ws.send_json({"type": "keyframe", "keypoints": nkp, "masked": mask is not None})
@@ -333,6 +377,32 @@ async def ws_track(ws: WebSocket):
             n += 1
             if ok:
                 last_ok_t = time.time()
+            # Coloured bases (VISION.md §6), in track px, on tracked frames with an Align guide.
+            bases, bms, held = [], 0.0, False
+            if BASES_ENABLED and H_map2key_session is not None:
+                # map px -> current track px; if tracking failed, reuse the last good one ≤ 1 s.
+                H_use, held = held_H.update(res.H @ H_map2key_session if ok else None, time.time(), gray)
+                if H_use is not None:
+                    t1 = time.perf_counter()
+                    bases = pipeline.detect_bases(bgr, H_use, outline, LOOKUP)
+                    bms = (time.perf_counter() - t1) * 1000
+            figs = pipeline.figures_on_map(bases)
+            now = time.time()
+            figs_hist = [(tt, c) for tt, c in figs_hist if now - tt <= 0.5] + [(now, figs)]
+            if source == "bases" and figs < 2 and now - last_obs_t >= pipeline.OBS_PERIOD_S:
+                # 2+ figurines: freeze (no observation at all: nothing placed, nothing removed).
+                # Throttled to 10/s: the phone sends ~30 frames/s, Stability counts assume 10/s.
+                last_obs_t = now
+                top = bases[0] if bases else None
+                await emit(stab.update(top.vegueria if top else None, now, n,
+                                       figura=top.figura if top else None))
+            if blog:
+                b = bases[0] if bases else None
+                blog.write(f"{n},{time.time():.3f},{source},{len(bases)}," + (
+                    f"{b.figura},{b.vegueria or ''},{b.pt_map[0]:.1f},{b.pt_map[1]:.1f},"
+                    f"{b.diam_cm:.2f},{b.hue:.1f},{b.sat:.0f}" if b else ",,,,,,") +
+                    f",{bms:.1f},{int(held)},{figs}\n")
+                blog.flush()
             if run:
                 (run / "frames" / f"{n:05d}.jpg").write_bytes(jpeg)   # raw, for offline replay
             if log:
@@ -347,9 +417,12 @@ async def ws_track(ws: WebSocket):
                         cv2.polylines(vis, [np.int32(quad)], True, (0, 0, 255), 2)
                     cv2.putText(vis, f"#{n} ok={ok} inl={res.n_points} {ms:.0f}ms", (10, 25),
                                 cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+                    draw_bases(vis, bases)
                     cv2.imwrite(str(run / f"frame_{n:05d}.jpg"), vis)
             await ws.send_json({"type": "track", "ok": ok, "H": res.H.tolist() if ok else None,
-                                "inliers": res.n_points, "ms": round(ms, 1), "reason": res.reason})
+                                "inliers": res.n_points, "ms": round(ms + bms, 1), "reason": res.reason,
+                                "bases": [b.to_json() for b in bases], "held": held,
+                                "figures_on_map": figs})
             await maybe_status()
     except WebSocketDisconnect:
         pass
@@ -357,6 +430,17 @@ async def ws_track(ws: WebSocket):
         await emit(stab.flush(n, time.time()))   # phone gone: whatever was placed is removed
         if log:
             log.close()
+        if blog:
+            blog.close()
+
+
+def draw_bases(vis: np.ndarray, bases: list) -> None:
+    """Debug overlay: circle + 'figura / vegueria' at each detected base (camera px)."""
+    for b in bases:
+        x, y = int(b.pt_img[0]), int(b.pt_img[1])
+        cv2.circle(vis, (x, y), 14, (255, 255, 255), 2)
+        cv2.putText(vis, f"{b.figura}/{b.vegueria or '-'} {b.diam_cm:.1f}cm h{b.hue:.0f}", (x + 16, y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2)
 
 
 def lan_ip() -> str:
@@ -389,8 +473,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8443)
     ap.add_argument("--mock", action="store_true", help="also emit scripted events on /ws/events")
+    ap.add_argument("--no-bases", action="store_true", help="disable coloured-base detection")
     args = ap.parse_args()
     MOCK = args.mock
+    BASES_ENABLED = not args.no_bases
     ip = lan_ip()
     key, crt = ensure_cert(ip)
     print(f"\n  Phone URL:  https://{ip}:{args.port}   (accept the certificate warning once)")

@@ -1,13 +1,19 @@
 <!DOCTYPE html>
 <!--
-  Catalunya Màgica — phone page, iteration 3 (VISION.md §5.0, §10, §11).
+  Catalunya Màgica — phone page, iteration 4 (VISION.md §5.0, §6, §10, §11).
 
   1. GUIDE:  live camera + red map of Catalonia. Drag (1 finger) and pinch/rotate (2 fingers)
              to fit the guide onto the drawn map, then press Align.
-  2. POINT:  the frame at Align becomes the keyframe; frames go to the server (/ws/track), which
-             returns the homography keyframe -> current frame, so the red map stays glued when the
-             phone moves. MediaPipe Hands finds the index fingertip; fingertip (img px) -> H^-1 ->
-             map px -> point-in-polygon -> vegueria + comarca. Tapping the screen also works.
+  2. PLAY:   (2+ figurines on the map -> popup "Posa només una figura al mapa"; the server
+             freezes the events meanwhile.)
+             The frame at Align becomes the keyframe; frames go to the server (/ws/track), which
+             returns the homography keyframe -> current frame (the map stays glued when the phone
+             moves) and the coloured figurine bases it sees. Two sources (toggle button):
+             * Bases (default): the server detects the coloured base (colour = figurine) and
+               feeds the events; the phone shows "figurine · vegueria".
+             * Finger (fallback): choose the figurine with the chips; MediaPipe Hands finds the
+               index fingertip; fingertip (img px) -> H^-1 -> map px -> point-in-polygon ->
+               vegueria + comarca. Tapping the screen also works.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
   Frames: "img"   = pixels of the camera video (the canvas has the same size);
@@ -29,7 +35,7 @@
             background: rgba(0,0,0,.6); font-size: 15px; }
   #status { position: fixed; top: 44px; left: 8px; font-size: 12px; opacity: .8;
             text-shadow: 0 1px 3px #000; }
-  #name { position: fixed; bottom: 80px; left: 0; right: 0; text-align: center;
+  #name { position: fixed; bottom: 112px; left: 0; right: 0; text-align: center;
           font-size: 34px; font-weight: 700; text-shadow: 0 2px 8px #000; }
   #sub { display: block; font-size: 18px; font-weight: 400; opacity: .9; }
   #bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 6px;
@@ -38,6 +44,14 @@
                 background: #c0392b; color: #fff; }
   #bar button:disabled { opacity: .35; }
   #bar button.secondary { background: #555; }
+  #chips { position: fixed; bottom: 64px; left: 0; right: 0; display: none; gap: 6px;
+           padding: 6px 10px; }
+  #chips button { flex: 1; padding: 8px 4px; font-size: 14px; border: 2px solid transparent;
+                  border-radius: 16px; background: rgba(0,0,0,.55); color: #fff; }
+  #chips button.on { border-color: #fff; background: rgba(255,255,255,.25); font-weight: 700; }
+  #multi { position: fixed; top: 40%; left: 6%; right: 6%; padding: 18px 14px; display: none;
+           text-align: center; font-size: 26px; font-weight: 700; border-radius: 14px;
+           background: rgba(230, 120, 0, .92); color: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.5); }
   #mini { position: fixed; top: 48px; right: 8px; width: 120px; height: 118px;
           background: rgba(255,255,255,.85); border-radius: 6px; display: none; }
 </style>
@@ -49,6 +63,8 @@
 <div id="banner">Starting camera…</div>
 <div id="status"></div>
 <div id="name"></div>
+<div id="chips"></div>
+<div id="multi">Posa només una figura al mapa</div>
 <div id="bar"></div>
 
 <script type="module">
@@ -77,6 +93,7 @@ const banner = document.getElementById("banner");
 const statusEl = document.getElementById("status");
 const nameEl = document.getElementById("name");
 const bar = document.getElementById("bar");
+const chipsEl = document.getElementById("chips");
 
 let G = null;                   // map geometry (map px)
 let mode = "guide";             // guide | calib | point
@@ -99,6 +116,19 @@ let gateCount = 0;              // consecutive gated (rejected) replies
 let debug = false;              // show the map overlay / highlight / status after Align
 const OBS_MS = 100;             // send at most 10 observations/s to the server (stability + events)
 let lastObs = 0;
+// Figurines: slug -> label and the colour of their base (server: pipeline.BASE_COLOURS).
+const FIGURES = { casteller: { label: "Casteller", color: "#00d0e0" },
+                  gegant:    { label: "Gegant",    color: "#ff3cc8" },
+                  llibre:    { label: "Llibre",    color: "#2050ff" } };
+let source = "bases";           // bases (server detects coloured bases) | finger (fallback)
+let chosenFig = "gegant";       // figurine chosen with the chips in finger mode
+let lastBases = [], lastBasesT = 0;  // latest bases from the server (pt in track px)
+const BASES_MAX_AGE_MS = 500;   // older base detections are not shown
+// "Only one figurine" popup (VISION.md §6): show after MULTI_ON replies in a row with 2+
+// distinct figurines, hide after MULTI_OFF replies in a row with fewer (no flicker).
+const MULTI_ON = 3, MULTI_OFF = 5;
+let multiOn = false, multiRun = 0;
+const multiEl = document.getElementById("multi");
 
 // ------------------------------------------------------------------------------------------
 // Small geometry helpers (3x3 homographies as nested arrays)
@@ -282,9 +312,38 @@ function buttons(list) {
     bar.appendChild(b);
   }
 }
+/** Finger mode: chips to choose which figurine the finger events carry. */
+function chips() {
+  chipsEl.innerHTML = "";
+  chipsEl.style.display = mode === "point" && source === "finger" ? "flex" : "none";
+  for (const [slug, f] of Object.entries(FIGURES)) {
+    const b = document.createElement("button");
+    b.textContent = f.label; b.style.color = f.color;
+    if (slug === chosenFig) b.className = "on";
+    b.onclick = () => { chosenFig = slug; history = []; chips(); };
+    chipsEl.appendChild(b);
+  }
+}
+/** Count replies with / without 2+ figurines and show or hide the "only one" popup. */
+function updateMulti(n) {
+  const want = n >= 2;
+  multiRun = want === multiOn ? 0 : multiRun + 1;          // replies in a row disagreeing with the state
+  if (multiRun >= (want ? MULTI_ON : MULTI_OFF)) { multiOn = want; multiRun = 0; }
+  multiEl.style.display = multiOn && mode === "point" && source === "bases" ? "block" : "none";
+}
+/** Tell the server who produces the observations (VISION.md §6 bases / finger fallback). */
+function sendSource() {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "source", source }));
+}
+function pointBanner() {
+  return source === "bases" ? "Place a figurine on a vegueria." :
+    "Point at a vegueria with your finger (or tap the screen)." + (hands ? "" : " Loading hand model…");
+}
 function setMode(m) {
   mode = m; mini.style.display = m === "calib" ? "block" : "none";
+  multiOn = false; multiRun = 0; multiEl.style.display = "none";
   nameEl.innerHTML = ""; history = []; shown = null;
+  chips();
   if (m === "guide") {
     stopTracking();
     banner.textContent = "Fit the red map on the drawing: drag with 1 finger, pinch/rotate with 2. Then Align.";
@@ -293,9 +352,10 @@ function setMode(m) {
   } else if (m === "calib") {
     calibUI();
   } else {
-    banner.textContent = "Point at a vegueria with your finger (or tap the screen)." +
-      (hands ? "" : " Loading hand model…");
+    banner.textContent = pointBanner();
     buttons([["Re-align", () => setMode("guide"), { secondary: true }],
+             [source === "bases" ? "Mode: Bases" : "Mode: Finger",
+              () => { source = source === "bases" ? "finger" : "bases"; sendSource(); setMode("point"); }],
              [debug ? "Debug: on" : "Debug: off", () => { debug = !debug; setMode("point"); }, { secondary: true }]]);
   }
 }
@@ -336,12 +396,15 @@ function startTracking() {
     // Tell the server where the map is in the keyframe (track px), so it only uses features
     // on and around the map (not people, feet or loose objects).
     ws.send(JSON.stringify({ type: "keyframe", H_map2key: mul3(S, Hguide) }));
+    sendSource();
     ws.send(await grab("K"));
   };
   ws.onmessage = ev => {
     const j = JSON.parse(ev.data);
     if (j.type === "track") {
       nReplies++; lastInliers = j.inliers;
+      lastBases = j.bases || []; lastBasesT = performance.now();
+      updateMulti(j.figures_on_map || 0);
       if (j.ok) {
         // Raw H_t (map -> img now) = S^-1 · H_key2cur (track px) · S · H_guide, then smoothed.
         const [S, Si] = trackScale();
@@ -450,8 +513,9 @@ function pointStep() {
     if (now - rateT0 > 1000) { trackFps = nReplies * 1000 / (now - rateT0); nReplies = 0; rateT0 = now; }
     statusEl.textContent = debug ? `tracking ${trackFps.toFixed(1)} fps · ${lastInliers} inliers` + (lost ? " · LOST" : "") : "";
     if (lost) banner.textContent = "Lost — point the camera back at the map, or Re-align.";
-    else if (banner.textContent.startsWith("Lost")) banner.textContent = "Point at a vegueria with your finger (or tap the screen).";
+    else if (banner.textContent.startsWith("Lost")) banner.textContent = pointBanner();
   }
+  if (source === "bases") { basesStep(now); return; }
   let fingerImg = null;
   if (hands && video.readyState >= 2) {
     const r = hands.detectForVideo(video, now);
@@ -466,23 +530,53 @@ function pointStep() {
     const [xm, ym] = apply(Hinv, p[0], p[1]);                 // img px -> map px
     hit = lookup(xm, ym);
     ctx.beginPath(); ctx.arc(p[0], p[1], view.width / 80, 0, 7);
-    ctx.fillStyle = "#ffeb3b"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
+    // Yellow inside Catalonia; grey outside (outside the map nothing is observed or sent).
+    ctx.fillStyle = hit ? "#ffeb3b" : "#9e9e9e"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
   }
   // Raw observation -> server, which runs the stability state machine and emits the
   // placed/removed events on /ws/events (VISION.md §9, §11).
   if (ws && ws.readyState === WebSocket.OPEN && now - lastObs >= OBS_MS) {
     lastObs = now;
-    ws.send(JSON.stringify({ type: "obs", vegueria: hit ? hit.slug : null }));
+    ws.send(JSON.stringify({ type: "obs", vegueria: hit ? hit.slug : null, figura: chosenFig }));
   }
-  // Stability: show a name only after STABLE_FRAMES identical lookups in a row.
-  history.push(hit ? hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();
+  showStable(hit, chosenFig);
+}
+
+/**
+ * Show "Figurine · Vegueria" (+ comarca) only after STABLE_FRAMES identical results in a row;
+ * in Debug, highlight the shown vegueria. hit = lookup() result or null.
+ */
+function showStable(hit, fig) {
+  history.push(hit ? fig + "|" + hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();
   if (history.length === STABLE_FRAMES && history.every(h => h === history[0])) {
-    shown = hit; nameEl.innerHTML = hit ? `${hit.veg}<span id="sub">${hit.com}</span>` : "";
+    shown = hit;
+    nameEl.innerHTML = hit ? `${FIGURES[fig] ? FIGURES[fig].label + " · " : ""}${hit.veg}<span id="sub">${hit.com}</span>` : "";
   }
   if (shown && debug) {
     const v = G.vegueries.find(v => v.name === shown.veg);
     strokeRings(v.rings, H, "#ffeb3b", view.width / 250, "rgba(255,235,59,0.25)");
   }
+}
+
+/**
+ * BASES mode: the server detects the coloured bases on every frame (and runs the event
+ * stability itself, so no obs are sent from here). Draw a ring on each base; show the largest.
+ * Base points come in track px -> img px with S^-1; pt_map (map px) gives the comarca name.
+ */
+function basesStep(now) {
+  const fresh = now - lastBasesT < BASES_MAX_AGE_MS ? lastBases : [];
+  const [, Si] = trackScale();
+  for (const b of fresh) {
+    const [x, y] = apply(Si, b.pt[0], b.pt[1]);                // track px -> img px
+    ctx.beginPath(); ctx.arc(x, y, view.width / 30, 0, 7);
+    ctx.strokeStyle = FIGURES[b.figura].color; ctx.lineWidth = view.width / 150; ctx.stroke();
+    if (debug) {
+      ctx.font = `${Math.round(view.width / 40)}px sans-serif`; ctx.fillStyle = "#fff";
+      ctx.fillText(`${b.figura} ${b.diam_cm}cm h${b.hue}`, x + view.width / 25, y);
+    }
+  }
+  const top = fresh[0];
+  showStable(top ? lookup(top.pt_map[0], top.pt_map[1]) : null, top ? top.figura : null);
 }
 
 // ------------------------------------------------------------------------------------------
@@ -513,8 +607,8 @@ async function main() {
   view.width = video.videoWidth; view.height = video.videoHeight;   // canvas = img px
   setMode("guide");
   loop();
-  loadHands().then(h => { hands = h; if (mode === "point") banner.textContent = "Point at a vegueria with your finger (or tap the screen)."; })
-             .catch(e => { banner.textContent = "Hand model failed (" + e.message + "). Tap to test."; });
+  loadHands().then(h => { hands = h; if (mode === "point") banner.textContent = pointBanner(); })
+             .catch(e => { console.warn(e); if (source === "finger") banner.textContent = "Hand model failed (" + e.message + "). Tap to test."; });
 }
 main();
 </script>

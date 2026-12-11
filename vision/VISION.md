@@ -45,9 +45,10 @@ Plus **temporal stability** (don't fire on single frames) and the **server** aro
 - **Label mask:** a PNG of the same size as the reference image, made by clicking one polygon
   per vegueria on the reference (IDs 1–8, 0 = outside / sea). `vegueries.json` maps
   `id → {slug, name}`.
-- **Figurine bases:** each figurine stands on a thin flat **coloured disc** (≈ 4–5 cm,
-  ≤ 3 mm thick), one saturated colour per figurine (candidates: magenta, cyan, yellow; no
-  red/orange, which clash with skin). The map must **not use the base colours**.
+- **Figurine bases:** each figurine stands on a thin flat **coloured disc** (≈ 3–4 cm,
+  ≤ 3 mm thick), one saturated, matte colour per figurine: **cyan → casteller, royal blue →
+  llibre, magenta/fluorescent pink → gegant** (§6). The map is ≈ 40 cm wide and painted like a
+  satellite map (greens, browns, ochre) on peach foam: it must **not use the base colours**.
 
 ## 4. Coordinate frames
 
@@ -92,8 +93,16 @@ and laid on a brown/white board. Iteration 1 skips automatic detection:
   region — on the real sessions 57/104 frames tracked with a tight mask vs 69/104 without
   (the table is ~coplanar and textured; moving people are already rejected by RANSAC).
   Every received frame is now logged (`runs/<ts>_track/frames/`) for offline replay.
+- **Figurines (iteration 4):** after Align the phone has a **Bases | Finger** toggle.
+  *Bases* (default): the server detects the coloured bases on every tracked frame (§6) and
+  feeds the events itself; the phone shows "Figurine · Vegueria". *Finger* (fallback): the
+  figurine is chosen with chips in the app and placed by pointing (below).
+- **Iteration 5:** last good H reused ≤ 1 s when the camera barely moved (hand over the map);
+  2+ figurines → popup "Posa només una figura al mapa" + events frozen; observations ≤ 10/s
+  (§6, §9, §13).
 - **Pointing:** MediaPipe Hands (in the phone browser) gives the index fingertip →
   `H^-1` → map px → point-in-polygon → vegueria + comarca name, shown after 5 stable frames.
+  Outside Catalonia nothing is observed (the fingertip dot turns grey).
 - *Tap 8 landmarks* (`POST /api/calibration`, iteration 1) is still in the code but hidden:
   too fiddly in practice.
 - Next if needed: auto-snap the guide to the cut-out silhouette; gyro as a predictor between
@@ -138,22 +147,71 @@ Pixel budget, for sizing: 60 cm in frame at 640 px ≈ 0.9 px/mm (≈ 1.4 px/mm 
 - Rejected: **sheet outline only** and **tap corners once + optical-flow tracking** — both
   break with a hand over the edge, background clutter or drift.
 
-## 6. Option A — coloured bases (baseline)
+## 6. Option A — coloured bases (implemented, iterations 4–5)
 
-- Each base is a flat disc of one saturated colour: **one colour per figurine**
-  (casteller / gegant / llibre).
-- Per frame: HSV segmentation of each base colour (inside the projected map quad), morphological
-  open/close, largest blob within area limits → **class = colour**.
-- **Contact point:** centroid of the visible disc (camera frame) → `H_cam2map` → map frame. The
-  disc is coplanar with the map, so the projection is exact up to base thickness. The figurine
-  body hides part of the disc and biases the centroid slightly; this is negligible at the scale
-  of a vegueria.
-- **Colour calibration:** at session start, tap each base once on the debug view; the HSV
-  ranges are stored in the run config.
+**Why the base, not the figurine:** the homography is exact only for points on the map plane.
+A tall figurine seen at an angle projects onto the wrong place; its flat base does not. The
+colour answers *which*, the base centre answers *where*.
 
-Pros: no training, no data, no printing, cheap. Cons: sensitive to light colour and to map
-inks of similar hue. Mitigate with calibration and the "colours to avoid" rule (§3); Option B
-can be added as verification.
+**Colours** (`pipeline.BASE_COLOURS`, OpenCV hue = degrees/2). Map paint (greens, browns,
+ochre), peach foam and skin all live at hue < ~80 or > 170; the bases use the free part of the
+wheel. Saturated, matte paper; fluorescent is best.
+
+| Figura | Paper | Hue centre | Band |
+|---|---|---|---|
+| casteller | cyan / turquoise | 93 | 80–104 |
+| llibre | deep / royal blue | 115 | 104–128 |
+| gegant | magenta / fluorescent pink | 160 | 145–170 |
+
+Avoid for bases: green, brown, beige, ochre, yellow, orange, red, peach, violet (gap 128–145,
+kept free). Pink was capped at 170 after replaying the real sessions: sunlit knuckles reach
+hue 175–177 (§13 numbers). The test "cyan" paper measured hue 84–86, close to the band's lower
+edge (80), and green map paint lies just below it: **prefer a bluer cyan (hue ≈ 90–100)**.
+
+**Fully coloured figurines** (decided 2026-12-11): each figurine is painted entirely in its
+colour, ≤ 5 cm tall on a 3–4 cm base, and uses no other base colour. The bigger blob helps
+detection; the body seen at an angle smears ≤ ~5 cm away from the base on the map plane, so
+the size/shape limits were relaxed (below). The contact point stays the blob centroid: at
+≤ 5 cm the bias is ≤ ~2 cm against vegueries of ~8–12 cm (foot point → backlog §18).
+
+**Per frame with a homography** (`pipeline.detect_bases`, server side, camera = track px). If
+tracking failed, the last good homography is reused for ≤ 1 s, but only when phase correlation
+says the camera barely moved (≤ 3 % of the width), shifted by that motion
+(`pipeline.HeldHomography`; blind reuse was measured to mislocate pieces when the phone moved).
+1. HSV; candidate pixels = S ≥ 110, V ≥ 50, hue in any band; restricted to the projected map
+   outline (+4 % margin); open 3×3, close 7×7.
+2. Each contour is projected to the **map plane** to measure it independently of distance and
+   tilt: equivalent diameter 1.5–8 cm (base 3–4 cm + smeared body, or partly hidden; map
+   40 cm wide = `MAP_WIDTH_CM`), solidity ≥ 0.6, elongation ≤ 3.5 (rejects rivers, edges).
+3. Class = nearest hue centre to the blob's median hue, if inside that band.
+4. Contact point = blob centroid → map px → vegueria by majority in a 0.6 cm disc of the label
+   mask (§8). **Only pieces inside the map count:** if the contact point is not inside a
+   vegueria the detection is dropped (no name, no popup, no event). The 4 % search margin
+   only keeps a piece straddling the cut-out edge in one blob.
+5. **One figurine at a time:** `figures_on_map` = number of *distinct* colours detected (two
+   fragments of one figurine never count as two). With ≥ 2 the events **freeze** (no
+   observation: nothing placed, the current placement kept) and the phone shows
+   "Posa només una figura al mapa" (after 3 replies in a row; hidden after 5 without).
+6. Otherwise observation `(figura, vegueria)` of the largest blob → `Stability` (§9), at most
+   10/s (`OBS_PERIOD_S`; the phone sends ~30 frames/s) → events.
+
+**No colour calibration in the app** (decision: it must just work). Presets are tuned offline:
+`replay_bases.py runs/<ts>_track` replays a logged session and reports detections per colour,
+map pixels passing each preset, a hue histogram (`hue_hist.png`) and the events it would fire.
+
+Cons: venue light colour and map inks of similar hue. Mitigation: the colour rules above,
+replay-based tuning, Option B as verification later.
+
+### 6.1 Figurine options considered (A chosen first)
+
+| Option | Which figurine | Where | Why not first |
+|---|---|---|---|
+| **A. Coloured bases** | base colour | base centre, exact | — chosen: no data, no training |
+| B. Difference vs empty map + classifier (§7) | CLIP/DINOv2 + logistic regression | still needs the base | ~30 photos/class, fragile to shadows; later as a check on A |
+| C. Object detector (YOLO nano) | trained | box ≠ contact point | hundreds of labelled images; overkill for 3 objects |
+| D. Hand-drawn ArUco on the base | marker ID | exact | hidden by the figurine; ~6 px/cell at 640 px |
+| E. Base shape (circle/square/triangle) | shape | centre | figurine hides the outline |
+| F. Manual selector + finger/tap | chosen in the app | fingertip | implemented as the **fallback** (Finger mode) |
 
 ## 7. Option B — classifier + difference against the empty map
 
@@ -192,8 +250,11 @@ reference capture (re-capture), very oblique camera, hand covering the figurine.
 ## 9. Temporal stability
 
 Implemented in `pipeline.Stability` (config `pipeline.STABILITY`, logged in each session's
-`meta.json`). Input: one observation (vegueria slug or none) per phone frame, ≤ 10/s.
+`meta.json`). Input: one observation per frame, ≤ 10/s: the key **(figura, vegueria)** or
+none. "Same vegueria" below means the same key.
 
+- Observations are throttled to 10/s on the server in Bases mode (the phone sends ~26–30
+  frames/s; without the throttle N = 8 was ≈ 0.27 s). Finger mode: the phone sends ≤ 10/s.
 - **Placed:** the same vegueria in **N = 8** consecutive observations (≈ 0.8 s).
 - **Hysteresis:** once confirmed, switching to another vegueria needs **M = 8** consecutive
   observations of it → `removed` (old) then `placed` (new). Border flicker never fires.
@@ -225,17 +286,20 @@ Subscribe to **`wss://<server-ip>:8443/ws/events`** (server → client only, JSO
 {"type": "placed",  "figura": null, "vegueria": "ponent", "confianza": 0.93,
  "frame_id": 1234, "ts": 1797012718.098}
 {"type": "removed", "figura": null, "vegueria": "ponent", "frame_id": 1301, "ts": 1797012722.103}
-{"type": "status",  "map_visible": true, "fps": 12.4}
+{"type": "status",  "map_visible": true, "fps": 12.4, "figures_on_map": 1}
 ```
 
 - `vegueria` = slug from `assets/vegueries.json`: `alt-pirineu-i-aran`, `barcelona`,
   `camp-de-tarragona`, `catalunya-central`, `comarques-gironines`, `ponent`, `penedes`,
   `terres-de-lebre`.
-- `figura` ∈ {`casteller`, `gegant`, `llibre`}, or **`null` until the figurine method is
-  decided** (finger pointing has no figurine yet). Mock mode already sends real values.
+- `figura` ∈ {`casteller`, `gegant`, `llibre`}: from the base colour (Bases mode) or from
+  the chip chosen in the app (Finger mode). `null` only from an old client that sends no
+  figurine. Changing the figurine on the same vegueria = `removed` + `placed`.
 - `confianza` ∈ [0, 1]: fraction of the last N observations that agreed.
 - `status` about once per second while a phone tracks; `map_visible` = good tracking in the
-  last second; `fps` = tracking replies per second.
+  last second; `fps` = tracking replies per second; `figures_on_map` = distinct figurines
+  seen (max over the last 0.5 s). **≥ 2 → show "place only one figurine"**; events are frozen
+  meanwhile. *(Added 2026-12-11, additive: clients that ignore it keep working.)*
 - **Mock mode:** `python server.py --mock` loops a scripted sequence (all 3 figurines on
   several vegueries, a placement every ~5 s) on the same endpoint, no camera needed.
   `python events_listen.py` prints the stream.
@@ -264,6 +328,28 @@ Metrics (logged per run in `runs/`):
 
 Targets are a starting point; report the real numbers either way.
 
+**Bases, first numbers (2026-12-11, replay of 2 real sessions with no bases on the map, 1,613
+frames, current peach foam map):** 0 false events; 1 frame with a false pink blob (after
+capping pink at hue 170; 20 frames before, all sunlit knuckles); detector 10–12 ms median,
+14 ms p95 per frame on this Mac. Synthetic tests (satellite-style map, 3 colours × 4
+vegueries): all correct. **Not yet measured: detection with real paper bases.**
+Also visible in the replay: session 185813 tracked only 26 % of its frames (session 185354:
+99 %). Bases are only detected on tracked frames, so poor tracking = missed bases.
+
+**Paper bases on a blank test sheet (2026-12-11, 3 sessions, 3,422 frames, ~26–30 frames/s):**
+colours never confused (casteller hue 84–86, llibre 108–114, gegant 162–166). Misses were
+mostly **tracking loss**: only 1,390 frames (41 %) tracked. The sheet is almost blank white paper
+(14–24 inliers vs 25 needed), and the hand covers the features while placing a piece. Lowering the
+inlier threshold to 12–24 gave H off by a median of 13–175 px (rejected). Reusing the last H
+blindly for 1 s: detection frames 1,044 → 1,563, but it produced a false event (stale H after
+the phone moved). With the motion check (current): 1,044 → 1,435 frames with a detection
+(+37 %), no extra events. Some 2-figurine frames come from a **wrong H accepted by the tracker**
+(≥ 25 inliers on the blank sheet) that pulls spare pieces beside the map into the map region.
+The painted map should track far better; **re-measure on it**.
+With the inside-only rule: 68 frames with a detection lost to pieces outside the map (1,435 → 1,367
+frames); 2-figurine frames 102 → 95. The remaining ones are real (two pieces on the map, session
+211224) or come from the wrong-H frames above, which the inside-only rule cannot fix.
+
 ## 14. Tests
 
 - Synthetic: render the reference map with the chosen cue under a known random homography
@@ -286,6 +372,7 @@ classifier.py     Option B: embeddings + classifier train/predict
 server.py         FastAPI + WebSocket, mock mode, debug overlay
 client/index.html minimal camera page for the phone
 eval.py           run the pipeline on recorded videos, compute metrics
+replay_bases.py   replay a logged phone session through tracking + base detection (§6, §13)
 tests/            pytest
 runs/             logs and results (git-ignored except summaries)
 data/             videos and photos (git-ignored)
@@ -303,6 +390,9 @@ data/             videos and photos (git-ignored)
 5. **Server + client** (WebSocket, HTTPS, latest-frame); measure fps and latency on the demo PC.
 6. **Demo hardening:** lighting tests, own hotspot, recorded backup video, manual fallback.
 7. **Only if time remains: Option B** behind a flag, evaluated against A on the same videos.
+
+Status 2026-12-11: 0, 3 (bases, Option A, server side + `replay_bases.py`), 4 and 5 done on the
+Align + keyframe path; next: a real session with paper bases → replay → tune presets.
 
 ## 17. Risks specific to vision
 
@@ -325,6 +415,12 @@ data/             videos and photos (git-ignored)
 - Run on the phone (OpenCV.js / on-device models).
 - Multiple figurines simultaneously; comarques inside vegueries.
 - AR overlay of the character over the figurine (uses `H_map2cam`).
+- **Foot point** for fully coloured figurines: the blob end nearest the camera nadir (from H
+  and an assumed focal length) instead of the centroid. Try only if real figurines show
+  border errors in a replay.
+- **Server-side sanity gate on the tracked H** (like the phone's 15 % jump gate): the blank
+  test sheet produced wrong H with ≥ 25 inliers. Re-measure on the painted map first.
+- Gyroscope as a motion predictor while tracking is lost (instead of phase correlation).
 
 ## 19. Glossary
 
