@@ -1,5 +1,5 @@
 """
-pipeline.py — vision pipeline for Catalunya Màgica (see VISION.md).
+pipeline.py — vision pipeline for Enruca't (see VISION.md).
 
 Content: map-cue detectors (§5, earlier design), keyframe tracking (§5.0), figurine-base
 detection by colour (§6, Option A), vegueria lookup (§8) and the stability state machine (§9).
@@ -605,9 +605,25 @@ BASE_DIAM_CM = (1.5, 8.0)
 #: Shape checks (map plane): blob area / convex hull area (rejects stringy rivers or edges),
 #: and the long/short side ratio of its min-area rectangle.
 BASE_MIN_SOLIDITY = 0.6
+#: ...except the llibre: lying flat, its blue cover has a big beige picture that reaches the
+#: edge, so the blue is a "U" (session 20261212-002146: solidity median 0.52 on 292 missed
+#: frames, 0.31 at p5). Its minimum is relaxed; BASE_MIN_THICK_CM keeps thin rivers out.
+BASE_MIN_SOLIDITY_FIG = {"llibre": 0.3}
+#: Minimum thickness (cm, map plane) = diameter of the largest circle inside the blob. Accepted
+#: figurines measured >= 2.9 cm (p5), the llibre "U" 2.8 cm (median); a painted river ~0.5 cm.
+BASE_MIN_THICK_CM = 1.0
 BASE_MAX_ELONGATION = 3.5   # base + smeared body; painted rivers are far longer than this
 #: Radius (cm) of the disc sampled in the label mask around the contact point (majority vote).
 LOOKUP_RADIUS_CM = 0.6
+#: Contact point = the bottom CONTACT_BOTTOM_FRAC of the blob's pixels in the IMAGE (largest y),
+#: not its centroid. Figurines are fully coloured and the phone looks at the map obliquely from
+#: the child's side (portrait), so the body projects "up" in the image, away from the foot; the
+#: centroid then lands centimetres past the foot (session 20261211-234725: it sat on the top of
+#: the gegant). The lowest pixels are the ones nearest the camera = the FRONT EDGE of the foot.
+CONTACT_BOTTOM_FRAC = 0.10
+#: ...so from that front edge (map plane) the contact point moves FOOT_RADIUS_CM towards the
+#: blob centroid, never past it: a flat disc ends at its centre, a tall figurine at its foot centre.
+FOOT_RADIUS_CM = 1.5
 
 
 @dataclass
@@ -617,9 +633,10 @@ class BaseDetection:
 
     Attributes:
         figura: figurine slug (key of BASE_COLOURS).
-        vegueria: vegueria slug under the base centre, or None (outside Catalonia).
-        pt_img: base centroid in **camera** (track) px.
-        pt_map: base centroid in **map** px.
+        vegueria: vegueria slug under the contact point, or None (outside Catalonia).
+        pt_img: contact point (bottom of the blob in the image, see CONTACT_BOTTOM_FRAC) in
+            **camera** (track) px.
+        pt_map: the same contact point in **map** px.
         diam_cm: equivalent diameter of the visible blob, in cm on the map plane.
         hue, sat: median hue (OpenCV units) and saturation of the blob pixels (for tuning).
     """
@@ -714,7 +731,8 @@ def detect_bases(bgr: np.ndarray, H_map2img: np.ndarray, outline_map: np.ndarray
     Steps: HSV -> candidate mask (saturated, hue in a base band) restricted to the projected
     map region -> clean up -> contours -> each contour projected to the **map** plane to measure
     its real size and shape (independent of camera distance/tilt) -> class from the median hue
-    of its pixels -> contact point = centroid -> map px -> vegueria (majority in a small disc).
+    of its pixels -> contact point = bottom of the blob in the image (CONTACT_BOTTOM_FRAC, the
+    foot, not the centroid) -> map px -> vegueria (majority in a small disc).
 
     Args:
         bgr: frame in **camera** (track) px.
@@ -748,21 +766,41 @@ def detect_bases(bgr: np.ndarray, H_map2img: np.ndarray, outline_map: np.ndarray
             continue
         hull = cv2.contourArea(cv2.convexHull(cm))
         (_, _), (rw, rh), _ = cv2.minAreaRect(cm)
-        if hull <= 0 or area_map / hull < BASE_MIN_SOLIDITY or max(rw, rh) > BASE_MAX_ELONGATION * max(1e-6, min(rw, rh)):
+        if hull <= 0 or max(rw, rh) > BASE_MAX_ELONGATION * max(1e-6, min(rw, rh)):
+            continue
+        solidity = area_map / hull
+        # Thickness (map px -> cm): 2 x the largest distance to the blob's edge, on the contour
+        # filled into a small mask in MAP px (1 px border so the edge counts as outside).
+        x0, y0, bw, bh = cv2.boundingRect(cm)
+        fill = np.zeros((bh + 2, bw + 2), np.uint8)
+        cv2.drawContours(fill, [np.int32(np.round(cm - [x0 - 1, y0 - 1]))], -1, 255, -1)
+        if 2.0 * cv2.distanceTransform(fill, cv2.DIST_L2, 5).max() / ppc < BASE_MIN_THICK_CM:
             continue
         # Class from the median hue of the blob's own candidate pixels (camera px).
         blob = np.zeros((h, w), np.uint8)
         cv2.drawContours(blob, [c], -1, 255, -1)
-        px = hsv[(blob > 0) & (m > 0)]
+        sel = (blob > 0) & (m > 0)
+        px = hsv[sel]
         if len(px) == 0:
             continue
         hue, sat = float(np.median(px[:, 0])), float(np.median(px[:, 1]))
         fig = classify_hue(hue)
-        if fig is None:
+        if fig is None or solidity < BASE_MIN_SOLIDITY_FIG.get(fig, BASE_MIN_SOLIDITY):
             continue
-        mo = cv2.moments(c)
-        pt_img = np.float64([mo["m10"] / mo["m00"], mo["m01"] / mo["m00"]]) if mo["m00"] else c.reshape(-1, 2).mean(0)
-        pt_map = cam_to_map(H_img2map, pt_img)
+        # Contact point. 1) Front edge of the foot (camera px): median of the lowest
+        # CONTACT_BOTTOM_FRAC of the blob's pixels (largest image y = nearest the camera).
+        ys, xs = np.nonzero(sel)
+        low = ys >= np.percentile(ys, 100.0 * (1.0 - CONTACT_BOTTOM_FRAC))
+        front_map = cam_to_map(H_img2map, np.float64([np.median(xs[low]), np.median(ys[low])]))
+        # 2) Blob centroid, map px. 3) Step FOOT_RADIUS_CM from the front edge towards it (map
+        # px), capped at the centroid itself.
+        cen_map = cam_to_map(H_img2map, np.float64([xs.mean(), ys.mean()]))
+        v = cen_map - front_map
+        dist = float(np.linalg.norm(v))
+        step = min(dist, FOOT_RADIUS_CM * ppc)
+        pt_map = front_map + (v / dist * step if dist > 1e-9 else 0.0)
+        # The same point back in camera px (overlay / phone ring): map px -> camera px.
+        pt_img = cv2.perspectiveTransform(pt_map.reshape(1, 1, 2), H_map2img).reshape(2)
         veg = lookup(pt_map)
         if veg is None:
             # Inside the map = contact point inside Catalonia. A piece lying next to the map

@@ -128,7 +128,7 @@ async def lifespan(_app):
         task.cancel()
 
 
-app = FastAPI(title="Catalunya Màgica — vision", lifespan=lifespan)
+app = FastAPI(title="Enruca't — vision", lifespan=lifespan)
 
 
 @app.websocket("/ws/events")

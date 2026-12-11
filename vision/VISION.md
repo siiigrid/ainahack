@@ -1,6 +1,6 @@
 # VISION.md — Computer vision methodology
 
-How the vision part of Catalunya Màgica works, how we build it and how we measure it.
+How the vision part of Enruca't works, how we build it and how we measure it.
 Product context is in `PROJECT.md`.
 
 ---
@@ -100,6 +100,13 @@ and laid on a brown/white board. Iteration 1 skips automatic detection:
 - **Iteration 5:** last good H reused ≤ 1 s when the camera barely moved (hand over the map);
   2+ figurines → popup "Posa només una figura al mapa" + events frozen; observations ≤ 10/s
   (§6, §9, §13).
+- **Iteration 6 (OK button):** `placed` also fires while the figurine is still in the hand
+  (session 20261211-234725), so the phone does not start the story on its own any more. Once
+  "Figurine · Vegueria" is stable, the child presses **OK**: the CV pauses (no frames, no obs;
+  the `/ws/track` socket stays open, so the keyframe is kept and the server emits nothing, no
+  `removed`), the live camera keeps showing, and the story plays. **Nova figura** resumes the
+  CV without re-aligning. Phone-only: the §11 contract is unchanged (while paused, no `status`
+  either). Contact point = the foot, not the centroid (§6 step 4).
 - **Pointing:** MediaPipe Hands (in the phone browser) gives the index fingertip →
   `H^-1` → map px → point-in-polygon → vegueria + comarca name, shown after 5 stable frames.
   Outside Catalonia nothing is observed (the fingertip dot turns grey).
@@ -171,8 +178,9 @@ edge (80), and green map paint lies just below it: **prefer a bluer cyan (hue �
 **Fully coloured figurines** (decided 2026-12-11): each figurine is painted entirely in its
 colour, ≤ 5 cm tall on a 3–4 cm base, and uses no other base colour. The bigger blob helps
 detection; the body seen at an angle smears ≤ ~5 cm away from the base on the map plane, so
-the size/shape limits were relaxed (below). The contact point stays the blob centroid: at
-≤ 5 cm the bias is ≤ ~2 cm against vegueries of ~8–12 cm (foot point → backlog §18).
+the size/shape limits were relaxed (below). The contact point is **not** the blob centroid
+(on the real map, session 20261211-234725, the centroid sat on the top of the gegant): it is the
+foot, step 4.
 
 **Per frame with a homography** (`pipeline.detect_bases`, server side, camera = track px). If
 tracking failed, the last good homography is reused for ≤ 1 s, but only when phase correlation
@@ -182,10 +190,20 @@ says the camera barely moved (≤ 3 % of the width), shifted by that motion
    outline (+4 % margin); open 3×3, close 7×7.
 2. Each contour is projected to the **map plane** to measure it independently of distance and
    tilt: equivalent diameter 1.5–8 cm (base 3–4 cm + smeared body, or partly hidden; map
-   40 cm wide = `MAP_WIDTH_CM`), solidity ≥ 0.6, elongation ≤ 3.5 (rejects rivers, edges).
+   40 cm wide = `MAP_WIDTH_CM`), elongation ≤ 3.5, thickness ≥ 1 cm (largest inscribed
+   circle; a painted river is ~0.5 cm), solidity ≥ 0.6 (rejects rivers, edges) — **llibre
+   ≥ 0.3**: lying flat, its blue cover has a beige picture open to one edge, so the blue is a
+   "U" (session 20261212-002146: solidity median 0.52 on the missed frames). Replay: llibre
+   frames detected 565 → 832 of 1088, same vegueries, placements up to 9 s earlier; gegant
+   session unchanged (1096 → 1101).
 3. Class = nearest hue centre to the blob's median hue, if inside that band.
-4. Contact point = blob centroid → map px → vegueria by majority in a 0.6 cm disc of the label
-   mask (§8). **Only pieces inside the map count:** if the contact point is not inside a
+4. Contact point = the **foot** (iteration 6). Assumes the phone in portrait, held from the
+   child's side, so the body projects "up" in the image and the lowest blob pixels are the
+   front edge of the foot: median of the lowest 10 % of the blob pixels (camera px,
+   `CONTACT_BOTTOM_FRAC`) → map px, then a step of 1.5 cm (`FOOT_RADIUS_CM`) towards the blob
+   centroid on the map plane, never past it (a flat disc ends at its centre). Replay of
+   20261211-234725: the point moved 0.95 cm (median; p95 1.4 cm) towards the camera, the same 6
+   `placed` events. → vegueria by majority in a 0.6 cm disc of the label mask (§8). **Only pieces inside the map count:** if the contact point is not inside a
    vegueria the detection is dropped (no name, no popup, no event). The 4 % search margin
    only keeps a piece straddling the cut-out edge in one blob.
 5. **One figurine at a time:** `figures_on_map` = number of *distinct* colours detected (two
@@ -415,9 +433,8 @@ Align + keyframe path; next: a real session with paper bases → replay → tune
 - Run on the phone (OpenCV.js / on-device models).
 - Multiple figurines simultaneously; comarques inside vegueries.
 - AR overlay of the character over the figurine (uses `H_map2cam`).
-- **Foot point** for fully coloured figurines: the blob end nearest the camera nadir (from H
-  and an assumed focal length) instead of the centroid. Try only if real figurines show
-  border errors in a replay.
+- **Foot point from the true vertical** (camera nadir from H and an assumed focal length)
+  instead of "lowest in the image" (§6 step 4), if the phone is held from other sides.
 - **Server-side sanity gate on the tracked H** (like the phone's 15 % jump gate): the blank
   test sheet produced wrong H with ≥ 25 inliers. Re-measure on the painted map first.
 - Gyroscope as a motion predictor while tracking is lost (instead of phase correlation).

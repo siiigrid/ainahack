@@ -1,4 +1,4 @@
-# PROJECT.md — Catalunya Màgica
+# PROJECT.md — Enruca't
 
 *AinaHack 2026 · "El mapa de Catalunya cobra vida"*
 
@@ -9,10 +9,13 @@ fits together and what comes later. The computer vision methodology lives in `VI
 
 ## 1. Summary
 
-Catalunya Màgica is an educational game built around a **physical map of Catalonia** and
+Enruca't is an educational game built around a **physical map of Catalonia** and
 **figurines**. A child places a figurine on a vegueria; a camera detects the map, the figurine
 and the vegueria automatically; and the system explains something about that figurine in that
 territory, **as text on screen and as Catalan voice**.
+
+The name plays on the verb *enrucar-se*, on **Enruc**, the little donkey who guides the child
+(`USERXP.md`), and on the "cat" of Catalunya.
 
 Value proposition:
 

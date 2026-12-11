@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Catalunya Màgica — phone page, iteration 5 (VISION.md §5.0, §6, §10, §11).
+  Enruca't — phone page, iteration 5 (VISION.md §5.0, §6, §10, §11).
 
   1. GUIDE:  live camera + red map of Catalonia. Drag (1 finger) and pinch/rotate (2 fingers)
              to fit the guide onto the drawn map, then press Align.
@@ -19,12 +19,19 @@
              server's /api proxy: /api/vegueries/{id}/images. "Me" = ?user=<name or id>, else the
              name saved by the web/ login page. Photos are display only: they never touch the
              /ws/events contract.
-  4. STORIES: when the stable pointed vegueria is one "me" has conquered (>= 1 conquesta), a random
-             story of (vegueria, NARR_CULTURE) is read aloud (Matxa TTS, cached on the data API):
-             /api/users/{me}/story?vegueria_id=..  then  /api/stories/{id}/audio. A new vegueria
-             stops the current story; lifting the finger does not. Tap the caption to stop.
+  4. OK -> STORY: once "figurine · vegueria" is shown (stable), the child presses OK (green).
+             The CV pauses (no frames to /ws/track, no hand model, no obs; the socket stays
+             open, so the keyframe is kept and the server emits nothing: no `removed`), the live
+             camera keeps showing, and the story plays. "📷 Nova figura" resumes the CV for the
+             next (vegueria, figurine) without re-aligning (frames are matched to the keyframe).
+             Why: `placed` also fires while the figurine is still in the hand (session
+             20261211-234725); the child's OK is the confirmation. Phone-only: /ws/events unchanged.
+  5. STORIES: on OK, if "me" has conquered the vegueria (>= 1 conquesta), a random story of
+             (vegueria, NARR_CULTURE) is read aloud (Matxa TTS, cached on the data API):
+             /api/users/{me}/story?vegueria_id=..  then  /api/stories/{id}/audio. "Nova figura"
+             stops it. Tap the caption to stop.
              Display/audio only: never touches the /ws/events contract.
-  5. MIC:     the 🎤 button shows live captions of what is said (client/mic.js: browser VAD ->
+  6. MIC:     the 🎤 button shows live captions of what is said (client/mic.js: browser VAD ->
              /api/assistant/transcribe -> Whisper). Captions only, never touches /ws/events.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
@@ -36,7 +43,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Catalunya Màgica — visió</title>
+<title>Enruca't — visió</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #fff;
                font-family: -apple-system, system-ui, sans-serif; overflow: hidden;
@@ -56,6 +63,7 @@
                 background: #c0392b; color: #fff; }
   #bar button:disabled { opacity: .35; }
   #bar button.secondary { background: #555; }
+  #bar button.ok { flex: 2; background: #27ae60; font-size: 18px; font-weight: 700; }
   #chips { position: fixed; bottom: 64px; left: 0; right: 0; display: none; gap: 6px;
            padding: 6px 10px; }
   #chips button { flex: 1; padding: 8px 4px; font-size: 14px; border: 2px solid transparent;
@@ -127,7 +135,7 @@ const bar = document.getElementById("bar");
 const chipsEl = document.getElementById("chips");
 
 let G = null;                   // map geometry (map px)
-let mode = "guide";             // guide | calib | point
+let mode = "guide";             // guide | calib | point | story (after OK: CV paused)
 let H = null, Hinv = null;      // H: map -> img (current), Hinv: img -> map
 let Hguide = null;              // map -> img at the moment of Align (keyframe)
 let guide = { dx: 0, dy: 0, s: 1, rot: 0 };   // user adjustment of the guide (img px, ×, rad)
@@ -137,7 +145,10 @@ let frozen = null;              // ImageData of the frozen frame (calibration)
 let hands = null;               // MediaPipe HandLandmarker (null until loaded)
 let tapPoint = null, tapUntil = 0;  // debug: screen tap acts as a fingertip for 2 s
 let history = [];               // recent lookups, for stability
-let shown = null;               // currently displayed {veg, com}
+let shown = null;               // currently displayed {veg, slug, com} (stable), or null
+let shownFig = null;            // figurine slug that goes with `shown`
+let okBtn = null;               // the OK button of POINT mode (enabled while `shown`)
+let confirmed = null;           // STORY mode: the {hit, fig} the child confirmed with OK
 // Tracking state
 let ws = null;
 const tcan = document.createElement("canvas");  // track-px canvas used to encode frames
@@ -366,6 +377,7 @@ function buttons(list) {
     const b = document.createElement("button");
     b.textContent = label; b.onclick = fn; b.disabled = !!opt.disabled;
     if (opt.secondary) b.className = "secondary";
+    if (opt.ok) b.className = "ok";
     bar.appendChild(b);
   }
 }
@@ -399,7 +411,8 @@ function pointBanner() {
 function setMode(m) {
   mode = m; mini.style.display = m === "calib" ? "block" : "none";
   multiOn = false; multiRun = 0; multiEl.style.display = "none";
-  nameEl.innerHTML = ""; history = []; shown = null;
+  if (m !== "story") nameEl.innerHTML = "";        // STORY keeps the confirmed name on screen
+  history = []; shown = null; shownFig = null; okBtn = null;
   chips();
   if (m === "guide") {
     stopTracking();
@@ -409,13 +422,49 @@ function setMode(m) {
              ["Reset guide", () => { guide = { dx: 0, dy: 0, s: 1, rot: 0 }; }, { secondary: true }]]);
   } else if (m === "calib") {
     calibUI();
+  } else if (m === "story") {
+    banner.textContent = "Escolta la història! Després, 📷 Nova figura.";
+    buttons([["📷 Nova figura", resumeCV, { ok: true }],
+             ["Re-align", () => setMode("guide"), { secondary: true }]]);
   } else {
     banner.textContent = pointBanner();
-    buttons([["Re-align", () => setMode("guide"), { secondary: true }],
+    buttons([["✓ OK", confirmChoice, { ok: true, disabled: true }],
+             ["Re-align", () => setMode("guide"), { secondary: true }],
              [source === "bases" ? "Mode: Bases" : "Mode: Finger",
               () => { source = source === "bases" ? "finger" : "bases"; sendSource(); setMode("point"); }],
              [debug ? "Debug: on" : "Debug: off", () => { debug = !debug; setMode("point"); }, { secondary: true }]]);
+    okBtn = bar.firstChild;
   }
+}
+
+/** Enable the OK button only while a stable "figurine · vegueria" is shown (POINT mode). */
+function updateOk() {
+  if (okBtn) okBtn.disabled = !shown;
+}
+
+/**
+ * OK pressed (POINT mode): freeze the shown (vegueria, figurine), pause the CV (STORY mode sends
+ * no frames: sendFrame() requires mode "point") and start the story of that vegueria.
+ */
+function confirmChoice() {
+  if (!shown) return;
+  confirmed = { hit: shown, fig: shownFig };
+  setMode("story");
+  nameEl.innerHTML = nameHtml(confirmed.hit, confirmed.fig);
+  onVegueriaChange(confirmed.hit.veg);
+}
+
+/**
+ * "Nova figura" (STORY mode): stop the story and resume the CV on the same /ws/track socket.
+ * The keyframe is still on the server, so no re-align; the phone probably moved meanwhile, so the
+ * smoothing restarts and "lost" is not shown for the first second.
+ */
+function resumeCV() {
+  stopStory(); confirmed = null;
+  setMode("point");
+  lastOk = performance.now(); euro = null; gateCount = 0;
+  lastBases = []; inFlight = 0; sentAt = [];
+  pump();                        // pump() is otherwise only re-armed by a reply, and none is pending
 }
 
 /** Align: freeze the guide as H, send the current frame as keyframe, start tracking. */
@@ -679,6 +728,7 @@ function loop() {
   }
   if (mode === "guide") drawMap(guideH(), 0.6);
   if (mode === "point") pointStep();
+  if (mode === "story" && confirmed) drawPhotos(confirmed.hit.veg, null, performance.now());  // my column only
   requestAnimationFrame(loop);
 }
 
@@ -720,19 +770,24 @@ function pointStep() {
   showStable(hit, chosenFig, p, now);
 }
 
+/** HTML of the big name: "Figurine · Vegueria" + comarca underneath. hit = lookup() result. */
+function nameHtml(hit, fig) {
+  return `${FIGURES[fig] ? FIGURES[fig].label + " · " : ""}${hit.veg}<span id="sub">${hit.com}</span>`;
+}
+
 /**
  * Show "Figurine · Vegueria" (+ comarca) only after STABLE_FRAMES identical results in a row
- * (a new one may start a story); in Debug, highlight the shown vegueria; draw the photos.
+ * (that enables OK; the story starts only on OK); in Debug, highlight the shown vegueria; draw
+ * the photos.
  * hit = lookup() result or null; p = point the photos orbit (fingertip, or the figurine's base
  * in Bases mode), img px, or null; now = performance.now().
  */
 function showStable(hit, fig, p, now) {
   history.push(hit ? fig + "|" + hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();
   if (history.length === STABLE_FRAMES && history.every(h => h === history[0])) {
-    // A new stable vegueria may start a story; pointing at nothing (hit null) keeps it playing.
-    if (hit && (!shown || shown.veg !== hit.veg)) onVegueriaChange(hit.veg);
-    shown = hit;
-    nameEl.innerHTML = hit ? `${FIGURES[fig] ? FIGURES[fig].label + " · " : ""}${hit.veg}<span id="sub">${hit.com}</span>` : "";
+    shown = hit; shownFig = hit ? fig : null;
+    nameEl.innerHTML = hit ? nameHtml(hit, fig) : "";
+    updateOk();
   }
   if (shown && debug) {
     const v = G.vegueries.find(v => v.name === shown.veg);

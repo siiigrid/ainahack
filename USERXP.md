@@ -1,4 +1,4 @@
-# USERXP.md — Catalunya Màgica user experience
+# USERXP.md — Enruca't user experience
 
 *Agreed design for the game loop and the companion character, plus the variants we considered.
 Decided 2026-12-11 in a team brainstorm. Numbers marked "start" are starting values, to tune
@@ -13,8 +13,8 @@ The vision event contract (`{figura, vegueria}` on `/ws/events`) does **not** ch
 
 - **Single player**, children of **6–8 years** (target, not a strict range).
 - Every text is available **both as text and as audio** (Matxa TTS), so non-readers can play.
-- The **physical board is the logbook** of Catalonia (8 vegueries). The **ruc** (a little
-  Catalan donkey) is the companion who guides the child. **Family trips** to real places
+- The **physical board is the logbook** of Catalonia (8 vegueries). The **ruc**, a little
+  Catalan donkey called **Enruc**, is the companion who guides the child. **Family trips** to real places
   complete the map.
 - Goal: get children familiar with Catalan culture (castells, gegants, stories and folklore) through a
   physical object, and get them **out to visit** the places. Visiting is what makes the game last.
@@ -196,9 +196,8 @@ Kept for reference. Not in the agreed design unless noted.
 
 ## 14. Open questions
 
-1. The ruc's name: fixed, or chosen by the child at the start?
-2. Which accessory and which easter egg for each of the 8 vegueries.
-3. The curated site list (1–3 per cell): who builds and reviews it.
-4. Who writes and reviews the question for each story.
-5. XP thresholds, mood and regression timings: tune after a playtest with a child.
-6. The demo vegueria (hackathon venue) and the seeded demo user's state.
+1. Which accessory and which easter egg for each of the 8 vegueries.
+2. The curated site list (1–3 per cell): who builds and reviews it.
+3. Who writes and reviews the question for each story.
+4. XP thresholds, mood and regression timings: tune after a playtest with a child.
+5. The demo vegueria (hackathon venue) and the seeded demo user's state.
