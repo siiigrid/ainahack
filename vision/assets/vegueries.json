@@ -1,0 +1,34 @@
+{
+ "1": {
+  "slug": "alt-pirineu-i-aran",
+  "name": "Alt Pirineu i Aran"
+ },
+ "2": {
+  "slug": "barcelona",
+  "name": "Barcelona"
+ },
+ "3": {
+  "slug": "camp-de-tarragona",
+  "name": "Camp de Tarragona"
+ },
+ "4": {
+  "slug": "catalunya-central",
+  "name": "Catalunya Central"
+ },
+ "5": {
+  "slug": "comarques-gironines",
+  "name": "Comarques Gironines"
+ },
+ "6": {
+  "slug": "ponent",
+  "name": "Ponent"
+ },
+ "7": {
+  "slug": "penedes",
+  "name": "Penedès"
+ },
+ "8": {
+  "slug": "terres-de-lebre",
+  "name": "Terres de l'Ebre"
+ }
+}

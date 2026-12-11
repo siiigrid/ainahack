@@ -1,0 +1,576 @@
+"""
+pipeline.py — vision pipeline for Catalunya Màgica (see VISION.md).
+
+Current content: the **map-cue detectors** (§5) and the **coloured-blob detector** used for the
+figurine bases (§6). They are shared by `spike_map_cues.py` (which measures them) and by the
+future real-time pipeline (which will use the cue the spike selects).
+
+Coordinate frames (VISION.md §4) — every point says which frame it is in:
+  * camera : pixels of the processed frame (after resizing to the processing width)
+  * map    : pixels of the rectified reference image / label mask
+
+All homographies returned here are H_cam2map (camera -> map) unless the name says otherwise.
+"""
+
+from dataclasses import dataclass
+from itertools import permutations
+
+import cv2
+import numpy as np
+
+# --------------------------------------------------------------------------------------------
+# Constants
+# --------------------------------------------------------------------------------------------
+
+#: ArUco dictionary for the (hand-drawn) map-corner markers. 4x4 bits -> 6x6 cells with border,
+#: the easiest to copy by hand onto squared paper.
+ARUCO_DICT_ID = cv2.aruco.DICT_4X4_50
+
+#: IDs of the 4 map-corner markers (VISION.md §5.2).
+MAP_MARKER_IDS = (10, 11, 12, 13)
+
+#: Lowe ratio test threshold for SIFT/ORB descriptor matching.
+FEATURE_RATIO = 0.75
+
+#: Minimum RANSAC inliers to accept a feature-based homography.
+FEATURE_MIN_INLIERS = 15
+
+#: RANSAC reprojection threshold, in map pixels (findHomography measures error in dst frame).
+RANSAC_THRESH_MAP_PX = 8.0
+
+#: Sanity check: the projected map must cover at least this fraction of the camera frame.
+MIN_MAP_AREA_FRACTION = 0.05
+
+
+# --------------------------------------------------------------------------------------------
+# Generic homography helpers
+# --------------------------------------------------------------------------------------------
+
+@dataclass
+class HomographyResult:
+    """
+    Output of any map-cue detector for one frame.
+
+    Attributes:
+        H: 3x3 homography camera -> map, or None if the cue failed.
+        n_points: number of point correspondences used (inliers for RANSAC methods).
+        rms_map_px: RMS reprojection error of the correspondences, in **map** pixels.
+            Note: with exactly 4 points a homography fits perfectly, so rms is 0 and says
+            nothing; `redundant` tells whether rms is meaningful.
+        redundant: True if more points than the minimum (4) were used, i.e. rms is a real check.
+        reason: short text explaining a failure (empty if ok).
+    """
+    H: np.ndarray | None
+    n_points: int = 0
+    rms_map_px: float = float("nan")
+    redundant: bool = False
+    reason: str = ""
+
+
+def rms_reprojection(H: np.ndarray, src: np.ndarray, dst: np.ndarray) -> float:
+    """
+    RMS distance between H(src) and dst.
+
+    Args:
+        H: 3x3 homography src-frame -> dst-frame.
+        src: (N,2) points in the source frame (e.g. camera).
+        dst: (N,2) points in the destination frame (e.g. map).
+    Returns:
+        RMS error in destination-frame pixels.
+    """
+    proj = cv2.perspectiveTransform(src.reshape(-1, 1, 2).astype(np.float64), H).reshape(-1, 2)
+    return float(np.sqrt(np.mean(np.sum((proj - dst) ** 2, axis=1))))
+
+
+def homography_error_map_px(H_est: np.ndarray, H_ref: np.ndarray, map_size, n: int = 5) -> float:
+    """
+    Disagreement between two camera->map homographies, measured in **map** pixels.
+
+    A grid of n x n points spanning the map (map frame) is sent to the camera with H_ref^-1 and
+    brought back with H_est; the result is the median distance to the original points. Used
+    against the ground truth in tests, and against the ArUco homography in the spike.
+
+    Args:
+        H_est: estimated homography camera -> map.
+        H_ref: reference homography camera -> map (ground truth or best available).
+        map_size: (w, h) of the map frame.
+        n: grid size per side.
+    Returns:
+        Median error in map pixels.
+    """
+    w, h = map_size
+    gx, gy = np.meshgrid(np.linspace(0, w, n), np.linspace(0, h, n))
+    pts_map = np.stack([gx.ravel(), gy.ravel()], 1)
+    pts_cam = cv2.perspectiveTransform(pts_map.reshape(-1, 1, 2), np.linalg.inv(H_ref))
+    back = cv2.perspectiveTransform(pts_cam, H_est).reshape(-1, 2)
+    return float(np.median(np.linalg.norm(back - pts_map, axis=1)))
+
+
+def map_quad_in_camera(H_cam2map: np.ndarray, map_size: tuple[int, int]) -> np.ndarray | None:
+    """
+    Project the 4 corners of the map into the camera frame.
+
+    Args:
+        H_cam2map: homography camera -> map.
+        map_size: (width, height) of the map frame in pixels.
+    Returns:
+        (4,2) float array of the map corners in **camera** pixels (TL, TR, BR, BL),
+        or None if H is not invertible.
+    """
+    try:
+        H_map2cam = np.linalg.inv(H_cam2map)
+    except np.linalg.LinAlgError:
+        return None
+    w, h = map_size
+    # Corners in the map frame, clockwise from top-left.
+    corners_map = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float64)
+    return cv2.perspectiveTransform(corners_map.reshape(-1, 1, 2), H_map2cam).reshape(-1, 2)
+
+
+def check_homography(H_cam2map: np.ndarray, map_size: tuple[int, int],
+                     frame_size: tuple[int, int]) -> str:
+    """
+    Sanity checks on a camera->map homography (VISION.md §5.3).
+
+    The projected map quad (in camera pixels) must be convex, non-flipped and not absurdly
+    small. This catches degenerate fits, e.g. a wrong dot assignment.
+
+    Args:
+        H_cam2map: homography camera -> map.
+        map_size: (width, height) of the map frame.
+        frame_size: (width, height) of the camera frame.
+    Returns:
+        "" if the homography passes, otherwise a short reason.
+    """
+    quad = map_quad_in_camera(H_cam2map, map_size)
+    if quad is None or not np.all(np.isfinite(quad)):
+        return "singular"
+    # A homography that maps a plane "behind" the camera gives a non-convex / self-crossing quad.
+    if not cv2.isContourConvex(quad.astype(np.float32).reshape(-1, 1, 2)):
+        return "non-convex"
+    # Signed area > 0 for TL, TR, BR, BL in image coordinates (y down) -> not mirrored.
+    x, y = quad[:, 0], quad[:, 1]
+    signed_area = 0.5 * np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)
+    if signed_area <= 0:
+        return "mirrored"
+    fw, fh = frame_size
+    if signed_area < MIN_MAP_AREA_FRACTION * fw * fh:
+        return "too-small"
+    return ""
+
+
+# --------------------------------------------------------------------------------------------
+# Cue 1: hand-drawn ArUco corners
+# --------------------------------------------------------------------------------------------
+
+def make_aruco_detector() -> cv2.aruco.ArucoDetector:
+    """
+    Build the ArUco detector for the map markers.
+
+    Corner refinement is set to subpixel, which matters for hand-drawn markers whose edges are
+    slightly irregular.
+    """
+    dictionary = cv2.aruco.getPredefinedDictionary(ARUCO_DICT_ID)
+    params = cv2.aruco.DetectorParameters()
+    params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
+    return cv2.aruco.ArucoDetector(dictionary, params)
+
+
+def detect_aruco_markers(gray: np.ndarray, detector: cv2.aruco.ArucoDetector,
+                         keep_ids=MAP_MARKER_IDS) -> dict[int, np.ndarray]:
+    """
+    Detect ArUco markers and keep only the wanted IDs.
+
+    Args:
+        gray: grayscale image (any frame: camera or map, the output is in that same frame).
+        detector: from `make_aruco_detector()`.
+        keep_ids: marker IDs to keep.
+    Returns:
+        {marker_id: (4,2) float array of its corners} in the input image's pixel frame,
+        corners in OpenCV order (TL, TR, BR, BL of the marker itself).
+    """
+    corners, ids, _ = detector.detectMarkers(gray)
+    out = {}
+    if ids is None:
+        return out
+    for c, i in zip(corners, ids.ravel()):
+        if int(i) in keep_ids:
+            out[int(i)] = c.reshape(4, 2).astype(np.float64)
+    return out
+
+
+def homography_from_aruco(markers_cam: dict[int, np.ndarray], markers_map: dict[int, np.ndarray],
+                          map_size, frame_size, min_markers: int = 2) -> HomographyResult:
+    """
+    Homography camera -> map from ArUco corner correspondences (VISION.md §5.2).
+
+    Args:
+        markers_cam: {id: (4,2) corners} detected in the **camera** frame.
+        markers_map: {id: (4,2) corners} of the same markers in the **map** frame
+            (detected once on the reference image).
+        map_size, frame_size: (w, h) for the sanity checks.
+        min_markers: minimum number of common markers (2 markers = 8 points).
+    Returns:
+        HomographyResult.
+    """
+    common = sorted(set(markers_cam) & set(markers_map))
+    if len(common) < min_markers:
+        return HomographyResult(None, 4 * len(common), reason=f"{len(common)} markers")
+    src = np.concatenate([markers_cam[i] for i in common])  # camera px
+    dst = np.concatenate([markers_map[i] for i in common])  # map px
+    H, mask = cv2.findHomography(src, dst, cv2.RANSAC, RANSAC_THRESH_MAP_PX)
+    if H is None:
+        return HomographyResult(None, len(src), reason="findHomography failed")
+    inl = mask.ravel().astype(bool)
+    res = HomographyResult(H, int(inl.sum()), rms_reprojection(H, src[inl], dst[inl]),
+                           redundant=int(inl.sum()) > 4)
+    res.reason = check_homography(H, map_size, frame_size)
+    if res.reason:
+        res.H = None
+    return res
+
+
+# --------------------------------------------------------------------------------------------
+# Colour segmentation (shared by colour dots and coloured figurine bases)
+# --------------------------------------------------------------------------------------------
+
+@dataclass
+class ColourRange:
+    """
+    An HSV range for one colour, in OpenCV units (H in [0,180), S and V in [0,255]).
+
+    Hue is circular: if h_lo > h_hi the range wraps around 180 (e.g. red: h_lo=170, h_hi=8).
+
+    Attributes:
+        name: label, e.g. "dot_main" or "base_gegant".
+        h_lo, h_hi: hue bounds (inclusive).
+        s_min, v_min: minimum saturation and value (reject greys, whites, blacks).
+        v_max: maximum value (usually 255).
+    """
+    name: str
+    h_lo: int
+    h_hi: int
+    s_min: int = 80
+    v_min: int = 60
+    v_max: int = 255
+
+    @staticmethod
+    def from_hsv_sample(name: str, hsv_patch: np.ndarray, h_tol: int = 10,
+                        s_frac: float = 0.5, v_frac: float = 0.4) -> "ColourRange":
+        """
+        Derive a range from a sampled HSV patch (tap-to-calibrate, VISION.md §6).
+
+        Args:
+            name: colour label.
+            hsv_patch: (k,k,3) HSV pixels sampled on the coloured item.
+            h_tol: hue tolerance on each side, in OpenCV hue units (180 = full circle).
+            s_frac, v_frac: S/V minimum as a fraction of the sampled median.
+        """
+        px = hsv_patch.reshape(-1, 3).astype(np.float64)
+        # Circular mean of hue (OpenCV hue is degrees/2).
+        ang = px[:, 0] * (2 * np.pi / 180.0)
+        h = (np.degrees(np.arctan2(np.sin(ang).mean(), np.cos(ang).mean())) / 2.0) % 180
+        s = float(np.median(px[:, 1]))
+        v = float(np.median(px[:, 2]))
+        return ColourRange(name, int(round(h - h_tol)) % 180, int(round(h + h_tol)) % 180,
+                           s_min=int(s * s_frac), v_min=int(v * v_frac))
+
+    def mask(self, hsv: np.ndarray) -> np.ndarray:
+        """Binary uint8 mask (255 = in range) of an HSV image, handling hue wrap-around."""
+        lo_sv = (self.s_min, self.v_min)
+        hi_sv = (255, self.v_max)
+        if self.h_lo <= self.h_hi:
+            return cv2.inRange(hsv, (self.h_lo, *lo_sv), (self.h_hi, *hi_sv))
+        return cv2.inRange(hsv, (self.h_lo, *lo_sv), (179, *hi_sv)) | \
+            cv2.inRange(hsv, (0, *lo_sv), (self.h_hi, *hi_sv))
+
+
+@dataclass
+class Blob:
+    """A connected component of a colour mask. `centroid` and `area` are in the input frame."""
+    centroid: np.ndarray
+    area: float
+
+
+def detect_colour_blobs(hsv: np.ndarray, colour: ColourRange, min_area: float, max_area: float,
+                        roi_mask: np.ndarray | None = None) -> list[Blob]:
+    """
+    Find blobs of one colour (used for map dots and for figurine bases).
+
+    Args:
+        hsv: HSV image (camera or map frame; outputs are in the same frame).
+        colour: the HSV range.
+        min_area, max_area: accepted blob area in pixels of that frame.
+        roi_mask: optional uint8 mask; only pixels where it is non-zero are considered
+            (e.g. the projected map quad, to ignore the table and the arm).
+    Returns:
+        Blobs sorted by decreasing area.
+    """
+    m = colour.mask(hsv)
+    if roi_mask is not None:
+        m &= roi_mask
+    # Open removes speckle noise; close fills small holes (glare spots, drawing texture).
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k)
+    n, _, stats, cents = cv2.connectedComponentsWithStats(m)
+    blobs = [Blob(cents[i].astype(np.float64), float(stats[i, cv2.CC_STAT_AREA]))
+             for i in range(1, n) if min_area <= stats[i, cv2.CC_STAT_AREA] <= max_area]
+    return sorted(blobs, key=lambda b: -b.area)
+
+
+# --------------------------------------------------------------------------------------------
+# Cue 2: colour dots on the map
+# --------------------------------------------------------------------------------------------
+
+def homography_from_dots(dots_cam: dict[str, list[np.ndarray]],
+                         dots_map: dict[str, list[np.ndarray]],
+                         map_size, frame_size, max_rms_map_px: float = 15.0) -> HomographyResult:
+    """
+    Homography camera -> map from colour dots, solving the dot correspondence by brute force.
+
+    Dots of the same colour are interchangeable, so we try every assignment of detected dots to
+    reference dots within each colour (≤ 5 dots per colour → ≤ 120 permutations, cheap) and keep
+    the one with the lowest reprojection error that also passes the sanity checks. The odd-colour
+    dot breaks the symmetry (orientation). With exactly 4 points the fit is always perfect, so
+    the result is flagged non-redundant: only the 5th dot makes the check meaningful.
+
+    Args:
+        dots_cam: {colour_name: [centroid (2,) in **camera** px, ...]} detected in the frame.
+        dots_map: {colour_name: [centroid (2,) in **map** px, ...]} from the reference image.
+        map_size, frame_size: (w, h) for the sanity checks.
+        max_rms_map_px: reject the best assignment if its RMS error (map px) is above this.
+    Returns:
+        HomographyResult.
+    """
+    colours = [c for c in dots_map if len(dots_cam.get(c, [])) > 0]
+    # A detected dot count above the reference count means false positives: keep the first
+    # (largest) ones only.
+    cam_lists = {c: dots_cam[c][:len(dots_map[c])] for c in colours}
+    n_total = sum(len(v) for v in cam_lists.values())
+    if n_total < 4:
+        return HomographyResult(None, n_total, reason=f"{n_total} dots")
+
+    # For each colour, list the ways to assign its detected dots to distinct reference dots.
+    per_colour_options = []
+    for c in colours:
+        n_cam = len(cam_lists[c])
+        per_colour_options.append([(c, perm) for perm in permutations(range(len(dots_map[c])), n_cam)])
+
+    best = HomographyResult(None, n_total, reason="no valid assignment")
+    best_rms = float("inf")
+
+    def recurse(i, chosen):
+        """Depth-first enumeration over the per-colour assignments."""
+        nonlocal best, best_rms
+        if i == len(per_colour_options):
+            src, dst = [], []
+            for c, perm in chosen:
+                src += list(cam_lists[c])
+                dst += [dots_map[c][j] for j in perm]
+            src = np.array(src, np.float64)  # camera px
+            dst = np.array(dst, np.float64)  # map px
+            # Plain least squares (method 0): with 4-5 points RANSAC would hide outliers.
+            H, _ = cv2.findHomography(src, dst, 0)
+            if H is None or check_homography(H, map_size, frame_size):
+                return
+            rms = rms_reprojection(H, src, dst)
+            if rms < best_rms:
+                best_rms = rms
+                best = HomographyResult(H, len(src), rms, redundant=len(src) > 4)
+            return
+        for opt in per_colour_options[i]:
+            recurse(i + 1, chosen + [opt])
+
+    recurse(0, [])
+    if best.H is not None and best.rms_map_px > max_rms_map_px:
+        return HomographyResult(None, best.n_points, best.rms_map_px, best.redundant,
+                                reason="rms too high")
+    return best
+
+
+# --------------------------------------------------------------------------------------------
+# Cue 3: markerless feature matching (SIFT / ORB)
+# --------------------------------------------------------------------------------------------
+
+class FeatureMatcher:
+    """
+    Markerless map detection: match local features of the frame to the reference image.
+
+    The reference (map frame) keypoints/descriptors are computed once at construction.
+    """
+
+    def __init__(self, reference_bgr: np.ndarray, method: str = "sift", n_features: int = 3000):
+        """
+        Args:
+            reference_bgr: the rectified reference image (defines the **map** frame).
+            method: "sift" (more robust, slower) or "orb" (fast, binary descriptors).
+            n_features: max keypoints per image.
+        """
+        self.method = method
+        self.map_size = (reference_bgr.shape[1], reference_bgr.shape[0])
+        if method == "sift":
+            self.extractor = cv2.SIFT_create(nfeatures=n_features)
+            self.matcher = cv2.BFMatcher(cv2.NORM_L2)
+        elif method == "orb":
+            self.extractor = cv2.ORB_create(nfeatures=n_features)
+            self.matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
+        else:
+            raise ValueError(method)
+        ref_gray = cv2.cvtColor(reference_bgr, cv2.COLOR_BGR2GRAY)
+        self.kp_map, self.des_map = self.extractor.detectAndCompute(ref_gray, None)
+
+    def match(self, gray: np.ndarray, frame_size) -> HomographyResult:
+        """
+        Estimate H_cam2map for one frame.
+
+        Args:
+            gray: grayscale camera frame (camera px).
+            frame_size: (w, h) of the camera frame, for the sanity checks.
+        Returns:
+            HomographyResult with n_points = RANSAC inliers.
+        """
+        kp_cam, des_cam = self.extractor.detectAndCompute(gray, None)
+        if des_cam is None or self.des_map is None or len(kp_cam) < 4:
+            return HomographyResult(None, 0, reason="no keypoints")
+        # Lowe ratio test on the 2 nearest neighbours.
+        pairs = self.matcher.knnMatch(des_cam, self.des_map, k=2)
+        good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < FEATURE_RATIO * p[1].distance]
+        if len(good) < FEATURE_MIN_INLIERS:
+            return HomographyResult(None, len(good), reason=f"{len(good)} matches")
+        src = np.float64([kp_cam[m.queryIdx].pt for m in good])   # camera px
+        dst = np.float64([self.kp_map[m.trainIdx].pt for m in good])  # map px
+        H, mask = cv2.findHomography(src, dst, cv2.RANSAC, RANSAC_THRESH_MAP_PX)
+        if H is None:
+            return HomographyResult(None, len(good), reason="findHomography failed")
+        inl = mask.ravel().astype(bool)
+        res = HomographyResult(H, int(inl.sum()), rms_reprojection(H, src[inl], dst[inl]),
+                               redundant=True)
+        if res.n_points < FEATURE_MIN_INLIERS:
+            res.H, res.reason = None, f"{res.n_points} inliers"
+            return res
+        res.reason = check_homography(H, self.map_size, frame_size)
+        if res.reason:
+            res.H = None
+        return res
+
+
+# --------------------------------------------------------------------------------------------
+# Projection helper
+# --------------------------------------------------------------------------------------------
+
+def cam_to_map(H_cam2map: np.ndarray, pt_cam: np.ndarray) -> np.ndarray:
+    """Project one point from **camera** px to **map** px. Only valid for points on the map plane."""
+    return cv2.perspectiveTransform(np.float64(pt_cam).reshape(1, 1, 2), H_cam2map).reshape(2)
+
+
+# --------------------------------------------------------------------------------------------
+# Keyframe tracking (iteration 2: Align guide + tracking, VISION.md §5.0)
+# --------------------------------------------------------------------------------------------
+
+#: Width (px) of the frames the phone sends for tracking: "track px" frame.
+TRACK_WIDTH = 640
+
+#: Minimum RANSAC inliers to accept a keyframe -> current homography.
+TRACK_MIN_INLIERS = 25
+
+#: RANSAC threshold in track px.
+TRACK_RANSAC_PX = 4.0
+
+
+#: Dilation of the map mask, as a fraction of the projected map size (includes board edges).
+MAP_MASK_DILATE = 0.10
+
+
+def map_region_mask(H_map2img: np.ndarray, outline_map: np.ndarray, size: tuple[int, int],
+                    dilate_frac: float = MAP_MASK_DILATE) -> np.ndarray:
+    """
+    Mask of the map region in an image, from a map -> image homography.
+
+    Args:
+        H_map2img: homography **map px -> image px** (e.g. the Align guide in track px).
+        outline_map: (N,2) outer outline of Catalonia in **map** px.
+        size: (w, h) of the image.
+        dilate_frac: grow the region by this fraction of the projected map's larger side,
+            so the silhouette edge and the nearby board (same plane) are included.
+    Returns:
+        uint8 mask (255 = map region) of shape (h, w).
+    """
+    w, h = size
+    poly = cv2.perspectiveTransform(np.float64(outline_map).reshape(-1, 1, 2), H_map2img).reshape(-1, 2)
+    mask = np.zeros((h, w), np.uint8)
+    cv2.fillPoly(mask, [np.int32(np.round(poly))], 255)
+    x0, y0 = poly.min(0)
+    x1, y1 = poly.max(0)
+    r = int(max(1, dilate_frac * max(x1 - x0, y1 - y0)))
+    return cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+
+
+class KeyframeTracker:
+    """
+    Track the map plane by matching every frame to one keyframe (the frame at *Align*).
+
+    Matching always against the same keyframe means no drift: the error does not accumulate.
+    Everything (keyframe, frames, homography) is in **track px** (frames ~TRACK_WIDTH wide).
+    Anything on the same plane as the map (the board) helps; the hand and the figurine are
+    off-plane and get rejected by RANSAC.
+    """
+
+    def __init__(self, n_features: int = 1500):
+        """Args: n_features: max ORB keypoints per image."""
+        self.orb = cv2.ORB_create(n_features)
+        self.matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
+        self.kp_key = None
+        self.des_key = None
+        self.key_size = None  # (w, h) of the keyframe
+
+    def set_keyframe(self, gray: np.ndarray, mask: np.ndarray | None = None) -> int:
+        """
+        Store the keyframe (grayscale, track px) and its ORB features.
+
+        Args:
+            gray: keyframe, grayscale, track px.
+            mask: optional uint8 mask (track px, non-zero = use). Restricting features to
+                the map and its surroundings keeps people, feet and loose objects out.
+        Returns:
+            Number of keypoints found (few keypoints = poor texture, tracking will be weak).
+        """
+        self.kp_key, self.des_key = self.orb.detectAndCompute(gray, mask)
+        self.key_size = (gray.shape[1], gray.shape[0])
+        return len(self.kp_key)
+
+    def track(self, gray: np.ndarray) -> HomographyResult:
+        """
+        Homography keyframe -> current frame.
+
+        Args:
+            gray: current frame, grayscale, track px.
+        Returns:
+            HomographyResult whose H maps **keyframe px -> current frame px** (note: not
+            camera->map), n_points = RANSAC inliers.
+        """
+        if self.des_key is None or len(self.kp_key) < 4:
+            return HomographyResult(None, reason="no keyframe")
+        kp, des = self.orb.detectAndCompute(gray, None)
+        if des is None or len(kp) < 4:
+            return HomographyResult(None, reason="no keypoints")
+        pairs = self.matcher.knnMatch(self.des_key, des, k=2)
+        good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < FEATURE_RATIO * p[1].distance]
+        if len(good) < TRACK_MIN_INLIERS:
+            return HomographyResult(None, len(good), reason=f"{len(good)} matches")
+        src = np.float64([self.kp_key[m.queryIdx].pt for m in good])  # keyframe px
+        dst = np.float64([kp[m.trainIdx].pt for m in good])            # current px
+        # MAGSAC++: more accurate/stable than plain RANSAC when inliers are few (less jitter).
+        H, mask = cv2.findHomography(src, dst, cv2.USAC_MAGSAC, TRACK_RANSAC_PX)
+        if H is None:
+            return HomographyResult(None, len(good), reason="findHomography failed")
+        inl = mask.ravel().astype(bool)
+        res = HomographyResult(H, int(inl.sum()), rms_reprojection(H, src[inl], dst[inl]), redundant=True)
+        if res.n_points < TRACK_MIN_INLIERS:
+            res.H, res.reason = None, f"{res.n_points} inliers"
+            return res
+        # check_homography expects "camera -> reference": here current -> keyframe = H^-1.
+        res.reason = check_homography(np.linalg.inv(H), self.key_size, (gray.shape[1], gray.shape[0]))
+        if res.reason:
+            res.H = None
+        return res

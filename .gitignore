@@ -1,0 +1,9 @@
+.venv/
+.DS_Store
+.idea/
+__pycache__/
+.pytest_cache/
+*.heic
+vision/data/
+vision/certs/
+vision/runs/
