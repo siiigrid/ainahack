@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<title>Aina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dev.css"> <!-- DEV MODE -->
+</head>
+<body>
+<main id="app">
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="screen" aria-labelledby="login-title">
+    <header class="bar">
+      <span class="logo">Aina</span>
+      <button class="btn small" id="open-config" type="button" data-i18n="config">Configuració</button>
+    </header>
+
+    <form id="login-form" class="stack" autocomplete="off">
+      <h1 id="login-title" data-i18n="welcome">Hola!</h1>
+      <p class="lead" data-i18n="askName">Com et dius?</p>
+
+      <label class="field">
+        <span class="sr-only" data-i18n="name">El teu nom</span>
+        <input id="username" name="username" type="text" maxlength="20"
+               autocapitalize="words" autocorrect="off" spellcheck="false"
+               enterkeyhint="go" required data-i18n-ph="namePh" placeholder="El teu nom">
+      </label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+
+      <button class="btn big" type="submit" data-i18n="enter">Entrar</button>
+    </form>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="screen-config" class="screen" aria-labelledby="config-title" hidden>
+    <header class="bar">
+      <button class="btn small" id="close-config" type="button" data-i18n="back">Enrere</button>
+    </header>
+
+    <div class="stack">
+      <h1 id="config-title" data-i18n="config">Configuració</h1>
+
+      <fieldset class="group">
+        <legend data-i18n="language">Idioma</legend>
+        <div class="choices" data-setting="lang">
+          <button type="button" class="choice" data-value="ca">Català</button>
+          <button type="button" class="choice" data-value="es">Español</button>
+          <button type="button" class="choice" data-value="en">English</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend data-i18n="textSize">Mida de la lletra</legend>
+        <div class="choices" data-setting="size">
+          <button type="button" class="choice" data-value="normal" data-i18n="normal">Normal</button>
+          <button type="button" class="choice" data-value="large" data-i18n="large">Gran</button>
+          <button type="button" class="choice" data-value="xlarge" data-i18n="xlarge">Molt gran</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend data-i18n="sound">So</legend>
+        <div class="choices" data-setting="sound">
+          <button type="button" class="choice" data-value="on" data-i18n="on">Sí</button>
+          <button type="button" class="choice" data-value="off" data-i18n="off">No</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend data-i18n="theme">Colors</legend>
+        <div class="choices" data-setting="theme">
+          <button type="button" class="choice" data-value="light" data-i18n="light">Clar</button>
+          <button type="button" class="choice" data-value="dark" data-i18n="dark">Fosc</button>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <!-- HOME (placeholder until next task) -->
+  <section id="screen-home" class="screen" hidden>
+    <header class="bar">
+      <span class="logo">Aina</span>
+      <button class="btn small" id="logout" type="button" data-i18n="exit">Sortir</button>
+    </header>
+    <div class="stack">
+      <h1 id="home-title"></h1>
+    </div>
+  </section>
+
+</main>
+<script src="app.js"></script>
+<script src="dev.js"></script> <!-- DEV MODE -->
+</body>
+</html>

@@ -1,0 +1,766 @@
+"""AinaHack API (FastAPI + MongoDB).
+
+Collections
+-----------
+users        : {name, email}
+vegueries    : {name}
+comarques    : {name, vegueria_id, geometry(GeoJSON Polygon|MultiPolygon, 2dsphere)}
+images       : {user_id -> users, vegueria_id -> vegueries, data_base64, lat, lon, created_at}
+stories      : {title, content, vegueria_id -> vegueries, culture_type in Gegants|Castellers|Histories}
+conquestes   : {user_id -> users, vegueria_id -> vegueries, image_base64, conquered_at}
+               (a user may have many conquestes in the same vegueria)
+
+assistant    : POST /assistant, /assistant/listen, /assistant/speak (see assistant.py)
+
+Run:  uvicorn main:app --reload      (from the api/ folder)
+Env:  MONGO_URI (default mongodb://localhost:27017), MONGO_DB (default ainahack),
+      AINA_BASE_URL / AINA_API_KEY (or api/.env, git-ignored) for the assistant
+"""
+import json
+import os
+import time
+from datetime import datetime, timezone
+from enum import Enum
+from pathlib import Path
+from typing import Any, Literal, Optional
+
+from bson import ObjectId
+from bson.errors import InvalidId
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+from pymongo import ASCENDING, DESCENDING, MongoClient
+
+import assistant  # voice/text assistant (CatDecide routing, Whisper, Matxa, ALIA)
+
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+MONGO_DB = os.getenv("MONGO_DB", "ainahack")
+
+client = MongoClient(MONGO_URI)
+db = client[MONGO_DB]
+
+app = FastAPI(title="AinaHack API", version="0.1.0")
+# Open CORS so the web app (served from another origin/IP) can call the API during the hackathon.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+# --------------------------------------------------------------------------- #
+# Schema / indexes (collections are created empty)
+# --------------------------------------------------------------------------- #
+class CultureType(str, Enum):
+    gegants = "Gegants"
+    castellers = "Castellers"
+    histories = "Histories"  # literature, folklore...
+
+
+def init_db() -> None:
+    for name in ("users", "vegueries", "comarques", "images", "stories", "conquestes"):
+        if name not in db.list_collection_names():
+            db.create_collection(name)
+    db.users.create_index("email", unique=True, sparse=True)
+    db.vegueries.create_index("name", unique=True)
+    db.comarques.create_index([("geometry", "2dsphere")])
+    db.comarques.create_index("vegueria_id")
+    db.images.create_index([("user_id", ASCENDING), ("created_at", DESCENDING)])
+    db.images.create_index("vegueria_id")
+    db.stories.create_index([("vegueria_id", ASCENDING), ("culture_type", ASCENDING)])
+    db.conquestes.create_index([("user_id", ASCENDING), ("conquered_at", DESCENDING)])
+    db.conquestes.create_index([("vegueria_id", ASCENDING), ("conquered_at", DESCENDING)])
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    init_db()
+
+
+# --------------------------------------------------------------------------- #
+# Helpers
+# --------------------------------------------------------------------------- #
+def oid(value: str) -> ObjectId:
+    try:
+        return ObjectId(value)
+    except (InvalidId, TypeError):
+        raise HTTPException(400, f"Invalid id: {value!r}")
+
+
+def ser(doc: Optional[dict]) -> Optional[dict]:
+    """Convert ObjectIds to strings for JSON output."""
+    if doc is None:
+        return None
+    out: dict[str, Any] = {}
+    for k, v in doc.items():
+        if k == "_id":
+            out["id"] = str(v)
+        elif isinstance(v, ObjectId):
+            out[k] = str(v)
+        else:
+            out[k] = v
+    return out
+
+
+def must_exist(coll: str, _id: str) -> dict:
+    doc = db[coll].find_one({"_id": oid(_id)})
+    if not doc:
+        raise HTTPException(404, f"{coll[:-1] if coll.endswith('s') else coll} {_id} not found")
+    return doc
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def find_vegueria_by_point(lat: float, lon: float) -> Optional[dict]:
+    """Vegueria whose comarca polygon contains the point (GeoJSON order is lon, lat)."""
+    comarca = db.comarques.find_one(
+        {"geometry": {"$geoIntersects": {"$geometry": {"type": "Point", "coordinates": [lon, lat]}}}}
+    )
+    if not comarca:
+        return None
+    veg = db.vegueries.find_one({"_id": comarca["vegueria_id"]})
+    if not veg:
+        return None
+    return {"vegueria": ser(veg), "comarca": comarca["name"]}
+
+
+# --------------------------------------------------------------------------- #
+# Models
+# --------------------------------------------------------------------------- #
+class UserIn(BaseModel):
+    name: str
+    email: Optional[str] = None
+
+
+class VegueriaIn(BaseModel):
+    name: str
+
+
+class GeoJSONPolygon(BaseModel):
+    type: Literal["Polygon", "MultiPolygon"]
+    coordinates: list  # [lon, lat] pairs, GeoJSON order
+
+
+class ComarcaIn(BaseModel):
+    name: str
+    vegueria_id: str
+    geometry: GeoJSONPolygon
+
+
+class ImageIn(BaseModel):
+    user_id: str
+    data_base64: str
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    # If omitted, it is detected from lat/lon via the comarca polygons.
+    vegueria_id: Optional[str] = None
+
+
+class StoryIn(BaseModel):
+    title: str
+    content: str
+    vegueria_id: str
+    culture_type: CultureType
+
+
+class ConquestaIn(BaseModel):
+    user_id: str
+    vegueria_id: Optional[str] = None  # detected from lat/lon when omitted
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    lon: Optional[float] = Field(default=None, ge=-180, le=180)
+    image_base64: str
+    conquered_at: Optional[datetime] = None  # defaults to now (UTC)
+
+
+# --------------------------------------------------------------------------- #
+# Users
+# --------------------------------------------------------------------------- #
+@app.post("/users", status_code=201, tags=["users"])
+def create_user(body: UserIn):
+    res = db.users.insert_one({**body.model_dump(), "created_at": now()})
+    return ser(db.users.find_one({"_id": res.inserted_id}))
+
+
+@app.get("/users", tags=["users"])
+def list_users(skip: int = 0, limit: int = Query(50, le=200)):
+    return [ser(d) for d in db.users.find().skip(skip).limit(limit)]
+
+
+@app.get("/users/{user_id}", tags=["users"])
+def get_user(user_id: str):
+    return ser(must_exist("users", user_id))
+
+
+@app.get("/users/{user_id}/images", tags=["users"])
+def user_images(user_id: str, include_data: bool = False, skip: int = 0, limit: int = Query(50, le=200)):
+    must_exist("users", user_id)
+    proj = None if include_data else {"data_base64": 0}
+    cur = db.images.find({"user_id": oid(user_id)}, proj).sort("created_at", -1).skip(skip).limit(limit)
+    return [ser(d) for d in cur]
+
+
+@app.get("/users/{user_id}/conquestes", tags=["users"])
+def user_conquestes(
+    user_id: str,
+    vegueria_id: Optional[str] = None,
+    include_image: bool = False,
+    skip: int = 0,
+    limit: int = Query(50, le=200),
+):
+    must_exist("users", user_id)
+    q: dict = {"user_id": oid(user_id)}
+    if vegueria_id:
+        q["vegueria_id"] = oid(vegueria_id)
+    proj = None if include_image else {"image_base64": 0}
+    cur = db.conquestes.find(q, proj).sort("conquered_at", -1).skip(skip).limit(limit)
+    return [ser(d) for d in cur]
+
+
+@app.get("/users/{user_id}/conquestes/summary", tags=["users"])
+def user_conquest_summary(user_id: str):
+    """Per vegueria: how many times the user conquered it, and the last date."""
+    must_exist("users", user_id)
+    pipe = [
+        {"$match": {"user_id": oid(user_id)}},
+        {"$group": {"_id": "$vegueria_id", "times": {"$sum": 1}, "last_conquered_at": {"$max": "$conquered_at"}}},
+        {"$lookup": {"from": "vegueries", "localField": "_id", "foreignField": "_id", "as": "v"}},
+        {"$unwind": "$v"},
+        {"$project": {"_id": 0, "vegueria_id": {"$toString": "$_id"}, "vegueria": "$v.name",
+                      "times": 1, "last_conquered_at": 1}},
+        {"$sort": {"times": -1}},
+    ]
+    return list(db.conquestes.aggregate(pipe))
+
+
+# --------------------------------------------------------------------------- #
+# Vegueries
+# --------------------------------------------------------------------------- #
+@app.post("/vegueries", status_code=201, tags=["vegueries"])
+def create_vegueria(body: VegueriaIn):
+    if db.vegueries.find_one({"name": body.name}):
+        raise HTTPException(409, "Vegueria already exists")
+    res = db.vegueries.insert_one(body.model_dump())
+    return ser(db.vegueries.find_one({"_id": res.inserted_id}))
+
+
+@app.get("/vegueries", tags=["vegueries"])
+def list_vegueries():
+    return [ser(d) for d in db.vegueries.find().sort("name", 1)]
+
+
+@app.get("/vegueries/{vegueria_id}", tags=["vegueries"])
+def get_vegueria(vegueria_id: str):
+    return ser(must_exist("vegueries", vegueria_id))
+
+
+@app.get("/vegueries/{vegueria_id}/comarques", tags=["vegueries"])
+def vegueria_comarques(vegueria_id: str, include_geometry: bool = False):
+    must_exist("vegueries", vegueria_id)
+    proj = None if include_geometry else {"geometry": 0}
+    return [ser(d) for d in db.comarques.find({"vegueria_id": oid(vegueria_id)}, proj).sort("name", 1)]
+
+
+@app.get("/vegueries/{vegueria_id}/images", tags=["vegueries"])
+def vegueria_images(vegueria_id: str, include_data: bool = False, skip: int = 0, limit: int = Query(50, le=200)):
+    must_exist("vegueries", vegueria_id)
+    proj = None if include_data else {"data_base64": 0}
+    cur = db.images.find({"vegueria_id": oid(vegueria_id)}, proj).sort("created_at", -1).skip(skip).limit(limit)
+    return [ser(d) for d in cur]
+
+
+@app.get("/vegueries/{vegueria_id}/stories", tags=["vegueries"])
+def vegueria_stories(vegueria_id: str, culture_type: Optional[CultureType] = None):
+    must_exist("vegueries", vegueria_id)
+    q: dict = {"vegueria_id": oid(vegueria_id)}
+    if culture_type:
+        q["culture_type"] = culture_type.value
+    return [ser(d) for d in db.stories.find(q)]
+
+
+@app.get("/vegueries/{vegueria_id}/conquestes", tags=["vegueries"])
+def vegueria_conquestes(vegueria_id: str, skip: int = 0, limit: int = Query(50, le=200)):
+    must_exist("vegueries", vegueria_id)
+    cur = (db.conquestes.find({"vegueria_id": oid(vegueria_id)}, {"image_base64": 0})
+           .sort("conquered_at", -1).skip(skip).limit(limit))
+    return [ser(d) for d in cur]
+
+
+@app.get("/vegueries/{vegueria_id}/leaderboard", tags=["vegueries"])
+def vegueria_leaderboard(vegueria_id: str, limit: int = Query(10, le=100)):
+    """Users ranked by number of conquestes in this vegueria."""
+    must_exist("vegueries", vegueria_id)
+    pipe = [
+        {"$match": {"vegueria_id": oid(vegueria_id)}},
+        {"$group": {"_id": "$user_id", "times": {"$sum": 1}, "last_conquered_at": {"$max": "$conquered_at"}}},
+        {"$sort": {"times": -1}},
+        {"$limit": limit},
+        {"$lookup": {"from": "users", "localField": "_id", "foreignField": "_id", "as": "u"}},
+        {"$unwind": "$u"},
+        {"$project": {"_id": 0, "user_id": {"$toString": "$_id"}, "name": "$u.name",
+                      "times": 1, "last_conquered_at": 1}},
+    ]
+    return list(db.conquestes.aggregate(pipe))
+
+
+# --------------------------------------------------------------------------- #
+# Comarques (polygon coordinates, stored as GeoJSON)
+# --------------------------------------------------------------------------- #
+@app.post("/comarques", status_code=201, tags=["comarques"])
+def create_comarca(body: ComarcaIn):
+    must_exist("vegueries", body.vegueria_id)
+    doc = body.model_dump()
+    doc["vegueria_id"] = oid(body.vegueria_id)
+    try:
+        res = db.comarques.insert_one(doc)
+    except Exception as e:  # invalid geometry rejected by the 2dsphere index
+        raise HTTPException(422, f"Invalid geometry: {e}")
+    return ser(db.comarques.find_one({"_id": res.inserted_id}, {"geometry": 0}))
+
+
+@app.get("/comarques", tags=["comarques"])
+def list_comarques(include_geometry: bool = False):
+    proj = None if include_geometry else {"geometry": 0}
+    return [ser(d) for d in db.comarques.find({}, proj).sort("name", 1)]
+
+
+@app.get("/comarques/{comarca_id}", tags=["comarques"])
+def get_comarca(comarca_id: str):
+    return ser(must_exist("comarques", comarca_id))
+
+
+# --------------------------------------------------------------------------- #
+# Locate: coordinates -> vegueria
+# --------------------------------------------------------------------------- #
+@app.get("/locate", tags=["locate"])
+def locate(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180)):
+    """Identify which vegueria (and comarca) contains the given coordinates."""
+    found = find_vegueria_by_point(lat, lon)
+    if not found:
+        raise HTTPException(404, "No vegueria found for these coordinates")
+    return found
+
+
+# --------------------------------------------------------------------------- #
+# Images (belong to a user and a vegueria)
+# --------------------------------------------------------------------------- #
+@app.post("/images", status_code=201, tags=["images"])
+def create_image(body: ImageIn):
+    must_exist("users", body.user_id)
+    if body.vegueria_id:
+        veg_id = must_exist("vegueries", body.vegueria_id)["_id"]
+    else:
+        found = find_vegueria_by_point(body.lat, body.lon)
+        if not found:
+            raise HTTPException(404, "Could not identify a vegueria from these coordinates")
+        veg_id = oid(found["vegueria"]["id"])
+    res = db.images.insert_one({
+        "user_id": oid(body.user_id),
+        "vegueria_id": veg_id,
+        "data_base64": body.data_base64,
+        "lat": body.lat,
+        "lon": body.lon,
+        "created_at": now(),
+    })
+    return ser(db.images.find_one({"_id": res.inserted_id}, {"data_base64": 0}))
+
+
+@app.get("/images/{image_id}", tags=["images"])
+def get_image(image_id: str, include_data: bool = True):
+    proj = None if include_data else {"data_base64": 0}
+    doc = db.images.find_one({"_id": oid(image_id)}, proj)
+    if not doc:
+        raise HTTPException(404, "image not found")
+    return ser(doc)
+
+
+@app.delete("/images/{image_id}", status_code=204, tags=["images"])
+def delete_image(image_id: str):
+    if db.images.delete_one({"_id": oid(image_id)}).deleted_count == 0:
+        raise HTTPException(404, "image not found")
+
+
+# --------------------------------------------------------------------------- #
+# Stories (belong to a vegueria and a culture type)
+# --------------------------------------------------------------------------- #
+@app.post("/stories", status_code=201, tags=["stories"])
+def create_story(body: StoryIn):
+    veg = must_exist("vegueries", body.vegueria_id)
+    doc = body.model_dump()
+    doc["vegueria_id"] = veg["_id"]
+    doc["culture_type"] = body.culture_type.value
+    doc["created_at"] = now()
+    res = db.stories.insert_one(doc)
+    return ser(db.stories.find_one({"_id": res.inserted_id}))
+
+
+@app.get("/stories", tags=["stories"])
+def list_stories(
+    vegueria_id: Optional[str] = None,
+    culture_type: Optional[CultureType] = None,
+    q: Optional[str] = Query(None, description="Case-insensitive substring in title/content"),
+    skip: int = 0,
+    limit: int = Query(50, le=200),
+):
+    filt: dict = {}
+    if vegueria_id:
+        filt["vegueria_id"] = oid(vegueria_id)
+    if culture_type:
+        filt["culture_type"] = culture_type.value
+    if q:
+        import re
+        rx = {"$regex": re.escape(q), "$options": "i"}
+        filt["$or"] = [{"title": rx}, {"content": rx}]
+    return [ser(d) for d in db.stories.find(filt).skip(skip).limit(limit)]
+
+
+@app.get("/stories/near", tags=["stories"])
+def stories_near(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180),
+                 culture_type: Optional[CultureType] = None):
+    """Stories of the vegueria that contains the given coordinates."""
+    found = find_vegueria_by_point(lat, lon)
+    if not found:
+        raise HTTPException(404, "No vegueria found for these coordinates")
+    filt: dict = {"vegueria_id": oid(found["vegueria"]["id"])}
+    if culture_type:
+        filt["culture_type"] = culture_type.value
+    return {"vegueria": found["vegueria"], "comarca": found["comarca"],
+            "stories": [ser(d) for d in db.stories.find(filt)]}
+
+
+@app.get("/stories/{story_id}", tags=["stories"])
+def get_story(story_id: str):
+    return ser(must_exist("stories", story_id))
+
+
+@app.delete("/stories/{story_id}", status_code=204, tags=["stories"])
+def delete_story(story_id: str):
+    if db.stories.delete_one({"_id": oid(story_id)}).deleted_count == 0:
+        raise HTTPException(404, "story not found")
+
+
+@app.get("/users/{user_id}/story", tags=["stories"])
+def user_story(user_id: str, vegueria_id: str,
+               culture_type: CultureType = CultureType.castellers):
+    """
+    Story to tell a kid who points at a vegueria: a random story of (vegueria, culture_type),
+    but only if the kid has conquered that vegueria (>= 1 conquesta). GET, so the phone can call
+    it through the vision server's GET-only /api proxy.
+
+    -> {conquered, times, story: {id, title, content, culture_type, audio_url} | null}
+       story is null when not conquered, or when the pair has no stories yet.
+    culture_type defaults to Castellers: for now the figurine choice is not wired in.
+    """
+    must_exist("users", user_id)
+    must_exist("vegueries", vegueria_id)
+    times = db.conquestes.count_documents({"user_id": oid(user_id), "vegueria_id": oid(vegueria_id)})
+    out: dict = {"conquered": times > 0, "times": times, "story": None}
+    if times:
+        # $sample picks uniformly at random among the stories of the pair (one today, more later).
+        picked = list(db.stories.aggregate([
+            {"$match": {"vegueria_id": oid(vegueria_id), "culture_type": culture_type.value}},
+            {"$sample": {"size": 1}},
+            {"$project": {"title": 1, "content": 1, "culture_type": 1}},
+        ]))
+        if picked:
+            s = ser(picked[0])
+            out["story"] = {**s, "audio_url": f"/stories/{s['id']}/audio"}
+    return out
+
+
+# TTS cache: stories are fixed text, and Matxa takes ~6 s per story (measured 2026-12-11:
+# 6.4 s for a 1069-char story = 68 s of audio, 3 MB WAV), too slow to synthesise on every point.
+TTS_CACHE = Path(__file__).resolve().parent / "runs" / "tts_cache"   # git-ignored (api/runs/)
+
+
+def story_speech_text(story: dict) -> str:
+    """What is read aloud: the title, a pause, then the story."""
+    return f"{story.get('title', '').strip()}.\n\n{story.get('content', '').strip()}"
+
+
+def story_audio_bytes(story: dict, voice: str) -> bytes:
+    """WAV of a story, from the disk cache or synthesised once with Matxa and cached."""
+    path = TTS_CACHE / f"{story['_id']}_v{voice}.wav"
+    if path.exists():
+        return path.read_bytes()
+    wav = assistant.speak(story_speech_text(story), voice)
+    TTS_CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(wav)
+    tmp.replace(path)   # atomic: a concurrent reader never sees half a file
+    return wav
+
+
+@app.get("/stories/{story_id}/audio", tags=["stories"])
+def story_audio(story_id: str, voice: str = assistant.DEFAULT_VOICE):
+    """A story read aloud (audio/wav, Matxa TTS, cached on disk per story and voice)."""
+    story = must_exist("stories", story_id)
+    cached = (TTS_CACHE / f"{story['_id']}_v{voice}.wav").exists()
+    if not cached and not assistant.has_key():
+        raise HTTPException(503, "Text to speech needs AINA_API_KEY (api/.env)")
+    try:
+        wav = story_audio_bytes(story, voice)
+    except Exception as e:
+        raise HTTPException(502, f"speech synthesis failed: {e!r}"[:300])
+    return Response(wav, media_type="audio/wav", headers={"Cache-Control": "max-age=3600"})
+
+
+@app.get("/culture-types", tags=["stories"])
+def culture_types():
+    return [c.value for c in CultureType]
+
+
+# --------------------------------------------------------------------------- #
+# Conquestes (user x vegueria, with base64 image and date; repeats allowed)
+# --------------------------------------------------------------------------- #
+@app.post("/conquestes", status_code=201, tags=["conquestes"])
+def create_conquesta(body: ConquestaIn):
+    must_exist("users", body.user_id)
+    if body.vegueria_id:
+        veg_id = must_exist("vegueries", body.vegueria_id)["_id"]
+    elif body.lat is not None and body.lon is not None:
+        found = find_vegueria_by_point(body.lat, body.lon)
+        if not found:
+            raise HTTPException(404, "Could not identify a vegueria from these coordinates")
+        veg_id = oid(found["vegueria"]["id"])
+    else:
+        raise HTTPException(422, "Provide vegueria_id or lat+lon")
+    res = db.conquestes.insert_one({
+        "user_id": oid(body.user_id),
+        "vegueria_id": veg_id,
+        "image_base64": body.image_base64,
+        "conquered_at": body.conquered_at or now(),
+    })
+    return ser(db.conquestes.find_one({"_id": res.inserted_id}, {"image_base64": 0}))
+
+
+@app.get("/conquestes", tags=["conquestes"])
+def list_conquestes(
+    user_id: Optional[str] = None,
+    vegueria_id: Optional[str] = None,
+    since: Optional[datetime] = None,
+    until: Optional[datetime] = None,
+    skip: int = 0,
+    limit: int = Query(50, le=200),
+):
+    filt: dict = {}
+    if user_id:
+        filt["user_id"] = oid(user_id)
+    if vegueria_id:
+        filt["vegueria_id"] = oid(vegueria_id)
+    if since or until:
+        filt["conquered_at"] = {k: v for k, v in (("$gte", since), ("$lte", until)) if v}
+    cur = db.conquestes.find(filt, {"image_base64": 0}).sort("conquered_at", -1).skip(skip).limit(limit)
+    return [ser(d) for d in cur]
+
+
+@app.get("/conquestes/{conquesta_id}", tags=["conquestes"])
+def get_conquesta(conquesta_id: str):
+    return ser(must_exist("conquestes", conquesta_id))
+
+
+# --------------------------------------------------------------------------- #
+@app.get("/health", tags=["meta"])
+def health():
+    client.admin.command("ping")
+    return {"status": "ok", "db": MONGO_DB}
+
+
+# --------------------------------------------------------------------------- #
+# Assistant: voice/text commands routed by CatDecide-1 (logic in assistant.py)
+#
+#   POST /assistant         {text, user?, vegueria?}         -> action JSON
+#   POST /assistant/listen  multipart audio (+ user, vegueria) -> Whisper, then as /assistant
+#   POST /assistant/speak   {text, voice?}                   -> audio/wav (Matxa TTS)
+#   POST /assistant/transcribe  multipart WAV segment         -> {text} only (live captions)
+#
+# Every /assistant call is appended to api/runs/<start>_assistant/decisions.jsonl (git-ignored)
+# so the thresholds and option wording can be tuned on real utterances. It contains what the
+# user said: delete the folder after the event (PROJECT.md §8, no personal data from children).
+# --------------------------------------------------------------------------- #
+ASSISTANT_LOG = (Path(__file__).resolve().parent / "runs"
+                 / f"{datetime.now().strftime('%Y%m%d-%H%M')}_assistant" / "decisions.jsonl")
+
+
+class AssistantIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    user: Optional[str] = None       # user id or name (the phone page uses either)
+    vegueria: Optional[str] = None   # vegueria name the child is pointing at, if any (context)
+
+
+class SpeakIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    voice: str = assistant.DEFAULT_VOICE   # Matxa voices "0".."7"
+
+
+def resolve_user(user: Optional[str]) -> Optional[dict]:
+    """User doc from an id or a (case-insensitive, exact) name; None if not found."""
+    if not user:
+        return None
+    if ObjectId.is_valid(user):
+        doc = db.users.find_one({"_id": ObjectId(user)})
+        if doc:
+            return doc
+    import re
+    return db.users.find_one({"name": {"$regex": f"^{re.escape(user.strip())}$", "$options": "i"}})
+
+
+def assistant_docs() -> list["assistant.Doc"]:
+    """Retrieval corpus: all stories (title+content) and photo titles/captions, from Mongo."""
+    veg_names = {v["_id"]: v["name"] for v in db.vegueries.find()}
+    docs = [assistant.Doc("story", str(s["_id"]), s.get("title", ""), s.get("content", ""),
+                          s.get("culture_type"), veg_names.get(s.get("vegueria_id")))
+            for s in db.stories.find()]
+    for im in db.images.find({}, {"data_base64": 0}):
+        caption = im.get("caption") or ""
+        caption = "" if caption.strip() == "<unk>" else caption   # archive placeholder
+        place = f" ({im['toponim']})" if im.get("toponim") else ""
+        docs.append(assistant.Doc("image", str(im["_id"]), im.get("title") or "", caption + place,
+                                  im.get("culture_type"), veg_names.get(im.get("vegueria_id"))))
+    return docs
+
+
+def show_data_payload(user_doc: dict, kind: Optional[str]) -> tuple[str, dict]:
+    """The user's conquered vegueries and/or photos, plus a short sentence to read aloud."""
+    uid = str(user_doc["_id"])
+    data: dict = {}
+    parts: list[str] = []
+    if kind in (None, "conquestes"):
+        summ = user_conquest_summary(uid)
+        data["conquestes"] = summ
+        if summ:
+            names = ", ".join(s["vegueria"] for s in summ)
+            parts.append(f"Has conquerit {len(summ)} vegueries: {names}.")
+        else:
+            parts.append("Encara no has conquerit cap vegueria.")
+    if kind in (None, "images"):
+        imgs = user_images(uid, include_data=False, skip=0, limit=50)
+        data["images"] = imgs
+        parts.append(f"Tens {len(imgs)} fotos." if imgs else "Encara no tens cap foto.")
+    return " ".join(parts), data
+
+
+def run_assistant(text: str, user: Optional[str], vegueria: Optional[str]) -> dict:
+    """Decide (CatDecide or keywords) and execute the action. Never raises for model failures."""
+    t0 = time.perf_counter()
+    vegueries = [v["name"] for v in db.vegueries.find().sort("name", 1)]
+    d = assistant.decide(text, vegueries)
+    action = assistant.route(d)
+    degraded = [d.error] if d.error else []
+    out: dict = {"action": action, "message": "", "data": None, "sources": []}
+
+    if action == "add_image":
+        u = resolve_user(user)
+        out["message"] = assistant.ADD_IMAGE_MESSAGE
+        # The server can't take the photo: the app opens the camera, then POSTs it here.
+        out["data"] = {"user_id": str(u["_id"]) if u else None,
+                       "next": {"method": "POST", "path": "/images",
+                                "fields": ["user_id", "data_base64", "lat", "lon", "vegueria_id?"]}}
+    elif action == "show_data":
+        u = resolve_user(user)
+        if not u:
+            out["message"] = "No sé qui ets. Entra amb el teu nom i torna-m'ho a demanar."
+        else:
+            out["message"], out["data"] = show_data_payload(u, assistant.sub(d.data_kind, "all"))
+    elif action == "troubleshoot":
+        topic = assistant.sub(d.problem, "other") or "other"
+        out["message"] = assistant.TROUBLE_MESSAGES[topic]
+        out["data"] = {"topic": topic}
+    elif action == "ask":
+        veg = assistant.sub(d.vegueria) or vegueria   # spoken vegueria wins over pointed one
+        hits, notes = assistant.retrieve(text, assistant_docs(), assistant.sub(d.culture), veg)
+        out["message"], notes2 = assistant.answer(text, hits)
+        degraded += notes + notes2
+        out["sources"] = [{"kind": doc.kind, "id": doc.id, "title": doc.title,
+                           "vegueria": doc.vegueria, "culture_type": doc.culture_type,
+                           "score": round(s, 3)} for doc, s in hits]
+    else:  # clarify
+        out["message"] = assistant.CLARIFY_MESSAGE
+
+    out["decision"] = d.as_dict()
+    out["degraded"] = degraded
+    out["latency_ms"] = {"decide": round(d.latency_ms, 1),
+                         "total": round(1000 * (time.perf_counter() - t0), 1)}
+    try:
+        ASSISTANT_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with ASSISTANT_LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": now().isoformat(), "text": text, "vegueria_ctx": vegueria,
+                                **{k: out[k] for k in ("action", "message", "decision", "degraded",
+                                                       "latency_ms", "sources")}},
+                               ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass   # logging must never break the assistant
+    return out
+
+
+@app.post("/assistant", tags=["assistant"])
+def assistant_text(body: AssistantIn):
+    """Text command (e.g. already transcribed on the phone) -> action + message."""
+    return run_assistant(body.text, body.user, body.vegueria)
+
+
+@app.post("/assistant/listen", tags=["assistant"])
+def assistant_listen(audio: UploadFile = File(...), user: Optional[str] = Form(None),
+                     vegueria: Optional[str] = Form(None)):
+    """Recorded audio (webm/ogg/wav/mp3) -> Whisper transcript -> same as POST /assistant."""
+    if not assistant.has_key():
+        raise HTTPException(503, "Speech to text needs AINA_API_KEY (api/.env)")
+    try:
+        text = assistant.transcribe(audio.file.read(), audio.filename or "audio.webm",
+                                    audio.content_type or "application/octet-stream")
+    except Exception as e:
+        raise HTTPException(502, f"transcription failed: {e!r}"[:300])
+    if not text:
+        return {"action": "clarify", "transcript": "", "message": assistant.CLARIFY_MESSAGE,
+                "data": None, "sources": [], "decision": None, "degraded": ["empty transcript"]}
+    return {"transcript": text, **run_assistant(text, user, vegueria)}
+
+
+@app.post("/assistant/transcribe", tags=["assistant"])
+def assistant_transcribe(audio: UploadFile = File(...), seq: Optional[int] = Form(None),
+                         final: bool = Form(True)):
+    """
+    Live captions: one speech segment (16-bit WAV from the phone's VAD, vision/client/mic.js)
+    -> Whisper text. No routing, no actions. Segments with too little voiced audio are refused
+    *before* Whisper (it invents whole sentences on silence/noise, see assistant.py), and known
+    invented phrases are dropped after. `seq`/`final` are echoed so the phone can order replies
+    (interim = the segment so far, final = the whole segment).
+    """
+    if not assistant.has_key():
+        raise HTTPException(503, "Speech to text needs AINA_API_KEY (api/.env)")
+    data = audio.file.read()
+    stats = assistant.speech_stats(data)   # None for non-WAV input: no gate
+    out = {"seq": seq, "final": final, "text": "", "rejected": None, "stats": stats, "ms": None}
+    if stats is not None and stats["voiced_ms"] < assistant.MIN_VOICED_MS:
+        out["rejected"] = "no speech"
+    else:
+        t0 = time.perf_counter()
+        try:
+            text = assistant.transcribe(data, audio.filename or "segment.wav",
+                                        audio.content_type or "audio/wav")
+        except Exception as e:
+            raise HTTPException(502, f"transcription failed: {e!r}"[:300])
+        out["ms"] = round(1000 * (time.perf_counter() - t0))
+        if assistant.is_hallucination(text):
+            out["rejected"] = f"hallucination: {text}"[:200]
+        else:
+            out["text"] = text
+    try:   # same run folder as the assistant decisions; contains what was said (see above)
+        log = ASSISTANT_LOG.with_name("transcripts.jsonl")
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": now().isoformat(), "bytes": len(data), **out},
+                               ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass
+    return out
+
+
+@app.post("/assistant/speak", tags=["assistant"])
+def assistant_speak(body: SpeakIn):
+    """Text -> Catalan speech (audio/wav). Catalan only; write dates as words (guide tip)."""
+    if not assistant.has_key():
+        raise HTTPException(503, "Text to speech needs AINA_API_KEY (api/.env)")
+    try:
+        wav = assistant.speak(body.text, body.voice)
+    except Exception as e:
+        raise HTTPException(502, f"speech synthesis failed: {e!r}"[:300])
+    return Response(wav, media_type="audio/wav")

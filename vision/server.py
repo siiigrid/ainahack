@@ -6,6 +6,8 @@ server.py — HTTPS server for the phone page and the event stream (VISION.md §
   WS   /ws/track      phone -> keyframe + frames (tracking + coloured-base replies) + fingertip observations
   WS   /ws/events     app/AI teammates subscribe here: placed / removed / status events
   POST /api/calibration  landmark calibration (iteration 1, hidden in the UI)
+  GET  /api/...       proxied to the data API (api/main.py, DATA_API, default http://localhost:8000):
+                      the HTTPS phone page cannot call a plain-HTTP API, so the photos go through here
 
 Run:
     ../.venv/bin/python server.py            # https://<this-mac-ip>:8443
@@ -21,6 +23,7 @@ calibrations in data/calib/<YYYYMMDD-HHMMSS>/.
 import argparse
 import asyncio
 import json
+import os
 import socket
 import subprocess
 import time
@@ -28,9 +31,11 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import cv2
+import httpx
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi import Request
+from fastapi.responses import FileResponse, Response
 
 import pipeline
 
@@ -59,6 +64,9 @@ FIGURES = set(pipeline.BASE_COLOURS)                    # casteller, gegant, lli
 #: (finger pointing keeps working either way: the baseline is never broken).
 BASES_ENABLED = True
 LOOKUP = pipeline.VegueriaLookup.from_assets(ASSETS)    # label mask lookup, map px
+
+#: Data API (users, images, conquestes) for the photos on the phone page; see api/main.py.
+DATA_API = os.environ.get("DATA_API", "http://localhost:8000")
 
 #: Mock mode (--mock): scripted events on /ws/events, so teammates can work without camera.
 MOCK = False
@@ -154,6 +162,15 @@ def asset(name: str):
     if path.parent != ASSETS or not path.is_file():
         raise HTTPException(404)
     return FileResponse(path)
+
+
+@app.get("/client/{name}")
+def client_file(name: str):
+    """JS modules of the phone page (e.g. mic.js). Only .js files directly in client/."""
+    path = (CLIENT / name).resolve()
+    if path.parent != CLIENT.resolve() or path.suffix != ".js" or not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="text/javascript", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/health")
@@ -441,6 +458,41 @@ def draw_bases(vis: np.ndarray, bases: list) -> None:
         cv2.circle(vis, (x, y), 14, (255, 255, 255), 2)
         cv2.putText(vis, f"{b.figura}/{b.vegueria or '-'} {b.diam_cm:.1f}cm h{b.hue:.0f}", (x + 16, y),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2)
+
+
+@app.post("/api/assistant{rest:path}")
+async def assistant_proxy(rest: str, request: Request):
+    """
+    POST proxy for the voice/text assistant of the data API (api/main.py, api/assistant.py):
+    /api/assistant, /api/assistant/listen (multipart audio), /api/assistant/speak (-> wav).
+    The body is forwarded as-is (JSON or multipart). Only the /assistant prefix is proxied: the
+    phone gets no write access to the rest of the data API. Nothing here touches /ws/events.
+    """
+    body = await request.body()
+    headers = {"content-type": request.headers.get("content-type", "application/json")}
+    try:
+        async with httpx.AsyncClient(timeout=60) as c:
+            r = await c.post(f"{DATA_API}/assistant{rest}", content=body, headers=headers)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"data API unreachable: {e}")
+    return Response(r.content, status_code=r.status_code,
+                    media_type=r.headers.get("content-type", "application/json"))
+
+
+@app.get("/api/{path:path}")
+async def data_api_proxy(path: str, request: Request):
+    """
+    GET-only proxy to the data API (DATA_API), e.g. /api/vegueries/{id}/images -> DATA_API/vegueries/{id}/images.
+    Declared after POST /api/calibration, which keeps priority. Display data only (photos):
+    nothing here feeds the vision pipeline or /ws/events.
+    """
+    try:
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.get(f"{DATA_API}/{path}", params=request.query_params)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"data API unreachable: {e}")
+    return Response(r.content, status_code=r.status_code,
+                    media_type=r.headers.get("content-type", "application/json"))
 
 
 def lan_ip() -> str:

@@ -1,9 +1,39 @@
+# Python
 .venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors / OS
 .DS_Store
 .idea/
-__pycache__/
-.pytest_cache/
-*.heic
-vision/data/
+
+# Logs
+*.log
+
+# Dev HTTPS certs (private keys)
+web/.cert/
 vision/certs/
+
+# Vision: local data and per-run logs (frames, tracks)
+vision/data/
 vision/runs/
+
+# Media
+*.heic
+
+# Windows download markers
+*:Zone.Identifier
+
+# Raw data: big and contains image links / scraped records. Never commit.
+data/updated.tsv
+data/localitzacions.json
+data/agent/
+web/divisions-comarques.json
+
+# Secrets (AINA API key)
+.env
+api/.env
+
+# Assistant logs (decisions, eval runs)
+api/runs/

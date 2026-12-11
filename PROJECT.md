@@ -82,7 +82,10 @@ Out of the MVP: interactive questions, passport, calendar (see add-ons).
 | Summarisation and adaptation | **Salamandra (AINA)** | Turns the card into a short text adapted to the child's age |
 | Text-to-speech | **AINA Catalan synthetic voices** | Narrates the text; ideally one voice per figurine |
 | Computer vision | OpenCV (+ optional small classifier) | Detects map, figurine and vegueria |
-| Speech recognition (add-on) | **Whisper-3cat (AINA)** | Only if we add oral questions |
+| Voice commands: routing | **CatDecide-1 (AINA)** | Decides what the user wants (add photo / see my data / problem / question) — §6.1 |
+| Speech recognition | **Whisper Large v3 català (AINA)** | Transcribes what the child says — §6.1 |
+| Answers to questions | **ALIA-40B (AINA)** + AINA `rerank` | Short answer grounded on the retrieved stories/photos — §6.1 |
+| Text-to-speech (assistant) | **Matxa TTS (AINA)** | Reads the assistant's answers aloud — §6.1 |
 
 Notes:
 
@@ -115,8 +118,63 @@ Phone (browser camera) ──JPEG frames──▶ Vision server (PC: OpenCV, Fas
 Possible stack (alternatives, not obligations): web app or React Native/Flutter for the
 client; Python + FastAPI for the servers; JSON for content in the MVP.
 
+| Voice/text assistant | Routing, speech in/out, grounded answers (`api/assistant.py`) | `[name]` (me) |
+
 **Interface between vision and the rest:** a WebSocket event stream defined in `VISION.md`
 ("Event contract"). A mock mode lets the rest of the team work without the camera.
+
+### 6.1 Voice/text assistant
+
+After login the child can talk to the app. `api/assistant.py` + endpoints in `api/main.py`
+(reached from the phone through the vision server's `/api/assistant*` proxy):
+
+| Endpoint | In | Out |
+|---|---|---|
+| `POST /assistant` | `{text, user?, vegueria?}` (user = id or name; vegueria = the one being pointed at) | `{action, message, data, sources, decision, degraded, latency_ms}` |
+| `POST /assistant/listen` | multipart `audio` (+ `user`, `vegueria`) | same + `transcript` (Whisper) |
+| `POST /assistant/speak` | `{text, voice?}` (voices "0"–"7") | `audio/wav` (Matxa) |
+| `POST /assistant/transcribe` | multipart WAV segment (+ `seq`, `final`) | `{text, rejected, stats}` — live captions only |
+
+`action` is one of: `add_image` (app opens the camera, then `POST /images`), `show_data` (user's
+conquered vegueries and/or photos from Mongo), `troubleshoot` (fixed help text per problem:
+camera / map / sound / network), `ask` (rerank over `stories` + photo captions, ALIA answers
+only from the top 3; no hit → fixed "no info" message, no LLM), `clarify` (ask again).
+`message` is always Catalan text ready for `/assistant/speak`.
+
+Decision: one CatDecide call with 5 typed questions (intent, data kind, problem, culture type,
+vegueria). On the BSC hackathon server CatDecide answers on `/chat/completions` with a text
+prompt (not `/systemone` as in the AINA guide) and gives probabilities but no calibrated
+"decided" flag, so the policy is ours: act if p ≥ 0.7, or p ≥ 0.4 when the keyword rules agree;
+otherwise `clarify`. No key or API down → keyword rules only (mock mode), marked in `degraded`.
+Credentials: `AINA_BASE_URL`, `AINA_API_KEY` in the environment or in `api/.env` (git-ignored).
+
+Measured 2026-12-11 (`api/eval_assistant.py`, run `api/runs/20261211-2031_assistant_eval`):
+routing 36/38 on the dev set and 13/14 on a held-out set, **0 wrong actions** (all misses asked
+again); keyword fallback alone 64 % on held-out. CatDecide p50 0.35 s / p95 0.5 s; full `ask`
+p50 1.6 s (max 3.8 s); TTS 0.7 s; Whisper 0.5 s. The sets are small and written by us, not by
+children: re-run the eval on real utterances from `api/runs/*_assistant/decisions.jsonl`.
+
+**Stories read aloud (conquered vegueries).** The 24 stories from the `sigrid` branch
+(`data/cultura/histories.json`: 8 vegueries × castellers/gegants/folklore, written by ALIA-40B
+from archive facts) are loaded into `stories` by `api/ingest_stories.py` (folklore →
+`Histories`; idempotent; `--warm` pre-synthesises the audio). On the phone page, when the
+stable pointed vegueria is one the logged-in kid has conquered, it calls
+`GET /users/{id}/story?vegueria_id=..&culture_type=Castellers` (random story of the pair, or
+`story: null` if not conquered) and plays `GET /stories/{id}/audio` (Matxa WAV, cached on disk
+in `api/runs/tts_cache/`). Culture type is fixed to Castellers until the figurine picks it.
+Measured 2026-12-11: Matxa 6.4 s cold for a 68 s story (3 MB), 6 ms from the cache.
+
+**Live mic captions (phone page).** The 🎤 button on the map page (`vision/client/mic.js`)
+shows what the child says, live, and does nothing else. Browser-side energy VAD (20 ms frames,
+adaptive noise floor, 700 ms of silence ends a segment, 10 s max, interim captions every 1.5 s)
+→ 16 kHz WAV → `/assistant/transcribe` → Whisper. Mic is paused while a story is narrated.
+Whisper **invents whole sentences on silence, noise or clicks** (measured), so the server
+refuses segments with < 250 ms of voiced audio and drops known invented phrases.
+Measured 2026-12-11 (`vision/eval_mic.py`, Matxa voice as the speaker, run
+`vision/runs/20261211-2047_mic_eval`): quiet room and loud steady noise → 4/4 sentences as
+4 segments, 100 % words, Whisper 0.4 s; with background chatter 6–12 dB below the speaker,
+sentences merge into fewer segments (pauses are filled by other voices) but 92 % of words are
+right and the chatter is never captioned. Not yet tried on a real phone, mic or child's voice.
 
 ## 7. Content cards
 
@@ -131,7 +189,9 @@ One card per *(vegueria, figurine)* pair. Proposed fields:
 
 ## 8. Safety and cultural quality
 
-- No personal data from children; no open chat.
+- No personal data from children; no open chat: the assistant only answers from our stories
+  and photo captions (§6.1). Its decision log stores what children say: delete
+  `api/runs/` after the event.
 - Content limited to the reviewed cards; visible sources (family/school mode later).
 - Respect Catalan dialectal varieties; give visibility to small towns, not only big cities.
 
@@ -139,7 +199,8 @@ One card per *(vegueria, figurine)* pair. Proposed fields:
 
 ### If we have time during the hackathon
 
-- **Oral questions:** Whisper-3cat + Salamandra, answers restricted to the card.
+- **Oral questions:** server side done (§6.1: Whisper + CatDecide + ALIA, answers restricted
+  to our content); still to wire into the phone UI (mic button, playback).
 - **Age adaptation:** choose 6 or 10 years and regenerate the text.
 - **Passport and badges** (simple version).
 - **Calendar of castells and festes** (simple list in JSON).
@@ -167,6 +228,7 @@ One card per *(vegueria, figurine)* pair. Proposed fields:
 | AI latency or outage | Pre-generated texts and audio for the 9 cards |
 | Wrong cultural content | Human-reviewed cards with sources |
 | Scope creep | Stick to 3 vegueries × 3 figurines |
+| AINA API unreachable (connection resets seen 2026-12-11) | Short connect timeout + retries; keyword routing, fixed messages and "best title" answers as fallbacks (§6.1) |
 | Browser camera blocked | HTTPS (self-signed cert or tunnel) tested beforehand |
 
 ## 11. Open decisions

@@ -6,3 +6,5 @@ python-multipart
 pytest
 httpx
 websockets
+# tests only: run vision/client/mic.js (VAD) in V8 from pytest
+mini-racer
