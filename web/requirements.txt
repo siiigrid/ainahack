@@ -1,0 +1,4 @@
+# For https_server.py (HTTPS dev server, /api proxy, /ws/track tracker)
+aiohttp
+numpy
+opencv-python-headless

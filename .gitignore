@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+
+# Dev HTTPS cert (private key)
+web/.cert/
+
+# Windows download markers
+*:Zone.Identifier
+
+# Raw data: big and contains image links / scraped records. Never commit.
+data/updated.tsv
+data/localitzacions.json
+data/agent/
+web/divisions-comarques.json

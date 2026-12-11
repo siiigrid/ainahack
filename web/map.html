@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<!--
+  Catalunya Màgica — phone page: map-2 (guide gestures + server tracking) fused with the photos of map.
+  Served by https_server.py (HTTPS for the camera, /api proxy, /ws/track tracker).
+
+  1. GUIDE:  live camera + red map of Catalonia. Drag (1 finger) and pinch/rotate (2 fingers)
+             to fit the guide onto the drawn map, then press Align.
+  2. POINT:  the frame at Align becomes the keyframe; frames go to the server (/ws/track), which
+             returns the homography keyframe -> current frame, so the red map stays glued when the
+             phone moves. MediaPipe Hands finds the index fingertip; fingertip (img px) -> H^-1 ->
+             map px -> point-in-polygon -> vegueria + comarca. Tapping the screen also works.
+  3. PHOTOS:  while a vegueria is shown, my photos sit in a column on the left and other users'
+             photos orbit the fingertip (from the API: /api/vegueries/{id}/images).
+             Who "me" is: ?user=<name or id>, else the name saved by the login page.
+  (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
+
+  Frames: "img"   = pixels of the camera video (the canvas has the same size);
+          "track" = img downscaled to TRACK_W wide (what the server sees);
+          "map"   = pixels of assets/map_geometry.json (see make_map_geometry.py).
+-->
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Catalunya Màgica — visió</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff;
+               font-family: -apple-system, system-ui, sans-serif; overflow: hidden;
+               touch-action: none; -webkit-user-select: none; user-select: none; }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; }
+  #video { display: none; }
+  #banner { position: fixed; top: 0; left: 0; right: 0; padding: 10px 12px;
+            background: rgba(0,0,0,.6); font-size: 15px; }
+  #status { position: fixed; top: 44px; left: 8px; font-size: 12px; opacity: .8;
+            text-shadow: 0 1px 3px #000; }
+  #name { position: fixed; bottom: 80px; left: 0; right: 0; text-align: center;
+          font-size: 34px; font-weight: 700; text-shadow: 0 2px 8px #000; }
+  #sub { display: block; font-size: 18px; font-weight: 400; opacity: .9; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 6px;
+         padding: 10px; background: rgba(0,0,0,.6); }
+  #bar button { flex: 1; padding: 12px 4px; font-size: 15px; border: 0;
+                background: #c0392b; color: #fff; }
+  #bar button:disabled { opacity: .35; }
+  #bar button.secondary { background: #555; }
+  #mini { position: fixed; top: 48px; right: 8px; width: 120px; height: 118px;
+          background: rgba(255,255,255,.85); display: none; }
+</style>
+</head>
+<body>
+<video id="video" playsinline muted autoplay></video>
+<canvas id="view"></canvas>
+<canvas id="mini" width="240" height="236"></canvas>
+<div id="banner">Starting camera…</div>
+<div id="status"></div>
+<div id="name"></div>
+<div id="bar"></div>
+
+<script>
+  // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS dev server (port 8443).
+  if (location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(location.hostname))
+    location.replace("https://" + location.hostname + ":8443" + location.pathname + location.search);
+</script>
+<script type="module">
+// ------------------------------------------------------------------------------------------
+// Constants
+// ------------------------------------------------------------------------------------------
+const MP_VERSION = "0.10.14";   // MediaPipe tasks-vision, loaded from the CDN
+const MP_MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const STABLE_FRAMES = 5;        // same vegueria in N consecutive detections before showing it
+const GUIDE_FILL = 0.8;         // initial guide: map fills 80 % of the frame
+const TRACK_W = 640;            // width of the frames sent to the server (track px)
+const LOST_MS = 1000;           // no good tracking reply for this long -> "lost"
+const IN_FLIGHT = 2;            // frames sent to the server without a reply yet (hides network latency)
+// Smoothing of the tracked homography (One-Euro filter on the 4 projected map corners, img px):
+// strong smoothing when still (low cutoff), less lag when moving (cutoff grows with speed).
+const EURO_MIN_CUTOFF = 0.3;    // Hz, cutoff when still: lower = smoother but laggier (tuned: still sd 2.9 -> 1.0 px)
+const EURO_BETA = 0.01;         // cutoff increase per px/s of corner speed (lag ~11 px at 200 px/s)
+const EURO_D_CUTOFF = 1.0;      // Hz, cutoff for the speed estimate
+const GATE_FRAC = 0.15;         // reject jumps larger than 15 % of the map's on-screen size...
+const GATE_REPEAT = 3;          // ...unless they repeat this many replies in a row
+
+const video = document.getElementById("video");
+const view = document.getElementById("view");
+const ctx = view.getContext("2d");
+const mini = document.getElementById("mini");
+const banner = document.getElementById("banner");
+const statusEl = document.getElementById("status");
+const nameEl = document.getElementById("name");
+const bar = document.getElementById("bar");
+
+let G = null;                   // map geometry (map px)
+let mode = "guide";             // guide | calib | point
+let H = null, Hinv = null;      // H: map -> img (current), Hinv: img -> map
+let Hguide = null;              // map -> img at the moment of Align (keyframe)
+let guide = { dx: 0, dy: 0, s: 1, rot: 0 };   // user adjustment of the guide (img px, ×, rad)
+let taps = [];                  // calibration taps [{id, x, y}] in img px (hidden mode)
+let lmIndex = 0;
+let frozen = null;              // ImageData of the frozen frame (calibration)
+let hands = null;               // MediaPipe HandLandmarker (null until loaded)
+let tapPoint = null, tapUntil = 0;  // debug: screen tap acts as a fingertip for 2 s
+let history = [];               // recent lookups, for stability
+let shown = null;               // currently displayed {veg, com}
+// Tracking state
+let ws = null;
+const tcan = document.createElement("canvas");  // track-px canvas used to encode frames
+let lastOk = 0, nReplies = 0, rateT0 = 0, trackFps = 0, lastInliers = 0;
+let inFlight = 0, lastSrvMs = 0, lastRtt = 0, sentAt = [];   // pipeline + timing (debug status)
+let euro = null;                // One-Euro filters, one per corner coordinate (8)
+let gateCount = 0;              // consecutive gated (rejected) replies
+let debug = false;              // show the map overlay / highlight / status after Align
+
+// Photos (Python API through the /api proxy): mine in a column, other users orbiting the finger
+const QS = new URLSearchParams(location.search);
+const API = QS.get("api") ? "http://" + QS.get("api") + ":8000" : location.origin + "/api";
+const ORBIT_MAX = 8;            // max photos orbiting the fingertip
+const MINE_MAX = 4;             // max photos in my column
+const ORBIT_KEEP_MS = 600;      // keep orbiting the last fingertip this long after losing it
+let vegIds = {};                // normalised vegueria name -> API id
+let meId = null;                // API id of the current user
+let photos = {};                // API vegueria id -> {mine: [Image], others: [Image]} | "loading"
+let lastP = null, lastPAt = 0;  // last fingertip (img px) and when it was seen
+const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+// ------------------------------------------------------------------------------------------
+// Small geometry helpers (3x3 homographies as nested arrays)
+// ------------------------------------------------------------------------------------------
+/** Apply homography M to point (x, y). */
+function apply(M, x, y) {
+  const w = M[2][0] * x + M[2][1] * y + M[2][2];
+  return [(M[0][0] * x + M[0][1] * y + M[0][2]) / w, (M[1][0] * x + M[1][1] * y + M[1][2]) / w];
+}
+/** Inverse of a 3x3 matrix. */
+function inv3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
+  const det = a * A + b * B + c * C;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det],
+          [B / det, (a * i - c * g) / det, -(a * f - c * d) / det],
+          [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+}
+/** 3x3 matrix product A·B. */
+function mul3(A, B) {
+  return A.map((row, i) => [0, 1, 2].map(j => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
+}
+/**
+ * Homography sending 4 points src[i] -> dst[i] (like cv2.getPerspectiveTransform):
+ * solve the 8x8 linear system with Gaussian elimination.
+ */
+function homographyFrom4(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  for (let c = 0; c < 8; c++) {               // forward elimination with partial pivoting
+    let p = c;
+    for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = c + 1; r < 8; r++) {
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  const h = new Array(8);
+  for (let r = 7; r >= 0; r--) {             // back substitution
+    let s = b[r];
+    for (let k = r + 1; k < 8; k++) s -= A[r][k] * h[k];
+    h[r] = s / A[r][r];
+  }
+  return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+}
+
+/** One-Euro filter for one scalar (Casiez et al. 2012): adaptive low-pass, t in seconds. */
+class OneEuro {
+  constructor() { this.x = null; this.dx = 0; this.t = null; }
+  static alpha(cutoff, dt) { const tau = 1 / (2 * Math.PI * cutoff); return 1 / (1 + tau / dt); }
+  filter(x, t) {
+    if (this.x === null) { this.x = x; this.t = t; return x; }
+    const dt = Math.max(1e-3, t - this.t); this.t = t;
+    const dx = (x - this.x) / dt;
+    this.dx += OneEuro.alpha(EURO_D_CUTOFF, dt) * (dx - this.dx);
+    const cutoff = EURO_MIN_CUTOFF + EURO_BETA * Math.abs(this.dx);
+    this.x += OneEuro.alpha(cutoff, dt) * (x - this.x);
+    return this.x;
+  }
+}
+/** The 4 corners of the map frame (map px). */
+function mapCorners() { const [w, h] = G.size; return [[0, 0], [w, 0], [w, h], [0, h]]; }
+
+/**
+ * Feed a new raw homography (map -> img) from tracking; updates the smoothed H / Hinv.
+ * Outlier gate: a jump bigger than GATE_FRAC of the map's on-screen size is ignored unless
+ * it persists for GATE_REPEAT replies (then the filter is reset to it).
+ */
+function updateSmoothedH(Hraw) {
+  const t = performance.now() / 1000;
+  const raw = mapCorners().map(([x, y]) => apply(Hraw, x, y));      // img px
+  const cur = mapCorners().map(([x, y]) => apply(H, x, y));         // current estimate
+  const size = Math.max(...cur.map(p => p[0])) - Math.min(...cur.map(p => p[0])) +
+               Math.max(...cur.map(p => p[1])) - Math.min(...cur.map(p => p[1]));
+  const jump = Math.max(...raw.map((p, i) => Math.hypot(p[0] - cur[i][0], p[1] - cur[i][1])));
+  if (jump > GATE_FRAC * size / 2) {
+    if (++gateCount < GATE_REPEAT) return false;                     // ignore this reply
+    euro = null;                                                     // persistent: accept, reset
+  }
+  gateCount = 0;
+  if (!euro) euro = Array.from({ length: 8 }, () => new OneEuro());
+  const sm = raw.map(([u, v], i) => [euro[2 * i].filter(u, t), euro[2 * i + 1].filter(v, t)]);
+  H = homographyFrom4(mapCorners(), sm); Hinv = inv3(H);
+  return true;
+}
+
+/** Ray-casting point-in-polygon; ring = [[x,y],...] in the same frame as (x, y). */
+function inRing(ring, x, y) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+/** Map px -> {veg, com} names, or null outside Catalonia. Comarca first; its vegueria comes
+ *  from the comarca -> vegueria mapping (more robust than the dissolved vegueria outlines). */
+function lookup(xm, ym) {
+  const com = G.comarques.find(c => c.rings.some(r => inRing(r, xm, ym)));
+  if (com && com.vegueria) return { veg: com.vegueria, com: com.name };
+  const veg = G.vegueries.find(v => v.rings.some(r => inRing(r, xm, ym)));
+  return veg ? { veg: veg.name, com: com ? com.name : "" } : null;
+}
+/** Screen pixels per img pixel (object-fit: contain). */
+function screenScale() {
+  const r = view.getBoundingClientRect();
+  return Math.min(r.width / view.width, r.height / view.height);
+}
+/** Screen (client) coordinates -> canvas/img px, accounting for object-fit: contain. */
+function clientToImg(cx, cy) {
+  const r = view.getBoundingClientRect(), s = screenScale();
+  const ox = r.left + (r.width - view.width * s) / 2, oy = r.top + (r.height - view.height * s) / 2;
+  return [(cx - ox) / s, (cy - oy) / s];
+}
+/**
+ * Guide homography (map -> img): a similarity. The map centre goes to the frame centre plus
+ * (dx, dy), scaled by s0·s and rotated by rot. s0 makes the map fill GUIDE_FILL of the frame.
+ */
+function guideH() {
+  const [mw, mh] = G.size;
+  const s = GUIDE_FILL * Math.min(view.width / mw, view.height / mh) * guide.s;
+  const c = Math.cos(guide.rot) * s, sn = Math.sin(guide.rot) * s;
+  const tx = view.width / 2 + guide.dx, ty = view.height / 2 + guide.dy;
+  // [R·s | t] · translate(-map centre)
+  return [[c, -sn, tx - (c * mw / 2 - sn * mh / 2)],
+          [sn, c, ty - (sn * mw / 2 + c * mh / 2)],
+          [0, 0, 1]];
+}
+
+// ------------------------------------------------------------------------------------------
+// Drawing
+// ------------------------------------------------------------------------------------------
+/** Draw rings (map px) through homography M onto the main canvas. */
+function strokeRings(rings, M, color, width, fill) {
+  ctx.beginPath();
+  for (const ring of rings) {
+    ring.forEach(([x, y], k) => { const [u, v] = apply(M, x, y); k ? ctx.lineTo(u, v) : ctx.moveTo(u, v); });
+    ctx.closePath();
+  }
+  if (fill) { ctx.fillStyle = fill; ctx.fill("evenodd"); }
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+}
+/** Red map (comarques thin, vegueries thick) through homography M. */
+function drawMap(M, alpha) {
+  const lw = Math.max(1, view.width / 600);
+  ctx.globalAlpha = alpha;
+  for (const c of G.comarques) strokeRings(c.rings, M, "#ff8080", lw);
+  for (const v of G.vegueries) strokeRings(v.rings, M, "#ff0000", 2.5 * lw);
+  ctx.globalAlpha = 1;
+}
+/** Mini-map (top right) with the landmark to tap highlighted (hidden calibration mode). */
+function drawMini() {
+  const m = mini.getContext("2d"), s = mini.width / G.size[0];
+  m.clearRect(0, 0, mini.width, mini.height);
+  m.strokeStyle = "#c00"; m.lineWidth = 1.5;
+  for (const v of G.vegueries) for (const r of v.rings) {
+    m.beginPath(); r.forEach(([x, y], k) => k ? m.lineTo(x * s, y * s) : m.moveTo(x * s, y * s));
+    m.closePath(); m.stroke();
+  }
+  G.landmarks.forEach((l, i) => {
+    m.beginPath(); m.arc(l.x * s, l.y * s, i === lmIndex ? 12 : 5, 0, 7);
+    m.fillStyle = i === lmIndex ? "#06f" : "#999"; m.fill();
+  });
+}
+
+// ------------------------------------------------------------------------------------------
+// Modes and buttons
+// ------------------------------------------------------------------------------------------
+/** Replace the button bar: list of [label, handler, {disabled, secondary}]. */
+function buttons(list) {
+  bar.innerHTML = "";
+  for (const [label, fn, opt = {}] of list) {
+    const b = document.createElement("button");
+    b.textContent = label; b.onclick = fn; b.disabled = !!opt.disabled;
+    if (opt.secondary) b.className = "secondary";
+    bar.appendChild(b);
+  }
+}
+function setMode(m) {
+  mode = m; mini.style.display = m === "calib" ? "block" : "none";
+  nameEl.innerHTML = ""; history = []; shown = null;
+  if (m === "guide") {
+    stopTracking();
+    banner.textContent = "Fit the red map on the drawing: drag with 1 finger, pinch/rotate with 2. Then Align.";
+    buttons([["Align", align],
+             ["Reset guide", () => { guide = { dx: 0, dy: 0, s: 1, rot: 0 }; }, { secondary: true }]]);
+  } else if (m === "calib") {
+    calibUI();
+  } else {
+    banner.textContent = "Point at a vegueria with your finger (or tap the screen)." +
+      (hands ? "" : " Loading hand model…");
+    buttons([["Re-align", () => setMode("guide"), { secondary: true }],
+             [debug ? "Debug: on" : "Debug: off", () => { debug = !debug; setMode("point"); }, { secondary: true }]]);
+  }
+}
+
+/** Align: freeze the guide as H, send the current frame as keyframe, start tracking. */
+function align() {
+  Hguide = guideH();
+  H = Hguide; Hinv = inv3(H);
+  euro = null; gateCount = 0;
+  setMode("point");
+  startTracking();
+}
+
+// ------------------------------------------------------------------------------------------
+// Tracking (server /ws/track)
+// ------------------------------------------------------------------------------------------
+/** img px -> track px scale matrix S, and its inverse. */
+function trackScale() {
+  const sx = tcan.width / view.width, sy = tcan.height / view.height;
+  return [[[sx, 0, 0], [0, sy, 0], [0, 0, 1]], [[1 / sx, 0, 0], [0, 1 / sy, 0], [0, 0, 1]]];
+}
+/** Encode the current video frame at track resolution, with a 1-byte prefix ("K" or "F"). */
+function grab(prefix) {
+  tcan.getContext("2d").drawImage(video, 0, 0, tcan.width, tcan.height);
+  return new Promise(res => tcan.toBlob(b => res(new Blob([prefix, b])), "image/jpeg", 0.7));
+}
+async function sendFrame() {
+  if (!ws || ws.readyState !== WebSocket.OPEN || mode !== "point" || inFlight >= IN_FLIGHT) return;
+  inFlight++;
+  const blob = await grab("F");
+  if (!ws || ws.readyState !== WebSocket.OPEN) { inFlight--; return; }
+  sentAt.push(performance.now()); ws.send(blob);
+}
+/** Fill the pipeline up to IN_FLIGHT frames. */
+function pump() { for (let i = inFlight; i < IN_FLIGHT; i++) sendFrame(); }
+function startTracking() {
+  stopTracking();
+  tcan.width = TRACK_W; tcan.height = Math.round(view.height * TRACK_W / view.width);
+  ws = new WebSocket(`wss://${location.host}/ws/track`);
+  ws.onopen = async () => {
+    lastOk = performance.now(); rateT0 = lastOk; nReplies = 0; inFlight = 0; sentAt = [];
+    const [S] = trackScale();
+    // Tell the server where the map is in the keyframe (track px), so it only uses features
+    // on and around the map (not people, feet or loose objects).
+    ws.send(JSON.stringify({ type: "keyframe", H_map2key: mul3(S, Hguide) }));
+    ws.send(await grab("K"));
+  };
+  ws.onmessage = ev => {
+    const j = JSON.parse(ev.data);
+    if (j.type === "track") {
+      nReplies++; lastInliers = j.inliers; inFlight = Math.max(0, inFlight - 1);
+      lastSrvMs = j.ms || 0; if (sentAt.length) lastRtt = performance.now() - sentAt.shift();
+      if (j.ok) {
+        // Raw H_t (map -> img now) = S^-1 · H_key2cur (track px) · S · H_guide, then smoothed.
+        const [S, Si] = trackScale();
+        if (updateSmoothedH(mul3(Si, mul3(j.H, mul3(S, Hguide))))) lastOk = performance.now();
+      }
+    } else if (j.type === "keyframe" && j.keypoints < 100) {
+      banner.textContent = `Few features in this view (${j.keypoints}) — tracking may be weak.`;
+    }
+    pump();        // refill: at most IN_FLIGHT frames waiting, latest frame wins, no queue
+  };
+  ws.onclose = () => { statusEl.textContent = "tracking: disconnected"; };
+}
+function stopTracking() { if (ws) { ws.onclose = null; ws.close(); ws = null; } statusEl.textContent = ""; }
+
+// ------------------------------------------------------------------------------------------
+// Touch: gestures on the guide (guide mode), taps (calib / point mode)
+// ------------------------------------------------------------------------------------------
+const pointers = new Map();     // pointerId -> [clientX, clientY]
+let gestureStart = null;        // {guide, pts} at the start of a gesture
+
+function gestureSnapshot() {
+  gestureStart = { guide: { ...guide }, pts: [...pointers.values()].map(p => [...p]) };
+}
+view.addEventListener("pointerdown", ev => {
+  const [x, y] = clientToImg(ev.clientX, ev.clientY);
+  if (mode === "guide") {
+    pointers.set(ev.pointerId, [ev.clientX, ev.clientY]); gestureSnapshot();
+  } else if (mode === "calib" && lmIndex < G.landmarks.length) {
+    taps.push({ id: G.landmarks[lmIndex].id, x, y }); lmIndex++; calibUI();
+  } else if (mode === "point") {
+    tapPoint = [x, y]; tapUntil = performance.now() + 2000;
+  }
+});
+view.addEventListener("pointermove", ev => {
+  if (mode !== "guide" || !pointers.has(ev.pointerId)) return;
+  pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  const pts = [...pointers.values()], g0 = gestureStart.guide, p0 = gestureStart.pts;
+  const k = 1 / screenScale();                       // screen px -> img px
+  if (pts.length === 1 && p0.length === 1) {         // drag
+    guide = { ...g0, dx: g0.dx + (pts[0][0] - p0[0][0]) * k, dy: g0.dy + (pts[0][1] - p0[0][1]) * k };
+  } else if (pts.length >= 2 && p0.length >= 2) {    // pinch: scale + rotate + move midpoint
+    const d = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const m0 = mid(p0[0], p0[1]), m1 = mid(pts[0], pts[1]);
+    guide = { s: g0.s * d(pts[0], pts[1]) / d(p0[0], p0[1]),
+              rot: g0.rot + ang(pts[0], pts[1]) - ang(p0[0], p0[1]),
+              dx: g0.dx + (m1[0] - m0[0]) * k, dy: g0.dy + (m1[1] - m0[1]) * k };
+  }
+});
+const endPointer = ev => { if (pointers.delete(ev.pointerId)) gestureSnapshot(); };
+view.addEventListener("pointerup", endPointer);
+view.addEventListener("pointercancel", endPointer);
+
+// ------------------------------------------------------------------------------------------
+// Hidden: landmark calibration (iteration 1), kept for later experiments
+// ------------------------------------------------------------------------------------------
+function startCalib() {
+  ctx.drawImage(video, 0, 0, view.width, view.height);
+  frozen = ctx.getImageData(0, 0, view.width, view.height);
+  taps = []; lmIndex = 0; setMode("calib");
+}
+function calibUI() {
+  const done = lmIndex >= G.landmarks.length;
+  banner.textContent = done ? `All landmarks done (${taps.length} tapped). Send it.`
+    : `Tap ${lmIndex + 1}/${G.landmarks.length}: ${G.landmarks[lmIndex].name}`;
+  buttons([["Undo", () => { lmIndex = Math.max(0, lmIndex - 1); taps = taps.filter(t => t.id !== G.landmarks[lmIndex].id); calibUI(); }, { secondary: true, disabled: lmIndex === 0 }],
+           ["Skip", () => { if (!done) { lmIndex++; calibUI(); } }, { secondary: true, disabled: done }],
+           ["Send", sendCalib, { disabled: taps.length < 4 }],
+           ["Cancel", () => setMode("guide"), { secondary: true }]]);
+  drawMini();
+}
+async function sendCalib() {
+  const c = document.createElement("canvas"); c.width = view.width; c.height = view.height;
+  c.getContext("2d").putImageData(frozen, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+  const fd = new FormData(); fd.append("image", blob, "frame.jpg"); fd.append("taps", JSON.stringify(taps));
+  const res = await fetch("/api/calibration", { method: "POST", body: fd });
+  const j = await res.json();
+  if (!res.ok) { banner.textContent = "Calibration failed: " + (j.detail || res.status); return; }
+  H = j.H_map2img; Hinv = inv3(H); setMode("point");   // static: no tracking in this mode
+}
+window.startCalib = startCalib;   // reachable from the JS console for experiments
+
+// ------------------------------------------------------------------------------------------
+// Photos
+// ------------------------------------------------------------------------------------------
+async function loadApi() {
+  try {
+    const [vegs, users] = await Promise.all([
+      fetch(API + "/vegueries").then(r => r.json()), fetch(API + "/users?limit=200").then(r => r.json())]);
+    vegs.forEach(v => { vegIds[norm(v.name)] = v.id; });
+    let me = QS.get("user");
+    if (!me) { try { me = JSON.parse(localStorage.getItem("user")); } catch {} }
+    const u = users.find(u => u.id === me || norm(u.name) === norm(me));
+    meId = u ? u.id : null;
+    if (me && !u) console.warn("user not found in the API:", me);
+  } catch (e) { console.warn("API unreachable", API, e); }
+}
+/** Photos of a vegueria (fetched once), split into mine / others, as decoded Image objects. */
+function ensurePhotos(vegName) {
+  const id = vegIds[norm(vegName)];
+  if (!id) return null;
+  if (photos[id]) return photos[id] === "loading" ? null : photos[id];
+  photos[id] = "loading";
+  fetch(`${API}/vegueries/${id}/images?include_data=true&limit=200`).then(r => r.json()).then(list => {
+    const out = { mine: [], others: [] };
+    for (const it of list) {
+      const im = new Image(); im.src = "data:image/jpeg;base64," + it.data_base64;
+      (it.user_id === meId ? out.mine : out.others).push(im);
+    }
+    photos[id] = out;
+  }).catch(e => { console.warn("photos", e); delete photos[id]; });
+  return null;
+}
+/** A photo as a square (cover crop) with a hard white frame, centred on (cx, cy), img px. */
+function drawPhoto(im, cx, cy, size) {
+  if (!im.complete || !im.naturalWidth) return;
+  const m = Math.min(im.naturalWidth, im.naturalHeight);
+  ctx.drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m,
+                cx - size / 2, cy - size / 2, size, size);
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(2, size / 24);
+  ctx.strokeRect(cx - size / 2, cy - size / 2, size, size);
+}
+/** Mine: fixed column on the left. Others: orbit the fingertip p (img px), if any. */
+function drawPhotos(vegName, p, now) {
+  const set = ensurePhotos(vegName);
+  if (!set) return;
+  const W = view.width, H0 = view.height, unit = Math.min(W, H0);
+  const big = unit / 5;
+  set.mine.slice(0, MINE_MAX).forEach((im, i) => drawPhoto(im, big * 0.7, H0 * 0.15 + big * 0.6 + i * big * 1.1, big));
+  if (!p) return;
+  const others = set.others.slice(0, ORBIT_MAX), n = others.length, r = unit / 5, size = unit / 8;
+  others.forEach((im, i) => {
+    const a = now / 2500 + i * 2 * Math.PI / n;
+    drawPhoto(im, p[0] + r * Math.cos(a), p[1] + r * Math.sin(a), size);
+  });
+}
+
+// ------------------------------------------------------------------------------------------
+// Main loop
+// ------------------------------------------------------------------------------------------
+function loop() {
+  if (mode === "calib") {
+    ctx.putImageData(frozen, 0, 0);
+    for (const t of taps) { ctx.beginPath(); ctx.arc(t.x, t.y, view.width / 120, 0, 7); ctx.fillStyle = "#06f"; ctx.fill(); }
+  } else {
+    ctx.drawImage(video, 0, 0, view.width, view.height);
+  }
+  if (mode === "guide") drawMap(guideH(), 0.6);
+  if (mode === "point") pointStep();
+  requestAnimationFrame(loop);
+}
+
+/** One step of POINT mode: tracking status, fingertip -> map -> vegueria, stability. */
+function pointStep() {
+  const now = performance.now();
+  const lost = ws && now - lastOk > LOST_MS;
+  if (debug) drawMap(H, lost ? 0.25 : 0.5);          // map overlay only in Debug after Align
+  if (ws) {
+    if (now - rateT0 > 1000) { trackFps = nReplies * 1000 / (now - rateT0); nReplies = 0; rateT0 = now; }
+    statusEl.textContent = debug ? `tracking ${trackFps.toFixed(1)} fps · ${lastInliers} inliers · server ${lastSrvMs.toFixed(0)} ms · round trip ${lastRtt.toFixed(0)} ms` + (lost ? " · LOST" : "") : "";
+    if (lost) banner.textContent = "Lost — point the camera back at the map, or Re-align.";
+    else if (banner.textContent.startsWith("Lost")) banner.textContent = "Point at a vegueria with your finger (or tap the screen).";
+  }
+  let fingerImg = null;
+  if (hands && video.readyState >= 2) {
+    const r = hands.detectForVideo(video, now);
+    if (r.landmarks && r.landmarks.length) {
+      const tip = r.landmarks[0][8];                          // index fingertip, normalised
+      fingerImg = [tip.x * view.width, tip.y * view.height];  // img px
+    }
+  }
+  const p = now < tapUntil ? tapPoint : fingerImg;
+  let hit = null;
+  if (p) {
+    const [xm, ym] = apply(Hinv, p[0], p[1]);                 // img px -> map px
+    hit = lookup(xm, ym);
+    ctx.beginPath(); ctx.arc(p[0], p[1], view.width / 80, 0, 7);
+    ctx.fillStyle = "#ffeb3b"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
+  }
+  // Stability: show a name only after STABLE_FRAMES identical lookups in a row.
+  history.push(hit ? hit.veg : "-"); if (history.length > STABLE_FRAMES) history.shift();
+  if (history.length === STABLE_FRAMES && history.every(h => h === history[0])) {
+    shown = hit; nameEl.innerHTML = hit ? `${hit.veg}<span id="sub">${hit.com}</span>` : "";
+  }
+  if (shown && debug) {
+    const v = G.vegueries.find(v => v.name === shown.veg);
+    if (v) strokeRings(v.rings, H, "#ffeb3b", view.width / 250, "rgba(255,235,59,0.25)");
+  }
+  if (p) { lastP = p; lastPAt = now; }
+  if (shown) drawPhotos(shown.veg, p || (now - lastPAt < ORBIT_KEEP_MS ? lastP : null), now);
+}
+
+// ------------------------------------------------------------------------------------------
+// Start-up: geometry, camera, hand model (the model is optional: tapping also works)
+// ------------------------------------------------------------------------------------------
+async function loadHands() {
+  const { HandLandmarker, FilesetResolver } =
+    await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`);
+  const fs = await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`);
+  for (const delegate of ["GPU", "CPU"]) {
+    try {
+      return await HandLandmarker.createFromOptions(fs, {
+        baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: "VIDEO", numHands: 1 });
+    } catch (e) { console.warn("hand model", delegate, e); }
+  }
+  throw new Error("hand model failed");
+}
+
+async function main() {
+  try {
+    const r = await fetch("/assets/map_geometry.json");
+    if (!r.ok) throw new Error(r.status);
+    G = await r.json();
+  } catch (e) { banner.textContent = "Cannot load /assets/map_geometry.json (" + e.message + ")"; return; }
+  if (!navigator.mediaDevices) {
+    banner.textContent = "No camera API: this page needs HTTPS (or localhost). Now on " + location.protocol; return;
+  }
+  loadApi();
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  } catch (e) {
+    banner.textContent = "Camera error: " + e.message + " (needs HTTPS and permission)"; return;
+  }
+  await video.play();
+  view.width = video.videoWidth; view.height = video.videoHeight;   // canvas = img px
+  setMode("guide");
+  loop();
+  loadHands().then(h => { hands = h; if (mode === "point") banner.textContent = "Point at a vegueria with your finger (or tap the screen)."; })
+             .catch(e => { banner.textContent = "Hand model failed (" + e.message + "). Tap to test."; });
+}
+main();
+</script>
+</body>
+</html>
