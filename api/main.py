@@ -1066,6 +1066,8 @@ class EnrucPhotoIn(BaseModel):
     data_base64: str = Field(min_length=8, max_length=MAX_PHOTO_B64)   # JPEG, no data: prefix
     lat: Optional[float] = Field(None, ge=-90, le=90)
     lon: Optional[float] = Field(None, ge=-180, le=180)
+    vegueria: Optional[str] = None      # where the figurine stands on the map: the photo's place
+    figura: Optional[Figura] = None     # that figurine: what the photo is about
 
 
 @app.post("/assistant/enruc/photo", tags=["enruc"])
@@ -1073,7 +1075,8 @@ def enruc_photo(body: EnrucPhotoIn):
     """
     The family took a photo: store it (feeds the `foto` need) and Enruc thanks them.
     Privacy (USERXP.md §12): only the vegueria is kept, and private=True keeps the photo out of
-    other children's galleries. No location, or outside Catalonia: stored without a vegueria.
+    other children's galleries. The place is the vegueria where the figurine stands (saved with
+    the figurine); else it comes from lat/lon; with neither it is stored without a vegueria.
     """
     u = resolve_user(body.user)
     if not u:
@@ -1084,17 +1087,23 @@ def enruc_photo(body: EnrucPhotoIn):
         raw = b""
     if not raw.startswith(b"\xff\xd8\xff"):
         raise HTTPException(422, "data_base64 must be a JPEG")
-    found = find_vegueria_by_point(body.lat, body.lon) if None not in (body.lat, body.lon) else None
-    veg = found["vegueria"] if found else None
+    if body.vegueria:
+        veg = resolve_vegueria(body.vegueria)
+        if not veg:
+            raise HTTPException(404, f"vegueria {body.vegueria!r} not found")
+    else:
+        found = find_vegueria_by_point(body.lat, body.lon) if None not in (body.lat, body.lon) else None
+        veg = must_exist("vegueries", found["vegueria"]["id"]) if found else None
     doc = enruc_doc(u["_id"])
-    res = db.images.insert_one({"user_id": u["_id"], "vegueria_id": oid(veg["id"]) if veg else None,
+    res = db.images.insert_one({"user_id": u["_id"], "vegueria_id": veg["_id"] if veg else None, "figura": body.figura,
                                 "data_base64": body.data_base64, "private": True, "created_at": now()})
     line = enruc.pick_line(enruc.PHOTO_PLACE if veg else enruc.PHOTO_NO_PLACE, key=str(res.inserted_id))
     say = enruc.fmt(line, veg["name"]) if veg else line
     enruc_log({"call": "photo", "user": str(u["_id"]), "vegueria": veg["name"] if veg else None,
+               "figura": body.figura,
                "bytes": len(raw)})
     return {"kind": "photo", "say": say, "vegueria": veg["name"] if veg else None,
-            "voice": enruc.VOICE, "state": enruc_state(doc)}
+            "figura": body.figura, "voice": enruc.VOICE, "state": enruc_state(doc)}
 
 
 class EnrucIdleIn(BaseModel):

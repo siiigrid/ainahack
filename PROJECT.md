@@ -267,12 +267,15 @@ per need with a bar showing how full he is.
 - The 📷 need is on by default; `ENRUC_NEEDS=historia,joc` turns it off.
 
 **Photo button.** Tap 📷 → pick a photo already on the phone → it is shrunk there to 1280 px (which
-drops its EXIF, GPS included) → `POST /assistant/enruc/photo`. It feeds the `foto` need. The page
-sends no location: where the phone is now says nothing about where the photo was taken.
+drops its EXIF, GPS included) → `POST /assistant/enruc/photo`. It feeds the `foto` need. The
+photo's place is the vegueria where the figurine stands, and the figurine its theme: both are saved
+with it (`images.vegueria_id`, `images.figura`), so it shows on the map there. With no figurine on
+the map (or in the last minute) he asks for one first. The phone's location is never used: where the
+phone is now says nothing about where the photo was taken.
 Family photos are `private`:
 `GET /vegueries/{id}/images` returns them only for their own `user_id`. This hides them from the
 app, it is not access control: the API has no login. Nothing checks what is in the photo, it gives
-no XP, and it is not a conquest yet (§4 needs the figurine).
+no XP, and it is not a conquest.
 
 Next slices (`USERXP.md`), each on its own: accessories (§5); regression with a conquest floor
 (§3); conquest per cell with `figura` and celebration (§4); trip hints from the curated sites (§7).

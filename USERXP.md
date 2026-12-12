@@ -126,7 +126,7 @@ stateDiagram-v2
 | **Reacting** | An answer is tapped | Right: *"Iii-haaa!"*. Wrong or don't know: encouragement. **Always** the right answer, highlighted | Listen | He finishes | ✅ |
 | **Evolving** | XP reaches a new phase, after a story (before the question) or after an answer (after the reaction) | Flash, new look, *"Estic creixent! Ara sóc un Ruc gegant!"* | Watch | He finishes, then the loop continues | ✅ |
 | **Dozing** | 3 remarks in a row ignored, or a question ignored for 90 s (it stays open) | 💤, silent | Tap him, answer, or place a figurine: he wakes at once | The child acts | ✅ |
-| **Receiving a photo** | The family taps 📷 and uploads a photo they already have | He looks at it, hops and thanks them | Wait, or place a figurine | He finishes | ✅ |
+| **Receiving a photo** | A figurine is on the map and the family taps 📷 and uploads a photo they already have. It is saved at that vegueria (no figurine: he asks for one first) | He looks at it, hops and thanks them | Wait, or place a figurine | He finishes | ✅ |
 | **Listening / thinking** | The child talks to him (§8, later) | Visible sign that he is listening, then preparing a reply | Talk | He answers | 🔜 names reserved in the app |
 | **Hinting a trip** | After the reaction, if the cell is not conquered | *"Vine a veure'm a Solsona!"* (§2, §7) | Pick another figurine, or plan the trip | He finishes | 🔜 |
 | **Celebrating** | A cell is conquered; bigger if the vegueria is complete | Party, then accessory + easter egg + badge (§4, §5) | Watch | He finishes | 🔜 |

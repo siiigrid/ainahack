@@ -397,4 +397,10 @@ def test_photo_feeds_him_and_stays_private(api, monkeypatch):
         r = send(**kw)
         assert r.status_code == 200 and r.json()["vegueria"] is None and "{" not in r.json()["say"]
     assert len(c.get(f"/users/{img['user_id']}/images").json()) == 3
+    # The figurine on the map gives the place and the theme, and wins over any coordinates.
+    r = send(vegueria="Penedès", figura="gegant", lat=41.3, lon=1.2).json()
+    assert (r["vegueria"], r["figura"]) == ("Penedès", "gegant") and "al Penedès" in r["say"]
+    img = d.images.find_one({"figura": "gegant"})
+    assert img["vegueria_id"] == d.vegueries.find_one({"name": "Penedès"})["_id"]
+    assert send(vegueria="Atlàntida").status_code == 404 and send(figura="drac").status_code == 422
     assert send(data_base64="bm90IGEganBlZw==").status_code == 422 and send(user="Ningú").status_code == 404

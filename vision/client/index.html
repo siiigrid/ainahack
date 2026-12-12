@@ -46,8 +46,8 @@
              States (USERXP.md §3.1): he does ONE thing at a time, enrucAct = waiting / greeting /
              announcing / telling / asking / reacting / evolving / dozing. Only enrucTo() changes it.
              Display/audio only: never touches the /ws/events contract.
-  7. PHOTO:   tap 📷 -> pick a photo from the phone -> /enruc/photo feeds his `foto` need. No
-             location is sent or stored, and other children never see it.
+  7. PHOTO:   tap 📷 -> pick a photo from the phone -> /enruc/photo feeds his `foto` need.
+             It is saved under the vegueria + figurine now on the map; other children never see it.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
   Frames: "img"   = pixels of the camera video (the canvas has the same size);
@@ -254,6 +254,7 @@ let hands = null;               // MediaPipe HandLandmarker (null until loaded)
 let tapPoint = null, tapUntil = 0;  // debug: screen tap acts as a fingertip for 2 s
 let history = [];               // recent lookups, for stability
 let shown = null;               // currently displayed {veg, com}
+let lastPlaced = null;          // last stable {veg, fig, at}: the place of a photo (see photoBtn)
 let shownFig = null;            // figurine of the shown pair (casteller | gegant | llibre)
 // Tracking state
 let ws = null;
@@ -1259,6 +1260,7 @@ function showStable(hit, fig, p, now) {
     // Enruc reacts to a new (figurine, vegueria) pair; the plain stories only to a new vegueria.
     if (hit && (!shown || shown.veg !== hit.veg || (ENRUC && shownFig !== fig))) onVegueriaChange(hit.veg, fig);
     shown = hit; shownFig = hit ? fig : null;
+    if (hit) lastPlaced = { veg: hit.veg, fig, at: now };
     nameEl.innerHTML = hit ? `${FIGURES[fig] ? FIGURES[fig].label + " · " : ""}${hit.veg}<span id="sub">${hit.com}</span>` : "";
   }
   if (shown && debug) {
@@ -1333,8 +1335,9 @@ async function main() {
 
 // ------------------------------------------------------------------------------------------
 // Photo for Enruc: tap 📷 -> pick a photo the family already has -> it is shrunk here (which also
-// drops its EXIF data, GPS included) -> POST /enruc/photo. No location is sent: where the phone is
-// now says nothing about where an old photo was taken.
+// drops its EXIF data, GPS included) -> POST /enruc/photo with the figurine on the map: the vegueria
+// where it stands is the photo's place, the figurine its theme. No figurine -> he asks for one.
+// The phone's location is never used: it says nothing about where an old photo was taken.
 // ------------------------------------------------------------------------------------------
 const photoBtn = document.getElementById("photo"), photoFile = document.getElementById("photofile");
 const PHOTO_MAX_PX = 1280;
@@ -1354,10 +1357,19 @@ function photoBegin() {
 }
 const photoEnd = () => { if (typeof enrucTo === "function") enrucTo("waiting"); };
 
+const PHOTO_PLACE_MS = 60000;     // tapping shakes the phone and can lose the map: keep the last place
+let photoPlace = null;            // {vegueria, figura} of the photo being picked
 photoBtn.addEventListener("click", async () => {
-  if (meId) { photoFile.value = ""; photoFile.click(); return; }   // the picker must open inside the tap
+  // Read the place now: while the picker is open the map isn't tracked.
+  const at = lastPlaced && performance.now() - lastPlaced.at < PHOTO_PLACE_MS ? lastPlaced : null;
+  if (meId && at) {
+    photoPlace = { vegueria: at.veg, figura: at.fig };
+    photoFile.value = ""; photoFile.click();      // must happen inside the tap, before any await
+    return;
+  }
   photoBegin();
-  if (await photoSay("Entra amb el teu nom i em podràs ensenyar fotos!")) photoEnd();
+  if (await photoSay(meId ? "Primer posa una figura al mapa, al lloc de la foto. Després me l'ensenyes!"
+                          : "Entra amb el teu nom i em podràs ensenyar fotos!")) photoEnd();
 });
 
 /** File -> base64 JPEG (no data: prefix), longest side <= PHOTO_MAX_PX, EXIF dropped. */
@@ -1391,7 +1403,7 @@ photoFile.addEventListener("change", async () => {
   const seq = narrSeq;
   let say = "Ui, no he pogut veure la foto. Ho tornem a provar?", j = null;
   try {
-    j = await enrucPost("photo", { user: meId, data_base64: await photoShrink(file) });
+    j = await enrucPost("photo", { user: meId, data_base64: await photoShrink(file), ...photoPlace });
     say = j.say;
     if (j.vegueria) delete photos[vegIds[norm(j.vegueria)]];   // show it on the map next time
   } catch (e) { console.warn("enruc photo", e); }
