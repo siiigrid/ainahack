@@ -35,7 +35,7 @@ def get_access_token(username, password):
     return access_token
 
 # Ask for password without displaying it
-password = "A8L$iSZBP2lv$3wegbMzCk#bvbcq79md" # getpass.getpass("API password: ")
+password = getpass.getpass("API password: ")
 
 # Authenticate
 access_token = get_access_token(USERNAME, password)
