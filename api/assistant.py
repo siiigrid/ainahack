@@ -147,6 +147,63 @@ TROUBLE_MESSAGES = {
 CLARIFY_MESSAGE = ("No t'he entès del tot. Pots dir: vull afegir una foto, vull veure les meves "
                    "dades, tinc un problema, o fer-me una pregunta sobre castellers, gegants o històries.")
 ADD_IMAGE_MESSAGE = "Molt bé! Fes la foto i la guardarem a la teva col·lecció."
+
+# --------------------------------------------------------------------------- #
+# Safety: a child says they are in danger, or sad about something serious.
+#
+# Checked BEFORE any intent rule or model, on purpose with plain patterns and fixed words: no LLM
+# may improvise here, and it works offline. Added 2026-12-12, after "la meva vida corre perill"
+# was answered with "vull afegir una foto...". When in doubt it errs towards this reply, but the
+# game's own talk (a dragon, a fall, "m'ha tocat el gegant") must not trigger it.
+# It is a keyword list: it WILL miss other wordings. Add them here and in tests/test_safety.py.
+# 116 111 = Infancia Respon (Generalitat, free, 24 h); 112 = emergencies.
+# --------------------------------------------------------------------------- #
+SAFE_MESSAGES = {
+    "danger": ("Gràcies per explicar-m'ho. Això és important, i no és culpa teva. Jo només sóc un ruc "
+               "i no et puc ajudar sol. Busca ara mateix un adult de confiança i explica-li. "
+               "Si hi ha perill, truca al 112. I al 116 111 t'escolten de dia i de nit, i és gratis."),
+    "worry": ("Gràcies per explicar-m'ho. Em sap greu que ho estiguis passant, i no és culpa teva. "
+              "Explica-ho a un adult de confiança, de casa o de l'escola. "
+              "I si vols parlar amb algú, al 116 111 t'escolten de dia i de nit, i és gratis."),
+}
+_FAMILY = r"(?:pares?|mares?|mama|papa|padrastre|madrastra|avis?|avia|german?a?|germans|oncle|tieta|padre|madre|padres)"
+_HIT = r"(?:peg(?:a|ar|at|uen|ant|ava|aven|ado|an)|colpeg\w+|maltract\w+|maltrat\w+|amenac\w+|amenaz\w+|violat|violar)"
+_AUX = r"(?:(?:ha|han|va|van|vol|volen|esta|estan|quiere|sempre|siempre) ){0,2}"
+# Patterns run on norm(text): lowercase, no accents, apostrophes are spaces ("m'ha" -> "m ha").
+SAFE_PATTERNS = {
+    "danger": [
+        r"\b(?:meva|mi) vida\b.*\b(?:perill|peligro)", r"\b(?:estic|estem|soc|estoy) en (?:perill|peligro)", r"\bcorr(?:o|em) perill",
+        rf"\b(?:em|ens|m|me|nos) {_AUX}{_HIT}\b",
+        rf"\b{_HIT} (?:a )?(?:la |el |als |els )?(?:meva |meu |meus |mi )?{_FAMILY}\b",
+        r"\b(?:em|m|me|ens) (?:ha |han |va |van )?(?:fet|fa|fan|fer|hace|hecho) (?:molt )?(?:mal|dano)\b(?! (?:el|la|els|les|aqui|un|una)\b)",
+        r"\b(?:vull|voldria|quiero) morir", r"\bno (?:vull|quiero) (?:viure|vivir)", r"\bsuicid", r"\bmatar me\b|\bem (?:matare|vull matar)",
+        r"\b(?:em|me) (?:vol|volen|quiere) matar", r"\bfer me mal\b|\bhacerme dano\b",
+        r"\babus(?:a|en|at|ar|os|ado) (?:de|sexual)", r"\btocaments", r"\b(?:em|m ha|m han|me) (?:toca|toquen|tocat) (?:les parts|el cul|on no)",
+        r"\btinc por (?:de |del |d )(?:tornar a casa|anar a casa|la meva|el meu|meu|un home|" + _FAMILY + r")",
+        r"\bm (?:han|ha) tancat", r"\bm he perdut\b(?! (?:la|el|l) (?:historia|pregunta))", r"\bno trobo (?:els|la|el|a la|al) (?:meus|meva|meu)? ?" + _FAMILY,
+        r"\bestic sola? a casa", r"\b(?:socors|auxili|socorro)\b", r"\bhi ha foc a (?:casa|la cuina)",
+    ],
+    "worry": [
+        r"\bdivorci", rf"\b{_FAMILY}\b.*\bsepar(?:en|at|ats|ant|ar|aran|ado|ados|an)\b",
+        rf"\b(?:meus|meu|meva|mis|mi) {_FAMILY}\b.*\b(?:barall\w+|discut\w+|crid(?:a|en)|malalta?|hospital|morta?|morir|mori|marxa\w*|plora)\b",
+        r"\bs ha (?:mort|morta?) (?:el|la|els|les) (?:meu|meva|meus|meves)",
+        r"\b(?:estic|estoy|em sento|me siento) (?:molt |muy )?(?:trista?|triste|sola?|malament|fatal|mal|espantada|espantat)\b",
+        r"\b(?:estic plorant|paro de plorar|ganes de plorar)",
+        r"\btinc (?:molta |tanta )?por\b(?!.*(?:castell|gegant|drac|diable|fantasm|bruix|pregunta|historia|capgros))",
+        r"\b(?:riuen|riu|burlen|burla) de mi\b", r"\bm insult", r"\bbull?ying", r"\bassetj",
+        r"\bningu (?:no )?(?:m|em|me|vol) ?(?:estima|vol|jugar|fa cas)", r"\bno tinc (?:cap )?amics?\b|\bno tinc cap amiga",
+        r"\bem fa mal\b", r"\bpass(?:o|em) gana\b",
+    ],
+}
+_SAFE_RE = {level: re.compile("|".join(f"(?:{p})" for p in ps)) for level, ps in SAFE_PATTERNS.items()}
+
+
+def safety(text: str) -> Optional[str]:
+    """"danger" | "worry" if the child tells something serious, else None. Danger wins."""
+    t = norm(text)
+    return next((level for level in ("danger", "worry") if _SAFE_RE[level].search(t)), None)
+
+
 NO_INFO_MESSAGE = "Encara no tinc informació sobre això. Prova de preguntar per castellers, gegants o històries."
 
 

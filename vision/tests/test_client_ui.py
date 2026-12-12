@@ -491,7 +491,7 @@ def test_talking_to_him_never_strands_the_round():
     assert ask.index("askThen = ") < ask.index("stopStory()"), "stopping the round clears his quiz"
     assert 'tripStage === "sending") { micNow("busy", 4000); return; }' in ask, "a photo being checked is not dropped"
     state = re.search(r"state: s => \{(.*?)\n    \},", HTML, re.S).group(1)
-    assert "missionReady(tripMission, askSeq)" in state
+    assert "missionReady(tripMission, askSeq, askSafe)" in state
 
 
 def test_the_mic_always_says_what_it_is_doing():

@@ -1683,7 +1683,7 @@ async function missionOpen(v, m) {
  * The mission's ready card: what to photograph, and the green button that opens the photo picker.
  * Reached when the story ends, or after Enruc answers a child who interrupted it (askSetup).
  */
-function missionReady(m, seq) {
+function missionReady(m, seq, quiet = false) {
   tripStage = "ready"; taleCtrl.hidden = true; enrucTo("waiting");
   document.getElementById("tale-ready-q").textContent = "Preparat per pujar la foto?";
   const hint = document.getElementById("tale-hint");
@@ -1691,6 +1691,7 @@ function missionReady(m, seq) {
   missionGo(m.done ? "Canvia la foto" : "Puja la foto");
   taleReadyEl.hidden = false;
   taleReadyEl.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+  if (quiet) return;                        // what he just said matters more: leave it on screen
   const line = "Preparat per pujar la foto? " + m.hint;
   enrucSay(esc(line)); enrucSpeak(line, seq);
 }
@@ -3280,6 +3281,7 @@ function micNow(s, keepMs = 0) {
 }
 let askSeq = 0;                        // narrSeq when the turn started: if it moves, abandon it
 let asker = null;
+let askSafe = false;                   // he just answered something serious (action "safe")
 let askThen = null;                    // his own quiz, to ask (again) once the child is answered
 const askMod = ASK ? import("/client/ask.js").catch(e => { console.warn("ask.js", e); return null; })
                    : Promise.resolve(null);
@@ -3312,7 +3314,7 @@ async function askSetup() {
         askThen = null; enrucQuizWaiting = null;
         micBtn.classList.remove("pulse");
         if (pending) enrucAskQuiz(pending, askSeq);
-        else if (tripMission && tripStage === "story") missionReady(tripMission, askSeq);
+        else if (tripMission && tripStage === "story") missionReady(tripMission, askSeq, askSafe);
         else enrucTo("waiting");
       }
     },
@@ -3327,6 +3329,9 @@ async function askSetup() {
     alive: () => askSeq === narrSeq,
     action: (a, j) => {
       if (a === "add_image") hint("photo");    // the photo button is next
+      // The child told him something serious: his words stay up, with no quiz, photos or game
+      // line jumping in after them.
+      if (a === "safe") { askSafe = true; askThen = null; enrucQuizWaiting = null; taleOutroDone = true; }
       if (mic && !j.transcript) micNow("unheard", 6000);   // Whisper made out no words
     },
   });
@@ -3338,6 +3343,7 @@ async function askEnruc(wav, seg) {
   const a = asker || await askSetup();
   if (!a || !meId) { micNow("fail", 6000); return; }   // no module or no kid
   if (tripMission && tripStage === "sending") { micNow("busy", 4000); return; }   // a photo is being checked: don't drop it
+  askSafe = false;
   // Keep his quiz before the round is stopped: the ready card gives up then and clears enrucQuizWaiting.
   askThen = enrucQuizWaiting || (enrucQuiz ? enrucQuizAsked : null);
   enrucActive();                       // he is awake: the kid just talked to him
