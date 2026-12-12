@@ -121,26 +121,28 @@ revisa una persona. La IA no és la font de veritat cultural.
 ### Seqüència (~3 min; cada línia és una presa)
 1. **Portada** → tocar. **Tutorial**: l'Enruc es presenta en veu alta; passar 2–3 targetes.
 2. **Qui juga?** → triar el nen. **Home**: l'Enruc saluda pel nom; es veuen el nivell i el que necessita.
-3. **Juguem! → Històries**: apuntar el mòbil al mapa. *"Apunta el mòbil al mapa"* → el troba sol,
+3. **Pregunta a l'Enruc** → Preguntar a l'enruc, **sóc de Girona, com es diu el Gegant d'allà**.
+4. **Pregunta a l'Enruc** → Preguntar a l'enruc, **Quins castellers hi han a tarragona?**".
+5. **Juguem! → Històries**: apuntar el mòbil al mapa. *"Apunta el mòbil al mapa"* → el troba sol,
    sense tocar res.
-4. **Posar el gegant** a una vegueria → *"Gegant · Penedès"* → l'Enruc l'anuncia → **Som-hi!**
-5. **Història**: text a la pantalla i la veu de l'Enruc.
-6. *"Tens algun dubte?"* → el nen **pregunta en veu alta** (p. ex. *"Com es diuen els gegants?"*)
+6. **Posar el gegant** a una vegueria → *"Gegant · Penedès"* → l'Enruc l'anuncia → **Som-hi!**
+7. **Història**: text a la pantalla i la veu de l'Enruc.
+8. *"Tens algun dubte?"* → el nen **pregunta en veu alta** (p. ex. *"Com es diuen els gegants?"*)
    → es veu la transcripció i l'Enruc respon.
-7. **La pregunta de l'Enruc** → resposta correcta → confeti, fotos d'arxiu del lloc.
-8. **Una altra figura**: posar el casteller i el llibre alhora → *"Posa només una figura"*;
+9. **La pregunta de l'Enruc** → resposta correcta → confeti, fotos d'arxiu del lloc.
+10. **Una altra figura**: posar el casteller i el llibre alhora → *"Posa només una figura"*;
    treure'n una → torna a funcionar.
-9. **Casa → Viatges**: el mapa de Catalunya pintat per etapes. Tocar **Barcelona** → la 3a missió
+11. **Casa → Viatges**: el mapa de Catalunya pintat per etapes. Tocar **Barcelona** → la 3a missió
    → **Puja la foto** (trieu de la galeria una foto real del lloc, preparada abans: el model
    rebutja fotos d'una pantalla, i és millor que no ho faci en directe) →
    *"Comprovant la foto…"* → acceptada → **conquesta**: confeti, la regió es torna or.
-10. Amb aquests +100 XP l'**Enruc evoluciona** (si no arriba, un toc a `+50 gegants` del panell dev).
-11. **El pas del temps**: panell dev → `+1 dia` unes quantes vegades → l'Enruc es posa **trist**
+12. Amb aquests +100 XP l'**Enruc evoluciona** (si no arriba, un toc a `+50 gegants` del panell dev).
+13. **El pas del temps**: panell dev → `+1 dia` unes quantes vegades → l'Enruc es posa **trist**
     → jugar una història → torna a estar content.
-12. **Un insult** en veu alta (p. ex. *"ets molt tonto"* o *"ets pesat"*) → l'Enruc es posa trist i s'adorm.
+14. **Un insult** en veu alta (p. ex. *"ets molt tonto"* o *"ets pesat"*) → l'Enruc es posa trist i s'adorm.
     Un toc el desperta.
-13. **Web app** `/app/` → **Pregunta a l'Enruc** des de la pantalla d'inici.
-14. (Opcional) **Panell d'adults** (mantenir premut *Com es juga* 1 s) → mode **dit**: assenyalar
+15. **Web app** `/app/` → **Pregunta a l'Enruc** des de la pantalla d'inici.
+16. (Opcional) **Panell d'adults** (mantenir premut *Com es juga* 1 s) → mode **dit**: assenyalar
     una vegueria amb el dit en lloc de posar-hi una figura.
 
 Si el mapa no es troba en 6 s, surt l'encaix manual (mapa vermell + **Encaixa!**): no talleu la
