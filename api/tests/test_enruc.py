@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from bson import ObjectId
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
@@ -233,7 +234,22 @@ def test_home_loop_story_question_answer(api):
     assert r["quiz"]["key"] != pending["key"]
     ans = d.enruc.find_one({})["pending"]["quiz"]["answer"]
     r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": (ans + 1) % 3}).json()
-    assert r["kind"] == "wrong" and r["say"].startswith(("Gairebé", "Uix"))
+    # First wrong tap: try again, the answer is NOT given away and the question stays open.
+    assert r["kind"] == "retry" and "answer" not in r and "torna-ho a intentar" in r["say"].lower()
+    assert d.enruc.find_one({})["pending"]["tries"] == 1
+    r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": (ans + 2) % 3}).json()
+    assert r["kind"] == "wrong" and r["say"].startswith(("Gairebé", "Uix")) and r["answer"] == ans
+    assert d.enruc.find_one({})["pending"] is None
+
+
+def test_right_on_the_second_try_counts(api):
+    c, d, ids = api
+    place(c)
+    c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]})
+    q = d.enruc.find_one({})["pending"]["quiz"]
+    assert c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": (q["answer"] + 1) % 3}).json()["kind"] == "retry"
+    r = c.post("/assistant/enruc/answer", json={"user": "Laia Vilaseca", "choice": q["answer"]}).json()
+    assert r["kind"] == "correct" and q["key"] in d.enruc.find_one({})["solved"]
 
 
 def test_needs_are_fed_by_story_answer_and_photo(api, monkeypatch):
@@ -433,3 +449,168 @@ def test_the_thinking_route_is_declared_before_the_user_route():
     """Otherwise /assistant/enruc/thinking is read as a kid called "thinking"."""
     src = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     assert src.index('/assistant/enruc/thinking"') < src.index('/assistant/enruc/{user}"')
+
+
+# ------------------------------------------------------------------------------------------
+# Travel mode, "Viatges": map stages and photo missions (data/missions.json)
+# ------------------------------------------------------------------------------------------
+def test_map_stage_table():
+    """0 locked, 1 explored (a story heard), 2 some missions, 3 conquered (3/3 or an old conquest)."""
+    assert enruc.map_stage(0, 0) == 0
+    assert enruc.map_stage(1, 0) == 1 and enruc.map_stage(5, 0) == 1
+    assert enruc.map_stage(1, 1) == 2 and enruc.map_stage(1, 2) == 2
+    assert enruc.map_stage(1, 3) == 3 and enruc.map_stage(0, 0, legacy_conquered=True) == 3
+
+
+def test_missions_file_is_complete():
+    """24 missions, 3 per vegueria of the map, ids unique, each figurine known."""
+    from collections import Counter
+    ms = enruc.load_missions()
+    assert len(ms) == 24 and set(Counter(m["vegueria"] for m in ms).values()) == {3}
+    assert all(not m.get("reviewed") for m in ms), "flip `reviewed` only after the team reads them"
+
+
+def test_de_place_contracts_the_article():
+    assert enruc.de_place("El drac del Park Güell") == "del drac del Park Güell"
+    assert enruc.de_place("Els Encantats") == "dels Encantats"
+    assert enruc.de_place("L'amfiteatre romà") == "de l'amfiteatre romà"
+    assert enruc.de_place("La Seu Vella") == "de la Seu Vella"
+    assert enruc.de_place("Montserrat") == "de Montserrat" and enruc.de_place("Olot") == "d'Olot"
+
+
+def test_travel_map_and_missions(api):
+    """Locked until a story of the vegueria is heard; each mission +20 XP once; 3/3 conquers it."""
+    import base64
+    c, d, ids = api
+    jpg = base64.b64encode(b"\xff\xd8\xff\xe0" + b"x" * 50).decode()
+    camp = [m["id"] for m in enruc.load_missions() if m["vegueria"] == "Camp de Tarragona"]
+    send = lambda mid: c.post("/assistant/enruc/mission", json={"user": "Laia Vilaseca", "mission": mid,
+                                                                "data_base64": jpg})
+    stage = lambda: {v["name"]: v for v in c.get("/assistant/enruc/Laia Vilaseca/map").json()["vegueries"]}
+    m = stage()
+    assert m["Camp de Tarragona"]["stage"] == 0 and len(m["Camp de Tarragona"]["missions"]) == 3
+    r = send(camp[0])
+    assert r.status_code == 409 and "història" in r.json()["detail"]
+    # Hear the story of Camp de Tarragona to the end: explored, the missions open.
+    place(c)
+    c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]})
+    assert stage()["Camp de Tarragona"]["stage"] == 1 and stage()["Camp de Tarragona"]["stories"] == 1
+    xp = lambda: c.get("/assistant/enruc/Laia Vilaseca").json()["state"]["evolution"]["xp_total"]
+    x0 = xp()
+    r = send(camp[0]).json()
+    assert (r["kind"], r["done"], r["stage"]) == ("done", 1, 2) and "1 de 3" in r["say"]
+    assert xp() == x0 + enruc.XP_MISSION
+    r = send(camp[0]).json()                        # the same mission again: new photo, no XP
+    assert r["kind"] == "again" and r["done"] == 1 and xp() == x0 + enruc.XP_MISSION
+    assert d.images.count_documents({"mission_id": camp[0]}) == 1
+    img = d.images.find_one({"mission_id": camp[0]})
+    assert img["private"] is True and "lat" not in img
+    send(camp[1])
+    r = send(camp[2]).json()
+    assert r["conquered"] and r["stage"] == 3 and "conquerit el Camp de Tarragona" in r["say"]
+    assert xp() == x0 + 3 * enruc.XP_MISSION + enruc.XP_CONQUEST
+    assert d.conquestes.count_documents({"source": "missions"}) == 1
+    send(camp[2])                                   # redoing one after the conquest: no second conquest
+    assert d.conquestes.count_documents({"source": "missions"}) == 1
+    v = stage()["Camp de Tarragona"]
+    assert v["stage"] == 3 and all(mm["done"] and mm["image_id"] for mm in v["missions"])
+    assert stage()["Penedès"]["stage"] == 0
+    assert send("no-such-mission").status_code == 404
+
+
+def test_old_conquests_count_on_the_map(api):
+    """A seeded conquest (no source) shows the vegueria as conquered and opens its missions."""
+    c, d, ids = api
+    uid = d.users.find_one({"name": "Laia Vilaseca"})["_id"]
+    d.conquestes.insert_one({"user_id": uid, "vegueria_id": ObjectId(ids["pen"]), "image_base64": "x",
+                             "conquered_at": datetime.now(timezone.utc)})
+    v = {v["name"]: v for v in c.get("/assistant/enruc/Laia Vilaseca/map").json()["vegueries"]}
+    assert v["Penedès"]["stage"] == 3 and v["Penedès"]["legacy_conquered"]
+    assert v["Camp de Tarragona"]["stage"] == 0
+
+
+def test_photo_check_parses_the_models_answer():
+    import photo_check as pc
+    assert pc.parse('ok {"verdict": "YES", "seen": "una església alta."}') == {"verdict": "yes", "seen": "una església alta"}
+    assert pc.parse('```json\n{"verdict": "no", "seen": "una platja"}\n```')["verdict"] == "no"
+    assert pc.parse("I think so")["verdict"] == "error" and pc.parse('{"verdict": "maybe"}')["verdict"] == "error"
+
+
+def test_mission_photo_check_rules(api, monkeypatch):
+    """no -> doesn't count, nothing stored, an earlier photo stays; yes/unsure/error -> counts."""
+    import base64
+    import photo_check
+    c, d, ids = api
+    jpg = base64.b64encode(b"\xff\xd8\xff\xe0" + b"x" * 50).decode()
+    camp = [m["id"] for m in enruc.load_missions() if m["vegueria"] == "Camp de Tarragona"]
+    place(c)
+    c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]})
+    verdict = {"v": "no", "seen": "Una platja"}
+    monkeypatch.setattr(photo_check, "check", lambda b64, m: {"verdict": verdict["v"], "seen": verdict["seen"],
+                                                               "model": "mock", "ms": 1})
+    send = lambda mid: c.post("/assistant/enruc/mission", json={"user": "Laia Vilaseca", "mission": mid,
+                                                                "data_base64": jpg}).json()
+    xp = lambda: c.get("/assistant/enruc/Laia Vilaseca").json()["state"]["evolution"]["xp_total"]
+    x0 = xp()
+    r = send(camp[0])
+    assert r["kind"] == "nomatch" and not r["counted"] and "una platja" in r["say"] and "l'amfiteatre romà" in r["say"]
+    assert d.images.count_documents({}) == 0 and xp() == x0 and r["stage"] == 1
+    verdict["v"] = "yes"
+    r = send(camp[0])
+    assert r["kind"] == "done" and r["counted"] and r["say"].startswith("Sí, és l'amfiteatre romà!")
+    first = d.images.find_one({"mission_id": camp[0]})
+    assert first["check"]["verdict"] == "yes" and xp() == x0 + enruc.XP_MISSION
+    verdict["v"] = "no"                              # a failed redo keeps the photo that counted
+    assert send(camp[0])["kind"] == "nomatch"
+    assert d.images.find_one({"mission_id": camp[0]})["_id"] == first["_id"]
+    for v in ("unsure", "error"):                    # unsure and a broken check both count
+        verdict["v"] = v
+        r = send(camp[1] if v == "unsure" else camp[2])
+        assert r["counted"] and not r["say"].startswith("Sí")
+    assert r["conquered"]
+
+
+def test_photo_check_choice_rules():
+    """The target is hidden among other places; picking another place is a no, even unsure."""
+    import photo_check as pc
+    target = next(m for m in enruc.load_missions() if m["id"] == "gi-dali")
+    opts = pc.options(target)
+    assert len(opts) == pc.N_CHOICES and target in opts and pc.options(target) == opts       # seeded
+    assert len({o["vegueria"] for o in opts if o is not target} & {target["vegueria"]}) == 0
+    me, other = pc.LETTERS[opts.index(target)], pc.LETTERS[(opts.index(target) + 1) % len(opts)]
+    v = lambda choice, sure: pc.parse_choice(f'{{"seen": "x", "choice": "{choice}", "sure": {sure}}}', opts, target)["verdict"]
+    assert v(me, "true") == "yes" and v(me, "false") == "unsure"
+    assert v(other, "true") == "no" and v(other, "false") == "no"
+    assert v("none", "true") == "no" and v("none", "false") == "unsure"
+    assert v("Z", "true") == "error"
+
+
+def test_delete_a_mission_photo(api, monkeypatch):
+    """Esborra la foto: to do again, a 3/3 conquest drops to 2/3; XP is never paid twice."""
+    import base64
+    import photo_check
+    c, d, ids = api
+    monkeypatch.setattr(photo_check, "check", lambda b64, m: {"verdict": "yes", "seen": "", "model": "mock", "ms": 1})
+    jpg = base64.b64encode(b"\xff\xd8\xff\xe0" + b"x" * 50).decode()
+    camp = [m["id"] for m in enruc.load_missions() if m["vegueria"] == "Camp de Tarragona"]
+    place(c)
+    c.post("/assistant/enruc/heard", json={"user": "Laia Vilaseca", "story_id": ids["story"]})
+    send = lambda mid: c.post("/assistant/enruc/mission", json={"user": "Laia Vilaseca", "mission": mid,
+                                                                "data_base64": jpg}).json()
+    delete = lambda mid: c.post("/assistant/enruc/mission/delete", json={"user": "Laia Vilaseca", "mission": mid})
+    xp = lambda: c.get("/assistant/enruc/Laia Vilaseca").json()["state"]["evolution"]["xp_total"]
+    stage = lambda: next(v for v in c.get("/assistant/enruc/Laia Vilaseca/map").json()["vegueries"]
+                         if v["name"] == "Camp de Tarragona")["stage"]
+    assert delete(camp[0]).status_code == 404                     # nothing to delete yet
+    for mid in camp:
+        r = send(mid)
+    assert r["conquered"] and stage() == 3
+    x_full = xp()
+    r = delete(camp[2]).json()
+    assert r["done"] == 2 and r["stage"] == 2 and r["say"] and stage() == 2
+    assert d.conquestes.count_documents({"source": "missions"}) == 0 and d.images.count_documents({}) == 2
+    assert xp() == x_full                                          # earned XP stays
+    r = send(camp[2])                                              # a new photo: conquered again...
+    assert r["conquered"] and stage() == 3 and r["kind"] == "conquered"
+    assert xp() == x_full                                          # ...but no +20 nor +100 again
+    assert d.conquestes.count_documents({"source": "missions"}) == 1

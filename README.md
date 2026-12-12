@@ -91,31 +91,57 @@ Check it on the laptop: <http://localhost:8000/health> must say `"status":"ok"`.
 3. **Windows + WSL only: port forwarding** (next section).
 4. Open this on the phone, with your address. It must be **https**: browsers give no camera without it.
 
-   `https://<laptop-ip>:8443/?user=Laia%20Vilaseca`
+   `https://<laptop-ip>:8443/`
 
-5. Accept the certificate warning (we make our own certificate) and allow the camera.
-6. The first time, Enruc explains the game in five cards: **Som-hi!** goes on, **Salta** skips it.
-7. Then just follow the screen. There is one instruction at the top and the button that answers it
+5. Accept the certificate warning (we make our own certificate).
+6. **Qui juga?**: tap a name. The phone remembers it (*No ets …? Canvia* on Home changes it).
+   The first time, Enruc explains the game in five cards: **Som-hi!** goes on, **Salta** skips it.
+7. **Home** shows Enruc, his level and what he wants. Tap him to hear him. Two ways to play:
+   **Històries** (the board: allow the camera) and **Viatges** (no board: the map of Catalonia,
+   tap a region you have heard a story of, pick a place, listen, **Puja la foto**; three photos
+   conquer the vegueria).
+8. Then just follow the screen. There is one instruction at the top and the button that answers it
    glows: fit the red outline on the map and tap **Encaixa!**, put a figurine on the map and tap
-   the green **Som-hi!**, listen, answer the question, and **Una altra figura** starts again.
+   Enruc says which story he will tell; tap the green **Som-hi!**. The story then gets its own
+   screen (text and Enruc's voice); tap **Som-hi!** when ready for the question, answer it, look
+   at the photos of the place, then **Una altra figura** (back to the camera) or **Casa**. Casa goes back to Home; Històries comes back without fitting the map again.
 
-`?user=` is any name in `data/mongo/users.json`. Without it Enruc does not know who is playing and
-tells no stories.
+`?user=Laia%20Vilaseca` (any name in `data/mongo/users.json`) skips the picker: handy for the
+demo link. It is not saved on the phone.
 
 Figurine colours: casteller = cyan, llibre = royal blue, gegant = magenta. No figurines? Open the
-grown-ups panel (**press and hold the `?` for a second**, or add `&adults=1`), switch the detection
-to **dit**, then choose a figurine at the bottom and point at the map. That panel also has the
-test layers, "re-align" and the calibration: none of it is on the child's screen any more.
+grown-ups panel (on Home, **press and hold *Com es juga* for a second**, or add `&adults=1`), switch
+the detection to **dit**, then choose a figurine at the bottom and point at the map. That panel
+also has the test layers, "re-align" and the calibration: none of it is on the child's screen.
 
 | Flag on the link | What it does |
 |---|---|
+| `?user=<name>` | play as that child, skipping *Qui juga?* |
 | `?tut=1` / `?tut=0` | always show the tutorial / never (by default it shows once per phone) |
+| `&splash=0` | skip the cover (title page) and open straight on Home |
 | `&adults=1` | open the grown-ups panel straight away |
 | `&enruc=0` | no Enruc: the plain story narration |
+| `&mic=1` | show the mic (ask Enruc out loud); off for now, `vision/client/ask.js` is missing |
 | `&dev=1` | the cheats below |
 
 Want to look at the screens without a camera? `python3 vision/make_ui_preview.py` writes
 `vision/ui_preview.html` (the real stylesheet, icons and mascot) — open it in any browser.
+To play one real round with no phone (servers running, uses a test child and writes to the
+database like a child would): `.venv/bin/python vision/ui_smoke.py --fig llibre` — screenshots of
+every step go to `vision/runs/<date>_ui_smoke/`. Add `--trips --user "Roger Valls Teixidor"` to then play a travel
+mission too: a plain test picture (the photo check must reject it), then a real photo of the place
+from `data/photo_match/` (download it first, below). The test photo is deleted at the end.
+
+The travel map is the team's drawing (`data/figures/mapa.png`, not committed) with our vegueria
+borders: after a new drawing, run `.venv/bin/python vision/fit_travel_map.py` (it writes
+`vision/assets/viatges_map.webp` and `viatges_regions.json`, and logs the fit to `vision/runs/`).
+
+**The mission photo check** (`api/photo_check.py`) calls the AINA vision model `gemma4` with the
+key in `api/.env`; it takes 5–20 s per photo (20 s at most, then the photo counts unchecked). Turn it off with `PHOTO_CHECK=0` before the API
+command (every photo then counts). Without a key or network, photos count too (stored as unchecked).
+To measure it: `.venv/bin/python api/eval_photo_check.py --fetch` downloads 3 Wikimedia Commons
+photos per mission into `data/photo_match/` (not committed; wrong downloads are listed in
+`data/photo_match_exclude.json`), then runs ~150 checks (~6 min) and logs them to `api/runs/`.
 
 ### Windows + WSL: port forwarding
 
@@ -158,7 +184,8 @@ Cheats write to your database, on that user.
 | The phone can't open the page | Different WiFi, the laptop's address changed, or (WSL) forwarding missing or pointing to an old WSL address. Try `https://localhost:8443` on the laptop first: if that works, it is the network |
 | It still can't, and the laptop can | Some public WiFis block devices from seeing each other: use a phone hotspot |
 | "No camera API" | You opened `http://`, not `https://` |
-| The map works but Enruc says nothing | `?user=` missing or misspelt, the API (8000) is off, or the database is empty (step 3) |
+| *Qui juga?* is empty, or Home says it can't find the server | The API (8000) is off, or the database is empty (step 3) |
+| The map works but Enruc says nothing | `?user=` misspelt, the API (8000) is off, or no AINA key (text only) |
 | Enruc is drawn as nothing, or the icons are missing | The page is not being served by `vision/server.py` (it serves `/assets/`), or the art was deleted |
 | Text but no voice | No AINA key, or no internet |
 | The cheats answer 403 | The API was started without `ENRUC_DEV=1` |

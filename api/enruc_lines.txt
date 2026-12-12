@@ -65,6 +65,10 @@ Iii-haaa! Ho has encertat: {ans}! Quina memòria!
 Gairebé! Era {ans}. La pròxima segur que l'encertes!
 Uix, per poc! Era {ans}. Ja la saps per a la pròxima!
 
+[answer.retry]   # a first wrong tap: the answer is NOT said, the question stays open
+Uix, aquesta no és! Torna-ho a intentar!
+Mmm... no! Pensa-hi una mica i torna-ho a intentar!
+
 [answer.dont_know]
 Cap problema! Era {ans}. Ara ja ho saps!
 No passa res, a mi també se m'obliden les coses. Era {ans}!
@@ -109,3 +113,25 @@ Iii-haaa! Ara sí que estic content!
 Mmm... Què et sembla si fem alguna cosa?
 [mood_change.trist]
 Ei, t'he trobat a faltar! 
+
+# Travel mode (Viatges): photo missions. {de_place} = 'de la Seu Vella', 'del drac...', {done} = missions done there
+[mission.done]
+Iii-haaa! Quina foto {de_place}! Ja en portem {done} de 3 {a_veg}.
+Ohhh, una foto {de_place}! M'encanta! Ja en tenim {done} de 3 {a_veg}.
+[mission.again]   # the child redid a mission they had already done: new photo, no new XP
+Una foto nova {de_place}! Me la quedo, gràcies!
+[mission.conquered]   # the third mission of a vegueria: it is conquered
+Visca! Ja tenim les tres fotos! Hem conquerit {el_veg}! Iii-haaa!
+[mission.locked]   # one line: missions open after hearing a story of that vegueria on the board
+Primer escolta una història d'aquí amb el mapa de la taula, i després vindrem a fer fotos!
+[mission.deleted]   # the child deleted a mission's photo (Esborra la foto): it is to do again
+Fet, l'he esborrat! Quan vulguis, en fem una altra.
+D'acord, foto esborrada. Ja en farem una de nova!
+
+[mission.match]   # one line, said before the mission line when the check recognised the place
+Sí, és {el_place}! 
+[mission.nomatch]   # the check says the photo is something else: it doesn't count, try again
+Mmm... en aquesta foto hi veig {seen}. No hi trobo {el_place}. Ho tornem a provar?
+Ui, això sembla {seen}, i jo buscava {el_place}. Fem una altra foto?
+[mission.nomatch.noseen]   # one line: same, when the model didn't say what it saw
+Mmm... no hi trobo {el_place}. Ho tornem a provar?
