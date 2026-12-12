@@ -466,7 +466,7 @@ def test_his_own_question_is_deferred_not_dropped():
     """The kid's doubt is answered first; his quiz follows, asked from the voice loop's idle."""
     assert "let enrucQuizWaiting = null;" in HTML
     assert "async function enrucAskQuiz(h, seq)" in HTML
-    state = re.search(r"state: s => \{(.*?)\n    \},", HTML, re.S).group(1)
+    state = re.search(r"state: \(s, j\) => \{(.*?)\n    \},", HTML, re.S).group(1)
     assert "enrucAskQuiz(pending, askSeq)" in state
     end = re.search(r"function enrucInviteEnd\(\) \{(.*?)\n\}", HTML, re.S).group(1)
     assert "enrucQuizWaiting = null;" in end and 'classList.remove("pulse")' in end
@@ -490,7 +490,7 @@ def test_talking_to_him_never_strands_the_round():
     ask = re.search(r"async function askEnruc\(wav, seg\) \{(.*?)\n\}", HTML, re.S).group(1)
     assert ask.index("askThen = ") < ask.index("stopStory()"), "stopping the round clears his quiz"
     assert 'tripStage === "sending") { micNow("busy", 4000); return; }' in ask, "a photo being checked is not dropped"
-    state = re.search(r"state: s => \{(.*?)\n    \},", HTML, re.S).group(1)
+    state = re.search(r"state: \(s, j\) => \{(.*?)\n    \},", HTML, re.S).group(1)
     assert "missionReady(tripMission, askSeq, askSafe)" in state
 
 
@@ -500,3 +500,9 @@ def test_the_mic_always_says_what_it_is_doing():
     for state in ("listening", "speaking", "sent", "answer", "short", "quiet", "unheard", "fail", "dead"):
         assert f"{state}:" in says and re.search(rf'micNow\("{state}"', HTML), state
     assert "Has dit: «${text}»" in HTML, "the child sees what was understood"
+
+
+def test_an_insult_makes_him_sad_and_sleepy_but_never_blocks_the_round():
+    nap = re.search(r"async function enrucNap\(pending, seq\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert 'enrucTo("dozing")' in nap and "enrucAskQuiz(pending, seq)" in nap and "missionReady(" in nap
+    assert 'j.action === "insulted"' in HTML and "enrucHurt = false;" in _fn("enrucActive")

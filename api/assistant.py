@@ -192,6 +192,8 @@ SAFE_PATTERNS = {
         r"\btinc (?:molta |tanta )?por\b(?!.*(?:castell|gegant|drac|diable|fantasm|bruix|pregunta|historia|capgros))",
         r"\b(?:riuen|riu|burlen|burla) de mi\b", r"\bm insult", r"\bbull?ying", r"\bassetj",
         r"\bningu (?:no )?(?:m|em|me|vol) ?(?:estima|vol|jugar|fa cas)", r"\bno tinc (?:cap )?amics?\b|\bno tinc cap amiga",
+        # Called names by others: that is about the child, not about Enruc (see insult()).
+        r"\b(?:em|m) (?:ha |han |va |van )?(?:diuen|diu|dit|dir) (?:que soc )?(?:un |una )?(?:tont|lleig|lletja|gras|idiota|estupid|burr|imbecil|inutil)",
         r"\bem fa mal\b", r"\bpass(?:o|em) gana\b",
     ],
 }
@@ -202,6 +204,28 @@ def safety(text: str) -> Optional[str]:
     """"danger" | "worry" if the child tells something serious, else None. Danger wins."""
     t = norm(text)
     return next((level for level in ("danger", "worry") if _SAFE_RE[level].search(t)), None)
+
+
+# Insults to Enruc -> he gets sad and falls asleep (lines: [insult] in enruc_lines.txt). "Ruc" and
+# "burro" are NOT here: he is a donkey, and proud of it.
+_INSULT = (r"(?:tont\w*|idiot\w*|imbecil\w*|estupid\w*|ximple\w*|inutil\w*|subnormal\w*|gilipoll\w*|capull\w*|"
+           r"cabro\w*|malparit\w*|fastigos\w*|desgraciat\w*|puta|puto|merda|mierda|pallus|babau|cretin\w*)")
+_INSULT_YOU = rf"(?:{_INSULT}|lleig|lletj[ao]|feo|horrible|pesat|pesad[ao]|dolent|avorrit|aburrido|pudent)"
+_INSULT_RE = re.compile("|".join([
+    rf"(?<!no )\b(?:ets|eres|sembles) (?:(?:un|una|molt|mes|tan|muy|el|la|ben|super) ){{0,3}}{_INSULT_YOU}\b",
+    r"\b(?:t odio|te odio|fas pena|fas pudor|fas fastic|ves a la merda|vete a la mierda|calla t|fill de puta|hijo de puta)\b",
+    r"\bno (?:serveixes|vals|sirves) (?:per a |per |para )?(?:a )?(?:res|nada)\b", r"\bno m agrades\b|\bno t estim[ao]\b",
+]))
+
+
+def insult(text: str) -> bool:
+    """True if the child insults Enruc. A bare insult counts only in a short shout without a verb
+    ("Enruc, tonto!"), so "el gegant és tonto?" stays a question about the giant."""
+    t = norm(text)
+    if _INSULT_RE.search(t):
+        return True
+    return (len(t.split()) <= 4 and bool(re.search(rf"\b{_INSULT}\b", t))
+            and not re.search(r"\b(?:es|son|era|eren|soc|ets|que|qui|no)\b", t))
 
 
 NO_INFO_MESSAGE = "Encara no tinc informació sobre això. Prova de preguntar per castellers, gegants o històries."

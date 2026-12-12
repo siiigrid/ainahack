@@ -147,3 +147,10 @@ Mmm... en aquesta foto hi veig {seen}. No hi trobo {el_place}. Ho tornem a prova
 Ui, això sembla {seen}, i jo buscava {el_place}. Fem una altra foto?
 [mission.nomatch.noseen]   # one line: same, when the model didn't say what it saw
 Mmm... no hi trobo {el_place}. Ho tornem a provar?
+
+# The child insulted him: he is sad for a moment and falls asleep. Short, no scolding and no
+# blame; every line ends the same way. Any tap or word wakes him, as friendly as before.
+[insult]
+Ai... això m'ha fet una mica de pena. Sols sóc l'Enruc...
+Ui... aquestes paraules piquen. Me'n vaig a fer una becaina. Sols sóc l'Enruc...
+Vaja... doncs aclucaré una estona els ulls. Sols sóc l'Enruc...

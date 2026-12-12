@@ -24,6 +24,7 @@ import base64
 import hashlib
 import json
 import os
+import random
 import time
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -664,6 +665,9 @@ def run_assistant(text: str, user: Optional[str], vegueria: Optional[str]) -> di
     if level:
         return {"action": "safe", "message": assistant.SAFE_MESSAGES[level], "data": {"level": level},
                 "sources": [], "decision": None, "degraded": []}     # not logged: it is private
+    if assistant.insult(text):           # he gets sad and the page puts him to sleep
+        return {"action": "insulted", "message": random.choice(enruc.INSULT_LINES), "data": None,
+                "sources": [], "decision": None, "degraded": []}
     vegueries = [v["name"] for v in db.vegueries.find().sort("name", 1)]
     d = assistant.decide(text, vegueries)
     action = assistant.route(d)

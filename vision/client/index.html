@@ -2376,6 +2376,7 @@ let enrucArtMood = null;
 const enrucMissing = new Set();
 /** Which animation suits what he is doing now; null = the still art for his mood. */
 function enrucArtLook() {
+  if (enrucHurt && enrucAct !== "dozing") return "bored";    // insulted: sad, also while he talks
   if (enrucAv.classList.contains("talking")) return "talk";
   if (enrucAct === "dozing") return "asleep";
   if (enrucMood === "trist") return "bored";
@@ -2408,6 +2409,7 @@ function enrucArt(mood, form = "ruquet") {
  * icon per need. A mood change (after the first render) makes him react on his own.
  */
 let enrucMood = null, enrucState = null;
+let enrucHurt = false;            // the child insulted him: sad look, then a nap (enrucNap)
 let enrucSaidMood = null;         // the last mood he talked about; differs from enrucMood -> he reacts
 /** He notices he feels different, but only when free; else enrucTo("waiting") or the poll retries. */
 function enrucMoodCheck() {
@@ -2737,7 +2739,24 @@ const nextIdleMs = () => enrucFast ? 8000 : IDLE_MIN_MS + Math.random() * IDLE_J
 function enrucActive() {
   enrucLastAct = Date.now(); enrucRemarks = 0;
   enrucNextIdle = nextIdleMs();
+  const hurt = enrucHurt; enrucHurt = false;       // no grudge: the next word or tap is a new start
   if (enrucAct === "dozing") enrucTo(enrucQuiz ? "asking" : "waiting");
+  if (hurt) { enrucArtRefresh(); homeRucForm(homeForm()); }
+}
+/**
+ * Insulted: he falls asleep, his line still on screen. On Home, the camera and the map he sleeps
+ * until the child taps him or talks; in a round only NAP_MS, so his quiz (`pending`) or the
+ * mission's photo button still come and nobody is stuck.
+ */
+const NAP_MS = 6000;
+async function enrucNap(pending, seq) {
+  enrucQuizWaiting = pending;                      // if the child talks meanwhile, it is kept
+  enrucTo("dozing"); homeRucForm(homeForm());
+  await new Promise(r => setTimeout(r, NAP_MS));
+  if (seq !== narrSeq || screen !== "tale") return;
+  enrucActive(); enrucQuizWaiting = null;
+  if (pending) enrucAskQuiz(pending, seq);
+  else if (tripMission && tripStage === "story") missionReady(tripMission, seq);
 }
 /** Play one animation class for its duration ("sleep" = go to doze). */
 function enrucAnim(name) {
@@ -3118,7 +3137,8 @@ function pickKid(id) {
 /** His picture on Home: the still art of his form (sad look when trist), talking while he speaks. */
 function homeRucForm(form) {
   const f = form || "ruquet";
-  const want = homeRuc.classList.contains("talking") ? `/assets/enruc_${f}_talk.webp`
+  const want = enrucHurt ? `/assets/enruc_${f}_${enrucAct === "dozing" ? "asleep" : "bored"}.webp`
+             : homeRuc.classList.contains("talking") ? `/assets/enruc_${f}_talk.webp`
              : `/assets/enruc_${f}${enrucMood === "trist" ? "_trist" : ""}.png`;
   if (homeRuc.dataset.want === want) return;
   homeRuc.dataset.want = want;
@@ -3135,6 +3155,7 @@ document.getElementById("home-switch").addEventListener("click", () => {
 homeRuc.addEventListener("click", async () => {      // tap him on Home: he says his greeting
   unlockAudio();
   if (!homeGreeting || !ENRUC) return;
+  enrucActive(); enrucSay("");                       // awake again, with his greeting back
   stopStory();
   const seq = narrSeq;
   homeRuc.classList.add("talking"); homeRucForm(homeForm());
@@ -3297,7 +3318,10 @@ async function askSetup() {
     vegueria: () => screen === "home" ? null : screen === "trips" || tripMission ? tripSel : (confirmed && confirmed.hit.veg) || (shown && shown.veg) || narrVeg || null,
     say: text => enrucSay(text ? esc(text) : ""),
     caption: (seg, text) => { if (mic) mic.captions.update({ seg, text: `Has dit: «${text}»`, final: true }); },
-    state: s => {
+    state: (s, j) => {
+      if (s === "answering" && j && j.action === "insulted") {
+        enrucHurt = true; enrucAnim("sigh"); taleOutroDone = true;   // no cheerful photos line after it
+      }
       if (mic) {
         if (s === "thinking") micNow("sent");
         else if (s === "answering") micNow("answer");
@@ -3313,7 +3337,8 @@ async function askSetup() {
         const pending = askThen;               // his own question, deferred for the child's
         askThen = null; enrucQuizWaiting = null;
         micBtn.classList.remove("pulse");
-        if (pending) enrucAskQuiz(pending, askSeq);
+        if (enrucHurt) enrucNap(pending, askSeq);
+        else if (pending) enrucAskQuiz(pending, askSeq);
         else if (tripMission && tripStage === "story") missionReady(tripMission, askSeq, askSafe);
         else enrucTo("waiting");
       }

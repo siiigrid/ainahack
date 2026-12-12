@@ -61,3 +61,31 @@ def test_it_comes_before_everything_and_is_not_logged(monkeypatch, tmp_path):
     r = main.run_assistant("la meva vida corre perill", None, None)
     assert r["action"] == "safe" and r["message"] == assistant.SAFE_MESSAGES["danger"]
     assert not (tmp_path / "decisions.jsonl").exists()
+
+
+# --- Insults to Enruc: he gets sad and falls asleep ---------------------------------------- #
+@pytest.mark.parametrize("text", [
+    "Ets tonto", "Enruc, ets un idiota!", "En Ruc, ets molt lleig", "Enruc tonto", "T'odio", "Ets un pesat",
+    "No serveixes per a res", "Imbècil!", "Fas pudor", "Eres tonto", "Ets el més tonto",
+])
+def test_insults(text):
+    assert assistant.insult(text) and assistant.safety(text) is None
+
+
+@pytest.mark.parametrize("text", GAME + [
+    "Ets un ruc", "Ets un burro?", "No ets tonto", "El gegant és tonto?", "Quin gegant és el més lleig?",
+    "Ets molt maco", "Qui és el gegant més lleig?", "Ets casteller?",
+])
+def test_not_insults(text):
+    assert not assistant.insult(text)
+
+
+def test_names_others_call_the_child_are_not_an_insult_to_him():
+    assert assistant.safety("A l'escola em diuen tonto") == "worry"
+
+
+def test_every_insult_line_ends_the_same_way():
+    import enruc, main
+    assert all(l.endswith("Sols sóc l'Enruc...") for l in enruc.INSULT_LINES)
+    r = main.run_assistant("Enruc, ets tonto", None, None)
+    assert r["action"] == "insulted" and r["message"] in enruc.INSULT_LINES
