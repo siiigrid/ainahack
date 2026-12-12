@@ -115,6 +115,7 @@ HELLO = _L["hello"][0]
 NEED_LINES = {n: _L[f"need.{n}"][0] for n in NEEDS}   # what he would like (his worst need)
 MOOD_HELLO = {"normal": "", "trist": _L["mood_hello.trist"][0]}
 HELLO_ANON = _L["hello.anon"][0]
+INSULT_LINES = _L["insult"]      # the child insulted him: sad, then asleep (assistant.insult)
 ANNOUNCE = _L["announce"][0]
 STORY_NEW = _L["story.new"]
 STORY_RETELL = _L["story.retell"][0]

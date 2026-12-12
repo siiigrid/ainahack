@@ -22,7 +22,7 @@
  *   voice()     Matxa voice id for his lines
  *   say(text)   show his line ("" hides it)
  *   caption(seg, text)  write the final caption for that segment (what the child said)
- *   state(s)    "thinking" | "answering" | "idle", for the page's own cues
+ *   state(s, j) "thinking" | "answering" (with the reply j) | "idle", for the page's own cues
  *   mute(on)    mute/unmute the mic while he talks
  *   play(blob)  play audio, resolving true when it finished, false if cut short, null if the
  *               browser refused to play at all (then we stop trying and leave the text on screen)
@@ -110,7 +110,7 @@ export function createAsk(opts) {
       if (j.transcript) o.caption(seg, j.transcript);
       if (j.message) {
         o.say(j.message);
-        o.state("answering");
+        o.state("answering", j);       // j.action: he may have to look sad while he says it
         await speak(j.message);
       }
       if (o.alive()) o.action(j.action, j);

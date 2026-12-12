@@ -227,9 +227,10 @@ export class Captions {
  */
 export class LiveMic {
   constructor({ audioContext, captionEl, url = "/api/assistant/transcribe", onState = () => {},
-                onLevel = () => {}, probeUrl = null, onAsk = null }) {
+                onLevel = () => {}, probeUrl = null, onAsk = null, onDrop = () => {} }) {
     this.ac = audioContext; this.url = url; this.onState = onState; this.onLevel = onLevel;
     this.onAsk = onAsk;
+    this.onDrop = onDrop;       // a sound too short to be speech: the page can say so
     // Debug probe (page URL &micprobe=1): keep the last PROBE_S of the 16 kHz audio the VAD sees
     // and upload it as a WAV on stop(), to replay offline through the Segmenter (eval/tuning).
     this.probeUrl = probeUrl; this.probe = []; this.probeN = 0;
@@ -259,7 +260,8 @@ export class LiveMic {
         while (this.probeN - this.probe[0].length > PROBE_S * SR) this.probeN -= this.probe.shift().length;
       }
       this.seg.push(y);
-      this.onState(this.seg.speaking ? "speaking" : "listening");
+      // A sentence that just ended may have muted the mic (onAsk -> hold): keep saying "held".
+      if (!this.held) this.onState(this.seg.speaking ? "speaking" : "listening");
     };
     this.src.connect(this.proc); this.proc.connect(this.mute); this.mute.connect(this.ac.destination);
     this.onState("listening");
@@ -291,7 +293,7 @@ export class LiveMic {
     this.onState("off");
   }
   async _onSegment({ seg, audio, final, dropped }) {
-    if (dropped) { this.captions.update({ seg, text: "", final: true }); return; }
+    if (dropped) { this.captions.update({ seg, text: "", final: true }); this.onDrop(); return; }
     if (final && this.onAsk) {
       // The page owns finished sentences: it asks, and writes the caption from the answer.
       this.captions.update({ seg, text: "", final: true });     // drop this segment's interim

@@ -93,13 +93,14 @@ Alguna cosa que no hagis entès? Pregunta-m'ho!
 # What he says the instant the child stops talking, while the answer is being prepared. These
 # are played from a pre-synthesised cache, so they must stay SHORT (about a second of speech):
 # they exist to fill the ~3 s the models need, not to say anything. No question in them, so the
-# child is not expected to answer while we are busy.
+# child is not expected to answer while we are busy. Neutral, never cheerful: he says them before
+# knowing what the child said, and it may be something sad (api/assistant.py, SAFE_MESSAGES).
 [thinking]
 Mmm... deixa'm pensar!
-Ooh, bona pregunta! Espera...
+T'he sentit! Espera un moment...
 Un momentet, que hi penso!
 A veure, a veure...
-Això m'agrada! Deixa'm recordar...
+Un moment, que t'escolto bé...
 
 # What he says on his own when nothing happens for a while, by mood
 [idle.content]
@@ -146,3 +147,10 @@ Mmm... en aquesta foto hi veig {seen}. No hi trobo {el_place}. Ho tornem a prova
 Ui, això sembla {seen}, i jo buscava {el_place}. Fem una altra foto?
 [mission.nomatch.noseen]   # one line: same, when the model didn't say what it saw
 Mmm... no hi trobo {el_place}. Ho tornem a provar?
+
+# The child insulted him: he is sad for a moment and falls asleep. Short, no scolding and no
+# blame; every line ends the same way. Any tap or word wakes him, as friendly as before.
+[insult]
+Ai... això m'ha fet una mica de pena. Sols sóc l'Enruc...
+Ui... aquestes paraules piquen. Me'n vaig a fer una becaina. Sols sóc l'Enruc...
+Vaja... doncs aclucaré una estona els ulls. Sols sóc l'Enruc...

@@ -24,6 +24,7 @@ import base64
 import hashlib
 import json
 import os
+import random
 import time
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -659,6 +660,14 @@ def show_data_payload(user_doc: dict, kind: Optional[str]) -> tuple[str, dict]:
 def run_assistant(text: str, user: Optional[str], vegueria: Optional[str]) -> dict:
     """Decide (CatDecide or keywords) and execute the action. Never raises for model failures."""
     t0 = time.perf_counter()
+    # First of all: a child in danger or very sad gets a fixed, caring answer (assistant.safety).
+    level = assistant.safety(text)
+    if level:
+        return {"action": "safe", "message": assistant.SAFE_MESSAGES[level], "data": {"level": level},
+                "sources": [], "decision": None, "degraded": []}     # not logged: it is private
+    if assistant.insult(text):           # he gets sad and the page puts him to sleep
+        return {"action": "insulted", "message": random.choice(enruc.INSULT_LINES), "data": None,
+                "sources": [], "decision": None, "degraded": []}
     vegueries = [v["name"] for v in db.vegueries.find().sort("name", 1)]
     d = assistant.decide(text, vegueries)
     action = assistant.route(d)
@@ -765,7 +774,12 @@ def assistant_transcribe(audio: UploadFile = File(...), seq: Optional[int] = For
         log = ASSISTANT_LOG.with_name("transcripts.jsonl")
         log.parent.mkdir(parents=True, exist_ok=True)
         with log.open("a", encoding="utf-8") as f:
-            f.write(json.dumps({"t": now().isoformat(), "bytes": len(data), **out},
+            # What a child confides is shown to them but never written down.
+            if assistant.safety(out["text"]):
+                logged = {**out, "text": "[private]"}
+            else:
+                logged = out
+            f.write(json.dumps({"t": now().isoformat(), "bytes": len(data), **logged},
                                ensure_ascii=False, default=str) + "\n")
     except OSError:
         pass
