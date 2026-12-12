@@ -70,9 +70,12 @@ LOOKUP = pipeline.VegueriaLookup.from_assets(ASSETS)    # label mask lookup, map
 #: the map from its green silhouette, so the child skips the manual Align. --no-autoalign
 #: makes every "A" reply ok=false (the phone then falls back to the manual Align).
 AUTOALIGN_ENABLED = True
-#: Two consecutive successful fits must agree within this many map px (5 % of the map width)
-#: before one is trusted: a single lucky fit never becomes the keyframe.
-AUTO_AGREE_MAP_PX = 50.0
+#: Two consecutive successful fits must agree within this many map px (10 % of the map width)
+#: before one is trusted: a single lucky fit never becomes the keyframe. Was 50: on the real
+#: sessions 20261212-100713/-100755 hand shake alone gave 54-70 px between correct fits and
+#: delayed the lock to 2.0 / 3.2 s; with 100 the same logs lock at 0.4 / 1.9 s. Wrong shapes
+#: are already rejected by SIL_MIN_IOU.
+AUTO_AGREE_MAP_PX = 100.0
 
 #: Data API (users, images, conquestes) for the photos on the phone page; see api/main.py.
 DATA_API = os.environ.get("DATA_API", "http://localhost:8000")

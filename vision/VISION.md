@@ -118,7 +118,7 @@ and laid on a brown/white board. Iteration 1 skips automatic detection:
   `pipeline.autoalign_silhouette` segments the paint (HSV), fits Catalonia's outline to it
   (rotation sweep on mask moments → ECC homography, coarse to fine, 400-px template) and accepts
   it if IoU ≥ 0.85 and the quad passes `check_homography`. Two consecutive fits must agree
-  within 50 map px; then **that frame becomes the keyframe** with the fit as its guide (same
+  within 100 map px (was 50: hand shake gave 54–70 px between correct fits; 2.0 → 0.4 s to lock on session 100713); then **that frame becomes the keyframe** with the fit as its guide (same
   state as *Align*; `meta.json` `"align": "auto"`, attempts in `autoalign.csv`). No lock in
   6 s → the manual Align comes back ("A mà" skips to it at once; "Mapa" retries auto).
   `?autoalign=0` (phone) / `--no-autoalign` (server) = manual only. Measured
