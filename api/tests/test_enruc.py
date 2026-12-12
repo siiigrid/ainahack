@@ -9,6 +9,7 @@ calls: the API key is blanked (answers are taps, so nothing needs a model).
 Quizzes and line variants are seeded inside enruc.py (enruc.SEED), so results are repeatable.
 """
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,6 +18,7 @@ from pymongo.errors import PyMongoError
 
 import assistant
 import enruc
+import enruc as E   # alias used by the filler tests below
 
 TEST_DB = "ainahack_test"
 
@@ -404,3 +406,30 @@ def test_photo_feeds_him_and_stays_private(api, monkeypatch):
     assert img["vegueria_id"] == d.vegueries.find_one({"name": "Penedès"})["_id"]
     assert send(vegueria="Atlàntida").status_code == 404 and send(figura="drac").status_code == 422
     assert send(data_base64="bm90IGEganBlZw==").status_code == 422 and send(user="Ningú").status_code == 404
+
+
+# --------------------------------------------------------------------------- #
+# The filler line (said at once while Whisper, ALIA and Matxa work: ~3 s)
+# --------------------------------------------------------------------------- #
+def test_thinking_picks_a_real_line_deterministically():
+    assert E.thinking("turn-1") in E.THINKING_LINES
+    assert E.thinking("turn-1") == E.thinking("turn-1")
+    assert len({E.thinking(f"t{i}") for i in range(40)}) > 1      # not always the same one
+
+
+def test_thinking_lines_are_short_and_ask_nothing():
+    """
+    They fill a wait: one short sentence, pre-synthesised, and never a question — the child must
+    not think he is waiting for THEM to answer while the models are still working.
+    """
+    assert len(E.THINKING_LINES) >= 3
+    for line in E.THINKING_LINES:
+        assert 0 < len(line) <= 45, line
+        assert "{" not in line                                    # nothing to substitute
+        assert not line.rstrip().endswith("?"), line
+
+
+def test_the_thinking_route_is_declared_before_the_user_route():
+    """Otherwise /assistant/enruc/thinking is read as a kid called "thinking"."""
+    src = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    assert src.index('/assistant/enruc/thinking"') < src.index('/assistant/enruc/{user}"')

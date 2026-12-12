@@ -2,7 +2,8 @@
 Evaluate the assistant's routing on labelled utterances, against the real AINA server.
 
 For every utterance: CatDecide decision -> routed action (with the MIN_CONF policy) vs the
-expected action; the keyword fallback is scored on the same set. Then a few end-to-end calls
+expected action; the keyword fallback and the fast local router (assistant.route_local, which
+skips CatDecide when the words are unambiguous) are scored on the same set. Then a few end-to-end calls
 measure latency of the full paths (ask = decide + rerank + ALIA; listen = TTS-generated audio ->
 Whisper -> decide; speak = Matxa).
 
@@ -124,10 +125,11 @@ def main():
                 errors += 1
                 got, lat_ms, conf, top = f"ERROR {e!r}"[:120], None, None, None
             kw = A.route(A.decide_keywords(text, VEGUERIES))
+            local = A.route_local(text)[0]    # fast path: the action decided with no model call
             if lat_ms is not None:
                 lat.append(lat_ms)
             rows.append({"split": split, "text": text, "want": want, "catdecide": got, "top_intent": top,
-                         "confidence": conf, "keywords": kw, "latency_ms": lat_ms})
+                         "confidence": conf, "keywords": kw, "local": local, "latency_ms": lat_ms})
             mark = "ok " if got == want else "XX "
             print(f"{mark}{text[:45]:45} want={want:12} got={got:12} "
                   f"conf={conf if conf is None else round(conf, 2)} kw={kw}")
@@ -144,6 +146,11 @@ def main():
             "wrong_action": sum(r["catdecide"] not in (r["want"], "clarify") for r in rs),
             "over_clarify": sum(r["catdecide"] == "clarify" and r["want"] != "clarify" for r in rs),
             "keywords_acc": round(sum(r["keywords"] == r["want"] for r in rs) / n, 3),
+            # Fast path (assistant.route_local): it may only answer when it is sure, so what
+            # matters is that it is never WRONG; the ones it leaves alone cost a CatDecide call.
+            "local_decided": sum(r["local"] is not None for r in rs),
+            "local_right": sum(r["local"] == r["want"] for r in rs),
+            "local_wrong": [r["text"] for r in rs if r["local"] not in (None, r["want"])],
             "confusions": dict(Counter(f"{r['want']}->{r['catdecide']}" for r in rs if r["catdecide"] != r["want"])),
         }
 

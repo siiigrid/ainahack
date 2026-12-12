@@ -14,7 +14,7 @@ enruc        : one per user, the kid's own Enruc (the ruc of USERXP.md, see enru
                 solved: [quiz key], pending: question|None, stats: {stories, correct, wrong}}
 
 assistant    : POST /assistant, /assistant/listen, /assistant/speak (see assistant.py)
-enruc        : GET /assistant/enruc/{user}, POST /assistant/enruc/place|heard|answer
+enruc        : GET /assistant/enruc/{user}|thinking, POST /assistant/enruc/place|heard|answer
 
 Run:  uvicorn main:app --reload      (from the api/ folder)
 Env:  MONGO_URI (default mongodb://localhost:27017), MONGO_DB (default ainahack),
@@ -814,6 +814,7 @@ def assistant_speak(body: SpeakIn):
 # Enruc: each kid's own donkey (logic in enruc.py, state in the `enruc` collection)
 # Slice 1 = the home loop of USERXP.md §2: announce (figura, vegueria) -> story -> one question.
 #
+#   GET  /assistant/enruc/thinking -> {say, lines}  short filler lines for while we think
 #   GET  /assistant/enruc/{user}   -> {name, stats, state: {needs, mood, worst_need}, say: hello}
 #   POST /assistant/enruc/place    {user, vegueria, figura}  a figurine stood still on a vegueria
 #                                  -> {kind: story|nothing|no_user, say, story?}
@@ -950,6 +951,20 @@ class EnrucHeardIn(BaseModel):
 class EnrucAnswerIn(BaseModel):
     user: str
     choice: int = Field(ge=-1, le=2)  # button tapped: 0..2 = A..C, -1 = "No me'n recordo"
+
+
+@app.get("/assistant/enruc/thinking", tags=["enruc"])
+def enruc_thinking():
+    """
+    What Enruc says the instant the child stops talking, while the answer is prepared.
+
+    Declared BEFORE /assistant/enruc/{user} so "thinking" is not read as a kid's name. Needs no
+    database and no model: `lines` is every variant, so the client POSTs each one to
+    /assistant/speak once at startup (that call is disk-cached) and then plays one with no wait
+    at all; `say` is the one to use if it only wants a single line.
+    """
+    return {"say": enruc.thinking(datetime.now().isoformat()), "lines": enruc.THINKING_LINES,
+            "voice": enruc.VOICE}
 
 
 @app.get("/assistant/enruc/{user}", tags=["enruc"])

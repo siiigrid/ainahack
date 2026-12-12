@@ -218,11 +218,18 @@ export class Captions {
  * and pass it in. onState(name) gets "listening" | "speaking" | "held" (muted while the app
  * talks) | "off" for the button style. onLevel(db) gets the input level (dBFS, ~12 times/s) so
  * the page can show that the mic hears something.
+ *
+ * onAsk(wav, seg): optional. With it, a FINISHED sentence is handed to the page as a WAV instead
+ * of being transcribed here, so the page can send it somewhere that both transcribes and answers
+ * (/api/assistant/listen) and write the caption itself from the reply — one Whisper call, not
+ * two. Interim captions while the child is still speaking are unchanged. Without onAsk this
+ * class behaves exactly as before: captions only.
  */
 export class LiveMic {
   constructor({ audioContext, captionEl, url = "/api/assistant/transcribe", onState = () => {},
-                onLevel = () => {}, probeUrl = null }) {
+                onLevel = () => {}, probeUrl = null, onAsk = null }) {
     this.ac = audioContext; this.url = url; this.onState = onState; this.onLevel = onLevel;
+    this.onAsk = onAsk;
     // Debug probe (page URL &micprobe=1): keep the last PROBE_S of the 16 kHz audio the VAD sees
     // and upload it as a WAV on stop(), to replay offline through the Segmenter (eval/tuning).
     this.probeUrl = probeUrl; this.probe = []; this.probeN = 0;
@@ -285,6 +292,13 @@ export class LiveMic {
   }
   async _onSegment({ seg, audio, final, dropped }) {
     if (dropped) { this.captions.update({ seg, text: "", final: true }); return; }
+    if (final && this.onAsk) {
+      // The page owns finished sentences: it asks, and writes the caption from the answer.
+      this.captions.update({ seg, text: "", final: true });     // drop this segment's interim
+      try { await this.onAsk(encodeWav(audio), seg); }
+      catch (e) { console.warn("ask", e); }
+      return;
+    }
     if (!final) {
       if (this.interimBusy) return;
       this.interimBusy = true;

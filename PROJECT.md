@@ -158,6 +158,73 @@ prompt (not `/systemone` as in the AINA guide) and gives probabilities but no ca
 otherwise `clarify`. No key or API down → keyword rules only (mock mode), marked in `degraded`.
 Credentials: `AINA_BASE_URL`, `AINA_API_KEY` in the environment or in `api/.env` (git-ignored).
 
+**Fast path for the question the game is built around** (`ASSISTANT_FAST`, on by default;
+`ASSISTANT_FAST=0` puts every decision back on the models). "Vull una història dels gegants de
+Solsona" used to cost three AINA calls in a row before a word was spoken. Now:
+
+- **Route from the words when they are unambiguous** (`assistant.route_local`): a problem, a
+  photo request or a my-data request wins over a content word, and only then do the figurine and
+  story words (`casteller`, `gegant`, `conte`, `llegenda`, `drac`, `explica'm`…) mean `ask`.
+  Anything else still goes to CatDecide, so nothing is guessed. `source: "local"` in the log.
+- **Retrieval without the rerank call** when the pool is ≤ 8 stories (`ASSISTANT_RERANK_MIN_POOL`),
+  which it is once the vegueria (from the map) and the culture type narrow it: order by word
+  overlap here, and **never return nothing** — the stories left are already from the right place
+  and tradition. Bigger pools still go to `rerank`.
+- **A cap on the answer** (`ASSISTANT_ANSWER_MAX_TOKENS`, 160) and a prompt that tells ALIA to
+  tell what the texts *do* say when a child asks vaguely for a story (`ANSWER_SYSTEM_FAST`).
+
+Measured 2026-12-12 on the real server (`voice/bench_ask.py`, 13 child utterances × 2, runs
+`voice/runs/20261212-0307_ask_compare`, `…-0316_adopted`, `…-0318_prompt`):
+
+| path | route | p50 to the answer text | p95 | child got an answer |
+|---|---|---|---|---|
+| CatDecide + rerank + ALIA (old) | 26/26 | 1.63 s | 2.66 s | 14/20 |
+| local route + rerank + ALIA | 26/26 | 1.16 s | 2.69 s | 14/20 |
+| **local route + local retrieval + capped ALIA (now)** | 26/26 | **0.9–1.2 s** | 2.8 s | **19/20** |
+
+Routing was right on every utterance in all variants; the local route decided all 13 (CatDecide
+is still there for everything else). The 6 unanswered questions on the old path were the vague
+ones a child actually says ("explica'm una llegenda d'aquí", "hi ha dracs?"): `rerank` scored
+every story below `MIN_REL` and the app replied that it knew nothing.
+
+The local router is also scored by `api/eval_assistant.py` on the team's labelled utterances
+(`local_decided` / `local_right` / `local_wrong` in its summary). 2026-12-12: it decided 28 of
+the 38 dev utterances and 6 of the 14 held-out ones, **none wrong**, and deferred the rest to
+CatDecide. `api/tests/test_assistant.py` keeps that property (offline) as a test.
+
+**Whole spoken turn, measured** (`voice/runs/20261212-0322_e2e`, Matxa speaking the questions as
+a stand-in for a child, 20 turns through the browser's own WAV path): p50 **3.0–3.7 s** over two
+runs from the end of the sentence to the answer's audio, p95 4.6–5.5 s. Stage p50: gate 0.2 ms,
+Whisper 0.7–0.8 s, routing 0.1 ms, retrieval 0.3 ms, ALIA 1.1–1.4 s, Matxa 1.2–1.3 s. The
+decision making is out of the budget; what is left is generation and speech, and the spread
+between the two runs is the BSC server's own weather.
+
+**Enruc fills the wait (done).** The moment the child stops talking he says a short line from
+`api/enruc_lines.txt` `[thinking]` ("Mmm... deixa'm pensar!", 5 variants, 1.4-2.7 s each) while
+the models work, and a second one if the first ends first (never more: he fills a wait, he does
+not babble). The lines are fixed text, so they are **synthesised once and kept on disk** and the
+client preloads them all before anyone talks: `GET /assistant/enruc/thinking` gives the line and
+every variant, and the audio comes from the already disk-cached `POST /assistant/speak`. In the
+bench the whole preload is 644 KB served in 10-30 ms from the warm cache (the first run per
+machine pays 5 Matxa calls), so the filler costs nothing at the moment it is needed and the
+child hears someone within a few hundred ms instead of facing 3 s of silence. The answer waits
+for the line he is on to end, so he never talks over himself. `voice/bench.html` plays it and
+logs `to_filler_ms` next to `to_text_ms` and `to_audio_ms`.
+
+Still to win, not done: **pipelining ALIA into Matxa sentence by sentence**, measured at first
+sound 1.97 s instead of 2.67 s (`voice/runs/20261212-0319_pipeline`), which needs a streaming
+endpoint and an audio queue on the phone. With the filler in place its value is smaller.
+
+Whisper's own errors now matter more than routing: it writes "compte" for "conte", so that word
+is in `KW_ASK_SURE` (without it, 2 of 20 spoken turns ended in "no t'he entès").
+
+**Voice bench (`voice/`, independent of the app).** `voice/bench.py` serves a page at
+`localhost:8100` where you talk into the laptop/phone mic — it reuses the phone's real VAD
+(`vision/client/mic.js`) and times gate → Whisper → routing → retrieval → ALIA → Matxa per turn,
+logging each to `voice/runs/` with running p50/p95; `--text` runs the same path without a mic.
+`voice/bench_ask.py` compares variants of the question path on the real server (the table above).
+Neither needs MongoDB: the stories are read from `data/cultura/stories/`.
+
 Measured 2026-12-11 (`api/eval_assistant.py`, run `api/runs/20261211-2031_assistant_eval`):
 routing 36/38 on the dev set and 13/14 on a held-out set, **0 wrong actions** (all misses asked
 again); keyword fallback alone 64 % on held-out. CatDecide p50 0.35 s / p95 0.5 s; full `ask`
@@ -184,8 +251,25 @@ stable pointed vegueria is one the logged-in kid has conquered, it calls
 in `api/runs/tts_cache/`). Culture type is fixed to Castellers until the figurine picks it.
 Measured 2026-12-11: Matxa 6.4 s cold for a 68 s story (3 MB), 6 ms from the cache.
 
-**Live mic captions (phone page).** The mic button on the map page (`vision/client/mic.js`)
-shows what the child says, live, and does nothing else. Browser-side energy VAD (20 ms frames,
+**The kid asks out loud (phone page, done 2026-12-12).** The mic button is now the ask button:
+the child taps it, asks ("vull una història dels gegants de Solsona") and Enruc answers from our
+stories. While they are still talking, interim segments go to `/assistant/transcribe` as live
+captions; each **finished** sentence goes to `/assistant/listen` (one Whisper call, then the fast
+routing of this section), with `user` and the **vegueria they are pointing at**, so the answer
+stays local. The caption of a finished sentence is written from the reply, not transcribed twice:
+`vision/client/mic.js` hands finals to the page through a new `onAsk` hook and does nothing else
+with them (without the hook it behaves exactly as before, which is what `&ask=0` gives).
+Enruc's `listening` and `thinking` activities (`USERXP.md` §3.1, cues "ear" and "bubble") are now
+used: he leans in while the child speaks — only from `waiting`, so a story is never cut — says a
+[thinking] line the moment they stop, and the answer waits for that line to end. **The mic is
+muted while he answers** (the one exception to "the mic keeps listening"): otherwise his own
+filler and answer would be heard as the next question. `action: add_image` ends with the ribbon
+pointing at the photo button. Checked by `vision/tests/test_mic.py` (the hook, in V8) and
+`vision/tests/test_client_ui.py` (the wiring, statically); **not yet tried on a phone**: a real
+mic, a child's voice and whether the muting is enough against the phone's own speaker are open.
+
+**Live mic captions (phone page).** The caption layer under the ask loop (`vision/client/mic.js`)
+shows what the child says, live. Browser-side energy VAD (20 ms frames,
 adaptive noise floor, 700 ms of silence ends a segment, 10 s max, interim captions every 1.5 s)
 → 16 kHz WAV → `/assistant/transcribe` → Whisper. The mic keeps listening while Enruc or a story talks (echo cancellation keeps the app's voice
 out; not yet checked on a phone).
@@ -207,6 +291,7 @@ the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints 
 
 | Endpoint | In | Out |
 |---|---|---|
+| `GET /assistant/enruc/thinking` | — | `say` + `lines`: short filler lines for while an answer is prepared (§6.1) |
 | `GET /assistant/enruc/{user}` | user id or name | hello line ("Hola Laia! …") |
 | `POST /assistant/enruc/place` | `{user, vegueria, figura}` (figura: casteller / gegant / llibre) | `kind`: `story` / `nothing` / `no_user`, `say`, `story?` |
 | `POST /assistant/enruc/heard` | `{user, story_id}` (story played to the end) | the question: `say` + `quiz` (no answer) |
@@ -311,6 +396,8 @@ face: his drawing is the mood).
   `--warm all` to pre-record the audio). The first short versions only cut words from the
   reviewed stories; the long originals stay in `histories_revisades.json`.
 - Enruc's lines: `api/enruc_lines.txt`, then restart the data API. No guilt, no photos of the child.
+  Editing `[thinking]` changes what he says while an answer is prepared; those lines are
+  pre-synthesised, so a client that caches them should fetch them again after an edit.
 - The 📷 need is on by default; `ENRUC_NEEDS=historia,joc` turns it off.
 
 **Photo button.** Tap 📷 → pick a photo already on the phone → it is shrunk there to 1280 px (which
@@ -350,8 +437,8 @@ One card per *(vegueria, figurine)* pair. Proposed fields:
 
 ### If we have time during the hackathon
 
-- **Oral questions:** server side done (§6.1: Whisper + CatDecide + ALIA, answers restricted
-  to our content); still to wire into the phone UI (mic button, playback).
+- ~~**Oral questions**~~ — done 2026-12-12: the mic button on the phone page is the ask button
+  (§6.1 "The kid asks out loud"). `&ask=0` goes back to captions only.
 - **Age adaptation:** choose 6 or 10 years and regenerate the text.
 - **Passport and badges** (simple version).
 - **Calendar of castells and festes** (simple list in JSON).

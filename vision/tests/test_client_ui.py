@@ -13,6 +13,7 @@ from pathlib import Path
 CLIENT = Path(__file__).resolve().parents[1] / "client"
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PAGE = CLIENT / "index.html"
+ASK_JS = (CLIENT / "ask.js").read_text(encoding="utf-8")   # the shared voice loop
 HTML = PAGE.read_text(encoding="utf-8")
 
 
@@ -119,3 +120,45 @@ def test_big_targets_and_one_font():
     assert "min-height: 60px" in bar
     ok = re.search(r"#bar button\.ok \{(.*?)\}", HTML, re.S).group(1)
     assert "min-height: 72px" in ok
+
+
+# --------------------------------------------------------------------------- #
+# Asking out loud (the mic -> /assistant/listen loop)
+# --------------------------------------------------------------------------- #
+def test_the_mic_asks_through_the_shared_module():
+    """The page wires mic.js to client/ask.js; the loop itself is not reimplemented here."""
+    assert "onAsk: ASK && meId ? askEnruc : null" in HTML
+    assert 'import("/client/ask.js")' in HTML and "mod.createAsk({" in HTML
+    # The request itself belongs to ask.js (the header comment may still name the endpoint).
+    assert 'fd.append("audio"' not in HTML and "FormData()" not in HTML
+    page_cbs = re.search(r"asker = mod\.createAsk\(\{(.*?)\n  \}\);", HTML, re.S).group(1)
+    assert "user: () => meId" in page_cbs
+    assert "confirmed.hit.veg" in page_cbs, "the answer stays in the vegueria he points at"
+    assert "mic.hold(on)" in page_cbs, "the module mutes the mic through the page"
+    assert "askSeq === narrSeq" in page_cbs, "a turn the kid walked away from is abandoned"
+
+
+def test_the_shared_loop_fills_the_wait_and_never_doubles_up():
+    """What is easy to get wrong lives in one file now: check it there."""
+    assert "export const FILLER_MAX = 2" in ASK_JS, "he fills a wait, he does not babble"
+    fill = re.search(r"async function fill\(pending\) \{(.*?)\n  \}", ASK_JS, re.S).group(1)
+    assert "pending.done" in fill, "he stops as soon as the answer is in"
+    assert "/assistant/enruc/thinking" in ASK_JS and "async function preload()" in ASK_JS
+    assert "asker.preload();" in HTML, "the lines are fetched before anyone talks"
+
+
+def test_the_shared_loop_mutes_the_mic_and_always_releases_it():
+    ask = re.search(r"async function ask\(wav, seg\) \{(.*?)\n  \}", ASK_JS, re.S).group(1)
+    assert "o.mute(true);" in ask
+    assert "finally {" in ask and "o.mute(false);" in ask, "a stuck mute is a dead mic"
+    assert "Promise.all([req, fill(pending)])" in ask, "the answer waits for the line he is on"
+    assert "/assistant/transcribe" not in ASK_JS, "finals are transcribed once, by /listen"
+
+
+def test_the_voice_activities_say_what_he_is_doing():
+    """listening / thinking are real activities with a cue and a ribbon line (USERXP.md §3.1)."""
+    assert '"listening"' in HTML and '"thinking"' in HTML
+    assert 'listening: "ear"' in HTML and 'thinking: "bubble"' in HTML
+    assert 'act === "listening" ? "listen"' in HTML and 'act === "thinking" ? "think"' in HTML
+    for key in ("listen", "think", "photo"):
+        assert re.search(rf"\n  {key}: *\{{ ico:", HTML), f"no ribbon line for {key}"

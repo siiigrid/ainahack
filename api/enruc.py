@@ -127,6 +127,8 @@ PHOTO_NO_PLACE = _L["photo.no_place"]
 CORRECT = _L["answer.correct"]
 WRONG = _L["answer.wrong"]
 DONT_KNOW_LINES = _L["answer.dont_know"]
+# Said at once while an answer is being prepared (see thinking()).
+THINKING_LINES = _L["thinking"]
 NO_QUIZ = _L["answer.no_question"][0]
 LETTERS = "ABC"
 
@@ -284,6 +286,16 @@ def evolution_state(evo: dict) -> dict:
     return {"form": form, "label": form_label(form), "phase": ph, "style": evo.get("style"),
             "xp": evo["xp"], "xp_total": total,
             "next_xp": PHASE_XP[ph + 1] if ph + 1 < len(PHASE_XP) else None}
+
+
+def thinking(key: str) -> str:
+    """
+    One short line to say the moment the child stops talking, while Whisper, ALIA and Matxa do
+    their ~3 s of work (measured 2026-12-12, PROJECT.md §6.1). It is not an answer and asks
+    nothing: it is there so the child never faces silence. Pre-synthesised, so it costs no
+    model call at the moment it is needed; `key` picks the variant deterministically.
+    """
+    return pick_line(THINKING_LINES, key)
 
 
 # --------------------------------------------------------------------------- #

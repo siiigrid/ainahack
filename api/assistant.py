@@ -69,6 +69,25 @@ MIN_CONF = float(os.getenv("ASSISTANT_MIN_CONF", "0.7"))
 MIN_CONF_AGREE = float(os.getenv("ASSISTANT_MIN_CONF_AGREE", "0.4"))
 # Sub-answers (culture type, vegueria, data kind, problem kind) are only used above this.
 MIN_CONF_SUB = float(os.getenv("ASSISTANT_MIN_CONF_SUB", "0.6"))
+# Fast path for the question the game is built around ("vull una història dels gegants de X").
+# With it on, two of the three AINA calls before an answer disappear: the route is decided from
+# the words when they are unambiguous (route_local), and retrieval skips the rerank call when
+# the vegueria (from the map) and the culture type already leave a handful of stories.
+# ASSISTANT_FAST=0 puts every decision back on the models (the path evaluated 2026-12-11).
+FAST = os.getenv("ASSISTANT_FAST", "1") == "1"
+# How much ALIA may write for one answer. Measured 2026-12-12: uncapped (400) the slow answers
+# were ALIA writing a tale of its own, p95 3.5 s; at 160 tokens p95 drops to ~2.5 s and no
+# answer in the bench was cut off (they run ~77 characters, 2-3 short sentences as the prompt
+# asks). Only used on the fast path, so ASSISTANT_FAST=0 keeps the evaluated 2026-12-11 budget.
+ANSWER_MAX_TOKENS = int(os.getenv("ASSISTANT_ANSWER_MAX_TOKENS", "160"))
+# Pools this small are ordered here instead of by the rerank model. Why 8: with the vegueria
+# (from the map) and the culture type (from the figurine or the child's words) the pool is 1-6
+# stories, and measured 2026-12-12 the rerank call then cost ~0.3 s AND lost answers — on vague
+# questions ("explica'm una llegenda d'aquí", "hi ha dracs?") every document fell below MIN_REL
+# and the child was told we know nothing, 6 of 20 question turns. Ordering the few candidates by
+# word overlap answered all 20. Above this size the model earns its round trip.
+RERANK_MIN_POOL = int(os.getenv("ASSISTANT_RERANK_MIN_POOL", "8"))
+
 # Retrieval: rerank at most this many candidates; keep at most TOP_K with score >= MIN_REL.
 RERANK_MAX_DOCS = 80
 TOP_K = 3
@@ -308,7 +327,7 @@ KW_SUB = {
     "data_kind": {"images": r"\b(foto\w*|imatge\w*|imagen\w*|photo\w*)", "conquestes": r"\b(conquer\w*|conquist\w*|vegueri\w*|punts|progres\w*)"},
     "problem": {"camera": r"\b(camera|imatge|pantalla)", "map": r"\b(mapa|figura|dit|reconeix)",
                 "sound": r"\b(so|veu|sent|sento|volum|sonido|audio)\b", "network": r"\b(lent|carrega|connex\w*|wifi|internet)"},
-    "culture": {"Castellers": r"\bcastell", "Gegants": r"\b(gegant|gigante|capgros)", "Histories": r"\b(histori|llegend|leyend|conte|cuento|drac)"},
+    "culture": {"Castellers": r"\bcastell", "Gegants": r"\b(gegant|gigante|capgros)", "Histories": r"\b(histori|llegend|leyend|conte|compte|cuento|drac)"},
 }
 
 
@@ -335,8 +354,71 @@ def decide_keywords(text: str, vegueries: list[str], error: Optional[str] = None
                     vegueria=veg, source="keywords", error=error)
 
 
+# Words that can only mean "tell me about our content": the figurines, the kinds of story, and
+# the verbs children use to ask for one. KW_ASK is the loose version used as a fallback; this one
+# is for *skipping the model*, so it carries the content nouns and the asking verbs only, and the
+# problem / photo / my-data rules are checked before it (see route_local).
+KW_ASK_SURE = (r"\b(casteller\w*|castell\w*|gegant\w*|gigante\w*|capgros\w*|histori\w*|"
+               r"llegend\w*|leyend\w*|conte\w*|compte\w*|cuento\w*|drac\w*|dragon\w*|explica\w*|"
+               r"explicame|conta\w*|cuenta\w*|parla\w*|tradici\w*|festa\w*)")
+# "compte" is in that list because Whisper writes it for "conte" (measured 2026-12-12:
+# "vull un conte del Pirineu" came back as "Vull un compte del Pirineu", the route was deferred
+# and the child got "no t'he entès"). Nothing in the game is about bank accounts.
+
+
+def route_local(text: str) -> tuple[Optional[str], Optional[str]]:
+    """
+    Decide the action here, with no model call, and ONLY when the words are unambiguous.
+    Returns (action, culture_type) or (None, None) meaning "not sure: ask CatDecide".
+
+    Order matters and is the same as decide_keywords': a problem, a photo request or a
+    my-data request wins over a content word, so "no es veuen les fotos dels gegants" is a
+    problem and never an answer about gegants. Measured cost: ~0 ms instead of ~0.5 s.
+    """
+    t = norm(text)
+    if re.search(KW_PROBLEM, t):
+        return "troubleshoot", None
+    if re.search(KW_ADD, t):
+        return "add_image", None
+    if re.search(KW_SHOW, t):
+        return "show_data", None
+    if re.search(KW_ASK_SURE, t):
+        culture = None
+        for k, pat in KW_SUB["culture"].items():
+            if re.search(pat, t):
+                culture = k
+                break
+        return "ask", culture
+    return None, None
+
+
+def decide_local(text: str, vegueries: list[str]) -> Optional[Decision]:
+    """
+    A Decision from the words alone, or None when they are not decisive. `source` is "local",
+    so the logs (and eval_assistant.py) can always tell which turns skipped CatDecide.
+    Sub-answers other than the culture type are left to the keyword rules: the problem kind and
+    the data kind only matter for actions that cost no model call anyway.
+    """
+    action, culture = route_local(text)
+    if action is None:
+        return None
+    d = decide_keywords(text, vegueries)
+    d.intent = Answer(action, 1.0, {action: 1.0})
+    if culture:
+        d.culture = Answer(culture, 1.0, {culture: 1.0})
+    d.source, d.kw_intent, d.error = "local", action, None
+    return d
+
+
 def decide(text: str, vegueries: list[str]) -> Decision:
-    """CatDecide if we have a key and it answers; otherwise keywords (never raises)."""
+    """
+    How the utterance is routed: locally when the words are unambiguous (FAST), then CatDecide,
+    then the keyword rules if the model is unreachable. Never raises.
+    """
+    if FAST:
+        d = decide_local(text, vegueries)
+        if d is not None:
+            return d
     if not has_key():
         return decide_keywords(text, vegueries, error="no AINA_API_KEY")
     try:
@@ -408,6 +490,16 @@ def retrieve(query: str, docs: list[Doc], culture: Optional[str] = None,
         pool = [d for d in pool if d.culture_type == culture] or pool
     if vegueria:
         pool = [d for d in pool if d.vegueria == vegueria] or pool
+    # Small pool: order it here, no round trip (FAST). Unlike the rerank path this never comes
+    # back empty — with the map and the figurine already narrowing the pool, every story left is
+    # about the right place and the right tradition, so the worst case is a slightly off story
+    # instead of "I know nothing about that".
+    if FAST and 0 < len(pool) <= RERANK_MIN_POOL:
+        notes.append(f"rerank skipped: pool {len(pool)} <= {RERANK_MIN_POOL}")
+        ranked = sorted(pool, key=lambda d: (-keyword_score(query, d.title + " " + d.text),
+                                             d.kind != "story", d.id))
+        matched = [d for d in ranked if keyword_score(query, d.title + " " + d.text) > 0]
+        return [(d, 1.0) for d in (matched or ranked)[:TOP_K]], notes
     # Stable, deterministic prefilter: keyword score desc, stories before images, then id.
     pool = sorted(pool, key=lambda d: (-keyword_score(query, d.title + " " + d.text),
                                        d.kind != "story", d.id))[:RERANK_MAX_DOCS]
@@ -433,6 +525,22 @@ ANSWER_SYSTEM = (
 )
 
 
+# Same rules, plus the one the measurements forced (2026-12-12): with the original prompt ALIA
+# answered "Encara no ho sé" to 6 of 20 child questions even with the right stories in front of
+# it — every one of them a vague ask ("vull una història dels gegants de Solsona", "explica'm una
+# llegenda d'aquí", "hi ha dracs?"), because strictly those are not questions the texts answer.
+# A child asking for a story must get the story we have. Inventing is still forbidden.
+ANSWER_SYSTEM_FAST = (
+    "Ets el guia d'Enruca't, un joc per a infants de 6 a 12 anys. Respon sempre en català, "
+    "en 2 o 3 frases curtes i senzilles, amb to alegre. Fes servir NOMÉS la informació dels "
+    "textos que et dono: no afegeixis noms, dates, anys ni llocs que no hi siguin. "
+    "Si l'infant demana una història, una llegenda, un conte o que li expliquis coses, "
+    "explica-li el que diuen els textos, encara que no parlin exactament del que ha demanat. "
+    "Digues que encara no ho saps només si els textos no tenen res a veure amb el que ha dit. "
+    "Si un text és una llegenda, digues que és una llegenda."
+)
+
+
 def answer(question: str, hits: list[tuple[Doc, float]]) -> tuple[str, list[str]]:
     """
     Kid-friendly answer grounded on the retrieved docs, via ALIA-40B (fast mode).
@@ -447,9 +555,9 @@ def answer(question: str, hits: list[tuple[Doc, float]]) -> tuple[str, list[str]
     try:
         r = client().post("/chat/completions", json={
             "model": MODEL_LLM,
-            "messages": [{"role": "system", "content": ANSWER_SYSTEM},
+            "messages": [{"role": "system", "content": ANSWER_SYSTEM_FAST if FAST else ANSWER_SYSTEM},
                          {"role": "user", "content": f"Textos:\n{ctx}\n\nPregunta de l'infant: {one_line(question)}"}],
-            "temperature": 0.1, "max_tokens": 400,
+            "temperature": 0.1, "max_tokens": ANSWER_MAX_TOKENS if FAST else 400,
             "chat_template_kwargs": {"enable_thinking": False},   # fast mode: ~1 s
         })
         r.raise_for_status()

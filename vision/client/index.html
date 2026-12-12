@@ -31,9 +31,15 @@
              is read aloud (Matxa TTS, cached on the data API): /api/users/{me}/story?vegueria_id=..
              then /api/stories/{id}/audio. "Nova figura" stops it. Tap the caption to stop.
              Display/audio only: never touches the /ws/events contract.
-  6. MIC:     the mic button shows live captions of what is said; a white ring around it follows
-             the input level; it keeps listening while the app talks (client/mic.js: browser VAD ->
-             /api/assistant/transcribe -> Whisper). Captions only, never touches /ws/events.
+  6. MIC:     the mic button lets the kid ASK (&ask=0: live captions only, the old behaviour). A
+             white ring around it follows the input level. client/mic.js segments speech in the
+             browser (VAD); while the kid is still talking, interims go to
+             /api/assistant/transcribe (captions), and each FINISHED sentence goes to
+             /api/assistant/listen (Whisper + routing + answer, api/assistant.py) through
+             mic.js's onAsk hook, so it is transcribed once. Enruc says a short [thinking] line
+             at once while the models work (~3 s, PROJECT.md §6.1) and the answer waits for it to
+             end. The mic is muted while he replies, so his voice cannot ask a new question.
+             Never touches /ws/events.
   7. ENRUC:   (default; ?enruc=0 falls back to plain story narration) the kid's donkey, home loop
              of USERXP.md §2: a (figurine, vegueria) confirmed with OK (4) -> POST
              /api/assistant/enruc/place:
@@ -881,6 +887,9 @@ const HINTS = {
   lost:     { ico: "eyeoff",   text: "No veig el mapa! Torna a apuntar-hi amb el mòbil" },
   weak:     { ico: "sun",      text: "Aquí veig poc el mapa: prova amb més llum" },
   calib:    { ico: "target",   text: "Toca els punts del mapa (calibratge)" },
+  listen:   { ico: "ear",      text: "Parla, que t'escolto!" },
+  think:    { ico: "bubble",   text: "L'Enruc hi està pensant…" },
+  photo:    { ico: "camera",   text: "Tria una foto per a l'Enruc!" },
 };
 let bannerKey = null;
 function hint(key, extra = "", warn = false) {
@@ -1416,7 +1425,9 @@ function enrucTo(act) {
   enrucLastAct = Date.now();      // idle time counts from the end of the last activity
   // One instruction at a time (USERXP.md §15.1): after OK the ribbon says what he is doing.
   if (mode === "story") hint(act === "telling" || act === "announcing" ? "story"
-                           : act === "asking" ? "question" : "again");
+                           : act === "asking" ? "question"
+                           : act === "listening" ? "listen"
+                           : act === "thinking" ? "think" : "again");
   if (act === "waiting" || act === "dozing") enrucPair = null;
   if (act === "waiting") setTimeout(enrucMoodCheck, 700);
 }
@@ -2027,9 +2038,66 @@ photoFile.addEventListener("change", async () => {
 });
 
 // ------------------------------------------------------------------------------------------
-// Live mic captions (client/mic.js): tap the mic, speak, see what you said. Captions only, no
-// actions. Loaded lazily: if mic.js fails, the button hides and the map keeps working.
+// The kid asks out loud (client/mic.js + /api/assistant/listen)
+//
+// Tap the mic, ask ("vull una història dels gegants de Solsona") and Enruc answers from our
+// stories. While the kid talks, interim captions show what is being heard; the finished
+// sentence goes to /api/assistant/listen, which transcribes it (Whisper), routes it
+// (locally when the words are clear, else CatDecide) and answers from the stories of the
+// vegueria being pointed at (api/assistant.py, PROJECT.md §6.1).
+//
+// The wait is ~3 s and most of it is Whisper + ALIA + Matxa, so Enruc says a short pre-recorded
+// [thinking] line the instant the kid stops talking, and a second one if the first ends first.
+// The answer waits for the line he is on, so he never talks over himself.
+//
+// &ask=0 goes back to captions only (the behaviour before this), and the mic still works with no
+// kid logged in: there is nobody to answer for, so it just captions.
+// Loaded lazily: if mic.js fails, the button hides and the map keeps working.
 // ------------------------------------------------------------------------------------------
+const ASK = ENRUC && QS.get("ask") !== "0";
+// The loop itself lives in client/ask.js, shared with the web app (web/voice.js): filler line,
+// one Whisper call, mute while he answers, release it on every way out. Everything that is this
+// page's own — his activities, his art, the vegueria under the finger — is a callback here.
+let askSeq = 0;                        // narrSeq when the turn started: if it moves, abandon it
+let asker = null;
+const askMod = ASK ? import("/client/ask.js").catch(e => { console.warn("ask.js", e); return null; })
+                   : Promise.resolve(null);
+async function askSetup() {
+  const mod = await askMod;
+  if (!mod || asker) return asker;
+  asker = mod.createAsk({
+    api: API,
+    user: () => meId,
+    voice: () => enrucVoice,
+    // What he is pointing at: confirmed figurine first, else what the map shows now.
+    vegueria: () => (confirmed && confirmed.hit.veg) || (shown && shown.veg) || narrVeg || null,
+    say: text => enrucSay(text ? esc(text) : ""),
+    caption: (seg, text) => { if (mic) mic.captions.update({ seg, text, final: true }); },
+    state: s => {
+      if (s === "thinking") enrucTo("thinking");
+      else if (s === "answering") enrucTo("telling");
+      else if (s === "error") hintAdult("No he pogut preguntar-ho.");
+      else if (s === "idle" && askSeq === narrSeq) enrucTo("waiting");
+    },
+    mute: on => { if (mic) mic.hold(on); },
+    play: blob => playBlob(blob, askSeq),
+    alive: () => askSeq === narrSeq,
+    action: a => { if (a === "add_image") hint("photo"); },   // the photo button is next
+  });
+  asker.preload();                     // not awaited: a cold TTS cache must not delay the mic
+  return asker;
+}
+/** mic.js hands us every finished sentence (its onAsk hook): the kid interrupts, then asks. */
+async function askEnruc(wav, seg) {
+  const a = asker || await askSetup();
+  if (!a || !meId) return;             // no module or no kid: mic.js captions it instead
+  enrucActive();                       // he is awake: the kid just talked to him
+  stopStory();                         // the kid interrupts: narrSeq moves, old flows give up
+  enrucQuizButtons(null);
+  askSeq = narrSeq;
+  await a.ask(wav, seg);
+}
+
 const micBtn = document.getElementById("mic");
 const micMod = import("/client/mic.js").catch(e => { console.warn("mic.js", e); micBtn.style.display = "none"; return null; });
 let mic = null;
@@ -2042,9 +2110,16 @@ micBtn.addEventListener("click", async () => {
   mic = new mod.LiveMic({ audioContext: ac, captionEl: document.getElementById("caption"),
                           // &micprobe=1: upload what the mic heard when it is switched off (debug)
                           probeUrl: QS.has("micprobe") ? "/api/assistant/micprobe" : null,
+                          // Finished sentences become questions for Enruc (null = captions only).
+                          onAsk: ASK && meId ? askEnruc : null,
                           onState: s => {
                             micBtn.className = "tool" + (s === "off" ? "" : " " + s);   // keep .tool: it is the sticker shape
                             micBtn.innerHTML = svg(s === "held" ? "micoff" : "mic");   // muted while the app talks
+                            // He leans in while the kid speaks (USERXP.md §3.1 "listening"),
+                            // and only from waiting: never cut a story or a question short.
+                            if (!ASK) return;
+                            if (s === "speaking" && enrucAct === "waiting") enrucTo("listening");
+                            else if (s !== "speaking" && enrucAct === "listening") enrucTo("waiting");
                           },
                           // Level ring: grows with the input level from -60 dBFS (0 px) to -20 (14 px),
                           // so you see the mic hears you even before a caption arrives.
@@ -2052,13 +2127,15 @@ micBtn.addEventListener("click", async () => {
                             const px = Math.max(0, Math.min(14, (db + 60) * 14 / 40));
                             micBtn.style.boxShadow = mic && !mic.held ? `0 0 0 ${px.toFixed(1)}px rgba(255,255,255,.55)` : "";
                           } });
+  askSetup();                      // loads client/ask.js and preloads his filler lines
   try { await mic.start(); }
   catch (e) { mic.stop(); mic = null; hintAdult("No puc obrir el micròfon (" + e.message + "): cal donar-hi permís."); }
 });
-// The mic keeps listening while Enruc / a story talks (decided 2026-12-11: the kid must be able to
-// talk at any time). The browser's echo cancellation (getUserMedia echoCancellation) is what keeps
-// the app's own voice out of the captions; if it leaks on a phone, mic.hold(true/false) on narr's
-// play / pause / ended events is the switch to mute it again.
+// The mic keeps listening while Enruc tells a story (decided 2026-12-11: the kid must be able to
+// talk at any time) — the browser's echo cancellation keeps the app's own voice out of the
+// captions. The one exception is his ANSWER to a spoken question: there the mic is muted
+// (mic.hold) from the moment the question is sent until he has finished, because otherwise his
+// filler line and his answer would be heard as the next question. Not yet tried on a phone.
 
 main();
 </script>

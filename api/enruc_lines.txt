@@ -75,6 +75,17 @@ Ara no t'he fet cap pregunta. Posa una figura al mapa i t'explico una història!
 [evolve]   # one line
 Ui, ui, ui... Què em passa? Estic creixent! Ara sóc un {label}!
 
+# What he says the instant the child stops talking, while the answer is being prepared. These
+# are played from a pre-synthesised cache, so they must stay SHORT (about a second of speech):
+# they exist to fill the ~3 s the models need, not to say anything. No question in them, so the
+# child is not expected to answer while we are busy.
+[thinking]
+Mmm... deixa'm pensar!
+Ooh, bona pregunta! Espera...
+Un momentet, que hi penso!
+A veure, a veure...
+Això m'agrada! Deixa'm recordar...
+
 # What he says on his own when nothing happens for a while, by mood
 [idle.content]
 Iii-haaa! Quin bon dia per descobrir Catalunya!

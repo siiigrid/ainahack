@@ -153,3 +153,49 @@ def test_encode_wav_is_valid_16k_pcm(js):
         assert (w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()) == (1, 2, 16000, 5)
         v = np.frombuffer(w.readframes(5), "<i2")
     assert list(v) == [0, 16383, -16384, 32767, -32768]
+
+
+# --------------------------------------------------------------------------- #
+# The onAsk hook: a finished sentence goes to the page (which asks Enruc) instead of
+# straight to /assistant/transcribe, so it is transcribed once, not twice.
+# --------------------------------------------------------------------------- #
+def ask_harness(js):
+    """A LiveMic with no DOM and no network: only its segment handler is exercised."""
+    js.eval("""
+    function askRun(final, withHook) {
+      const m = Object.create(LiveMic.prototype);
+      const log = {asked: [], captions: [], fetched: 0};
+      m.captions = { update: c => log.captions.push(c), lines: new Map() };
+      m.interimBusy = false;
+      m.url = "/api/assistant/transcribe";
+      m.onAsk = withHook ? (wav, seg) => { log.asked.push({bytes: wav.byteLength, seg}); } : null;
+      // V8 has no browser APIs: stub the three the caption path touches.
+      globalThis.FormData = class { append() {} };
+      globalThis.Blob = class { constructor(parts) { this.size = (parts[0] || {}).byteLength || 0; } };
+      globalThis.fetch = () => { log.fetched++; return Promise.reject(new Error("no network in V8")); };
+      m._onSegment({seg: 7, audio: new Float32Array(1600), final: final, dropped: false});
+      return JSON.stringify(log);
+    }
+    """)
+    return lambda final, hook: json.loads(js.call("askRun", final, hook))
+
+
+def test_a_finished_sentence_goes_to_the_hook_and_not_to_whisper(js):
+    out = ask_harness(js)(True, True)
+    assert len(out["asked"]) == 1
+    assert out["asked"][0]["seg"] == 7
+    assert out["asked"][0]["bytes"] == 44 + 2 * 1600      # a real WAV of that segment
+    assert out["fetched"] == 0                            # mic.js transcribed nothing itself
+    assert out["captions"] == [{"seg": 7, "text": "", "final": True}]   # its interim is cleared
+
+
+def test_an_interim_still_goes_to_whisper_even_with_the_hook(js):
+    """Live captions while the kid is still talking are unchanged: that is what they are for."""
+    out = ask_harness(js)(False, True)
+    assert out["asked"] == [] and out["fetched"] == 1
+
+
+def test_without_the_hook_nothing_changes(js):
+    """The old behaviour (captions only, &ask=0) must keep working exactly as before."""
+    out = ask_harness(js)(True, False)
+    assert out["asked"] == [] and out["fetched"] == 1

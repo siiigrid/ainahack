@@ -103,6 +103,15 @@ def nokey(monkeypatch):
     A.set_client(None)
 
 
+@pytest.fixture
+def slow(monkeypatch):
+    """
+    ASSISTANT_FAST=0: every decision goes to the models and retrieval always reranks. Used by
+    the tests that are about that path (it is the fallback, and it must keep working).
+    """
+    monkeypatch.setattr(A, "FAST", False)
+
+
 # --------------------------------------------------------------------------- #
 # Parsing and decision
 # --------------------------------------------------------------------------- #
@@ -142,7 +151,7 @@ def test_low_confidence_asks_to_clarify(fake):
     assert A.route(A.decide("eh?", VEGS)) == "clarify"
 
 
-def test_catdecide_failure_falls_back_to_keywords(fake):
+def test_catdecide_failure_falls_back_to_keywords(fake, slow):
     fake.fail = {"catdecide-1"}
     d = A.decide("Vull afegir una foto", VEGS)
     assert d.source == "keywords" and "catdecide failed" in d.error
@@ -160,7 +169,7 @@ def test_catdecide_failure_falls_back_to_keywords(fake):
     ("Vull veure castellers de color lila", "ask"),
     ("Hola!", "clarify"),
 ])
-def test_keyword_fallback(nokey, text, action):
+def test_keyword_fallback(nokey, slow, text, action):
     d = A.decide(text, VEGS)
     assert d.source == "keywords"
     assert A.route(d) == action
@@ -169,6 +178,72 @@ def test_keyword_fallback(nokey, text, action):
 def test_keyword_fallback_subanswers(nokey):
     d = A.decide("Explica'm una llegenda de l'Alt Pirineu i Aran", VEGS)
     assert A.sub(d.culture) == "Histories" and A.sub(d.vegueria) == "Alt Pirineu i Aran"
+
+
+# --------------------------------------------------------------------------- #
+# Fast path (FAST, on by default): the route from the words, retrieval without rerank
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("text,action,culture", [
+    ("Vull una història dels gegants de Solsona", "ask", "Gegants"),
+    ("Explica'm més sobre els gegants de Vilafranca", "ask", "Gegants"),
+    ("Qui són els castellers de Valls?", "ask", "Castellers"),
+    ("Vull un conte del Pirineu", "ask", "Histories"),
+    ("Explícame un cuento de gigantes", "ask", "Gegants"),
+    ("La càmera no funciona", "troubleshoot", None),
+    ("Vull afegir una foto", "add_image", None),
+    ("Ensenya'm les meves fotos", "show_data", None),
+])
+def test_route_local_decides_the_clear_cases(text, action, culture):
+    assert A.route_local(text) == (action, culture)
+
+
+@pytest.mark.parametrize("text", ["Hola", "No ho sé", "Vull jugar", "I ara què?"])
+def test_route_local_defers_when_it_is_not_sure(text):
+    assert A.route_local(text) == (None, None)
+
+
+def test_route_local_puts_problems_and_photos_before_content_words():
+    assert A.route_local("No es veuen les fotos dels gegants")[0] == "troubleshoot"
+    assert A.route_local("Vull afegir una foto dels castellers")[0] == "add_image"
+    assert A.route_local("Ensenya'm les meves fotos de gegants")[0] == "show_data"
+
+
+def test_a_clear_question_never_calls_catdecide(fake):
+    d = A.decide("Vull una història dels gegants de Barcelona", VEGS)
+    assert d.source == "local" and d.error is None
+    assert A.route(d) == "ask"
+    assert A.sub(d.culture) == "Gegants"
+    assert A.sub(d.vegueria) == "Barcelona"      # from the keyword rules, as before
+    assert fake.calls == []                      # no model was asked anything
+
+
+def test_an_unclear_utterance_still_goes_to_catdecide(fake):
+    fake.decide = {"intent": "ask"}
+    d = A.decide("i això?", VEGS)
+    assert d.source == "catdecide"
+    assert fake.calls == ["/chat/completions"]
+
+
+def test_fast_off_sends_everything_to_the_model(fake, slow):
+    fake.decide = {"intent": "ask"}
+    d = A.decide("Vull una història dels gegants", VEGS)
+    assert d.source == "catdecide" and fake.calls == ["/chat/completions"]
+
+
+def test_the_local_route_is_never_wrong_on_the_labelled_sets():
+    """
+    The safety property of the fast path, checked offline against the team's own labelled
+    utterances (api/eval_assistant.py): on the ones it decides it must agree with the label, and
+    it is free to defer the rest to CatDecide. Measured 2026-12-12: 28 of 38 dev and 6 of 14
+    held-out decided locally, none wrong.
+    """
+    import eval_assistant as E
+    for split in (E.CASES, E.HELDOUT):
+        for text, want in split:
+            action, _culture = A.route_local(text)
+            assert action in (None, want), f"{text!r} -> {action}, label {want}"
+    decided = [t for t, _ in E.CASES if A.route_local(t)[0] is not None]
+    assert len(decided) >= 25            # it must actually save calls, not defer everything
 
 
 # --------------------------------------------------------------------------- #
@@ -181,21 +256,48 @@ DOCS = [
 ]
 
 
-def test_retrieve_with_rerank_keeps_relevant_only(fake):
+def test_retrieve_with_rerank_keeps_relevant_only(fake, slow):
     hits, notes = A.retrieve("castellers morats", DOCS, culture="Castellers")
     assert notes == [] and [d.id for d, _ in hits] == ["1"]
 
 
-def test_retrieve_filters_fall_back_when_empty(fake):
+def test_retrieve_filters_fall_back_when_empty(fake, slow):
     # No Gegants doc: the filter is dropped instead of returning nothing.
     hits, _ = A.retrieve("castellers lila", DOCS, culture="Gegants")
     assert [d.id for d, _ in hits] == ["1"]
 
 
-def test_retrieve_without_key_uses_keywords(nokey):
+def test_retrieve_without_key_uses_keywords(nokey, slow):
     hits, _ = A.retrieve("una pastora", DOCS)
     assert [d.id for d, _ in hits] == ["3"]
     assert A.retrieve("res a veure", DOCS)[0] == []
+
+
+def test_small_pool_skips_the_rerank_call(fake):
+    """Vegueria + culture leave few stories: order them here, no round trip to rerank."""
+    hits, notes = A.retrieve("castellers", DOCS, culture="Castellers", vegueria="Barcelona")
+    assert [d.id for d, _ in hits] == ["1"]
+    assert "/rerank" not in fake.calls
+    assert any("rerank skipped" in n for n in notes)
+
+
+def test_a_small_pool_always_answers_with_something(fake):
+    """
+    The failure the fast path exists to fix: a vague question ("explica'm una llegenda d'aquí")
+    matched no word of any story, rerank scored everything below MIN_REL and the child was told
+    we know nothing. With the pool already narrowed by the map, we answer from it anyway.
+    """
+    hits, _ = A.retrieve("explica'm una llegenda d'aquí", DOCS, vegueria="Alt Pirineu i Aran")
+    assert [d.id for d, _ in hits] == ["3"]
+    assert "/rerank" not in fake.calls
+
+
+def test_a_long_pool_is_still_reranked(fake):
+    many = DOCS + [A.Doc("story", f"s{i}", f"Castellers {i}", "camisa lila" if i == 7 else "res",
+                         "Castellers", "Barcelona") for i in range(A.RERANK_MIN_POOL + 2)]
+    hits, _ = A.retrieve("castellers lila", many, culture="Castellers")
+    assert "/rerank" in fake.calls
+    assert [d.id for d, _ in hits][0] == "s7"      # the fake scores "lila" highest
 
 
 def test_answer_no_hits_does_not_call_llm(fake):
@@ -278,7 +380,7 @@ def test_endpoint_speak_returns_wav(api):
     assert r.status_code == 200 and r.headers["content-type"] == "audio/wav" and r.content.startswith(b"RIFF")
 
 
-def test_agreement_rule_acts_between_thresholds_only_when_keywords_agree(fake):
+def test_agreement_rule_acts_between_thresholds_only_when_keywords_agree(fake, slow):
     # CatDecide 0.55 on show_data; "quants punts tinc" -> keywords also say show_data -> act.
     fake.decide, fake.conf = {"intent": "show_data"}, 0.55
     assert A.route(A.decide("quants punts tinc", VEGS)) == "show_data"
