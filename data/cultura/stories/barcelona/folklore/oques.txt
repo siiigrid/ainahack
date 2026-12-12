@@ -1,9 +1,12 @@
-Les oques de la catedral
+Comptar oques
 
-A la catedral de Barcelona hi viuen unes oques. De debò!
-Són blanques i n'hi ha tretze.
-Tenen un estany amb una font per a elles soles.
-Quac, quac! Si hi vas, les pots anar a veure.
+A la catedral de Barcelona hi viuen unes oques blanques.
+Vaig voler comptar-les, però no paraven quietes.
+Primer me'n van sortir onze. Després, quinze.
+Una em mirava com si ho fes molt malament.
+Al final m'ho va dir un senyor: n'hi ha tretze.
+L'oca ja ho sabia.
 
-? Quins animals viuen a la catedral? | unes oques | uns micos | unes vaques
+? Quantes oques hi ha a la catedral? | tretze | dues | cent
+
 # Font: https://catedralbcn.org/en/the-cathedral/traditions/

@@ -1,9 +1,12 @@
-La camisa rosa
+El paraigua perdut
 
-A Valls els agraden moltíssim els castells.
-Una de les seves colles es diu Colla Vella dels Xiquets de Valls.
-Xiquets vol dir nens!
-La seva camisa és de color rosa, i així tothom els reconeix de seguida.
+A Valls em vaig trobar un paraigua.
+És del senyor de la camisa rosa, em van dir.
+Però la Colla Vella, que són castellers, porten tots la camisa rosa.
+N'hi havia per tota la plaça, i vaig haver de preguntar un per un.
+Era de l'últim.
+I ja havia parat de ploure.
 
 ? De quin color és la camisa de la Colla Vella? | rosa | negra | verda
+
 # Font: https://ca.wikipedia.org/wiki/Colla_Vella_dels_Xiquets_de_Valls

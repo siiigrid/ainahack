@@ -1,9 +1,11 @@
-Lo Fardatxo
+El drac de dues veus
 
-A Rasquera hi ha un drac que es diu lo Fardatxo.
-Un fardatxo és un llangardaix. Així en diuen a l'Ebre!
-El porten dues persones amagades a sota.
-Treu foc i es belluga molt!
+A Rasquera hi ha un drac que es diu lo Fardatxo. A l'Ebre, un fardatxo és un llangardaix.
+El porten dues persones amagades a sota, però jo no ho sabia.
+Li vaig preguntar on anava.
+A la dreta, va dir una veu. A l'esquerra, va dir l'altra.
+Encara són allà.
 
-? Què vol dir fardatxo? | llangardaix | formatge | sabata
+? Què és un fardatxo? | un llangardaix | un formatge | una sabata
+
 # Font: https://ca.wikipedia.org/wiki/Lo_Fardatxo_de_Rasquera

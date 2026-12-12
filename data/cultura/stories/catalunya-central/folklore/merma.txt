@@ -1,9 +1,11 @@
-Els capgrossos de Vic
+Tres colors alhora
 
-A Vic hi ha tres capgrossos molt estimats.
-Es diuen la Merma, la Vella i el Nen.
-Cadascun té la seva colla: la de la Merma va de verd, la de la Vella va de negre i la del Nen, de vermell.
-Amb quina aniries tu?
+A Vic hi ha tres capgrossos: la Merma, la Vella i el Nen.
+La colla de la Merma va de verd, la de la Vella, de negre, i la del Nen, de vermell.
+Jo no volia que ningú s'enfadés i em vaig posar els tres colors.
+Dos cotxes es van aturar.
+Es pensaven que era un semàfor.
 
 ? De quin color va la colla de la Merma? | de verd | de blanc | de lila
+
 # Font: https://www.vic.cat/serveis/cultura/cultura/projectes-i-cites-anuals/calendari-festiu/festa-major/fm-2026_programa-de-ma.pdf

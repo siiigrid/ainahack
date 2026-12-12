@@ -235,9 +235,9 @@ p50 1.6 s (max 3.8 s); TTS 0.7 s; Whisper 0.5 s. The sets are small and written 
 children: re-run the eval on real utterances from `api/runs/*_assistant/decisions.jsonl`.
 
 **Stories read aloud.** Since 2026-12-12 the stories are short, hand-edited texts about
-today, not history: what the local colla is called, the colour of its shirt, the name of the
-giant. The first ones (ALIA-40B retelling archive facts) were too much about dates for children.
-- 48 TXT files in `data/cultura/stories/<vegueria>/<tema>/`: 2 for each of the 24 pairs, 33-50
+today, not history. Each is a small mishap of Enruc's (invented, first person) around one true
+fact (the local colla's shirt, the giant's name), with a dry last line; no sound effects. The first ones (ALIA-40B retelling archive facts) were too much about dates for children.
+- 48 TXT files in `data/cultura/stories/<vegueria>/<tema>/`: 2 for each of the 24 pairs, at most 60
   words, each with one written question for Enruc and the web page its facts come from. The
   format is at the top of `api/ingest_stories.py`; `api/tests/test_stories.py` checks length, no
   years, a source, and that the answer is said in the story.
@@ -406,8 +406,8 @@ face: his drawing is the mood).
   can be looked at without a camera; the real check is still a phone in front of the board.
 
 **Editable texts (no code).**
-- Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; aim for
-  under 50 words). After editing, from `api/`: `../.venv/bin/python ingest_stories.py` (add
+- Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; at most
+  60 words). After editing, from `api/`: `../.venv/bin/python ingest_stories.py` (add
   `--warm all` to pre-record the audio). The first short versions only cut words from the
   reviewed stories; the long originals stay in `histories_revisades.json`.
 - Enruc's lines: `api/enruc_lines.txt`, then restart the data API. No guilt, no photos of the child.

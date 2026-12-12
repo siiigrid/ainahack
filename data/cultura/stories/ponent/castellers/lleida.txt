@@ -1,9 +1,11 @@
-Castells de vuit pisos
+Quan no va l'ascensor
 
-A la ciutat de Lleida hi ha una colla que es diu Castellers de Lleida.
-Han arribat a fer castells de vuit pisos!
-Compta amb els dits: un, dos, tres, quatre, cinc, sis, set i vuit.
-Oi que és alt?
+Els Castellers de Lleida han arribat a fer castells de vuit pisos.
+Casa meva en té cinc, i l'ascensor no funciona.
+Els vaig demanar si em podien pujar la compra fins al balcó.
+Em van dir que no, però amb molta educació.
+Un es va quedar una mandarina.
 
-? Quants pisos tenen els seus castells més alts? | vuit | dos | cent
+? De quants pisos han fet castells? | de vuit pisos | de dos pisos | de cent pisos
+
 # Font: https://ca.wikipedia.org/wiki/Castellers_de_Lleida

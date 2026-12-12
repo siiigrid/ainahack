@@ -1,9 +1,11 @@
-Els gegants del Pi
+El pitjor amagatall del món
 
-A Barcelona hi ha uns gegants molt famosos: els gegants del Pi.
-Ell es diu Mustafà i ella es diu Elisenda.
-Viuen en una església, la basílica del Pi.
-Fins i tot tenen una cançó! El gegant del Pi ara balla, ara balla...
+En Mustafà, el gegant del Pi, és molt dolent jugant a fet i amagar.
+S'amaga darrere d'un arbre, i li surt el cap per dalt.
+S'amaga sota una taula, i l'aixeca tota.
+Només hi ha un lloc on hi cap bé: casa seva, perquè viu en una església.
+Però sempre s'amaga allà, i ja no té gràcia.
 
-? Com es diu el gegant del Pi? | Mustafà | Joanet | Carlemany
+? On viu en Mustafà? | en una església | en un arbre | sota una taula
+
 # Font: https://barcelona.cat/culturapopular/en/festivals/festival-imagery/gegants/gegants-del-pi

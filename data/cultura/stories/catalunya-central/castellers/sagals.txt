@@ -1,9 +1,11 @@
-Els Sagals taronja
+Parlar amb una carbassa
 
-A Vic hi ha una colla de castellers que es diu Sagals d'Osona.
-Un sagal és un noi jove.
-Porten la camisa de color taronja, com una carbassa.
-Se'ls veu de ben lluny!
+Els Sagals d'Osona, uns castellers de Vic, porten la camisa taronja.
+Un dia em vaig perdre pel mercat i em van dir que busqués algú de color taronja, que m'ajudaria.
+Vaig estar una bona estona parlant amb una carbassa.
+Escoltava molt bé.
+Però de carrers, no en sabia res.
 
 ? De quin color és la camisa dels Sagals? | taronja | blanca | blava
+
 # Font: https://ca.wikipedia.org/wiki/Sagals_d'Osona

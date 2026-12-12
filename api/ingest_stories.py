@@ -10,8 +10,10 @@ TEXTS TO EDIT: data/cultura/stories/<vegueria slug>/<tema>/<name>.txt, one story
     ? De quin color és la camisa? | gris | rosa | verd    <- Enruc's question: RIGHT answer first
     # Font: https://ca.wikipedia.org/wiki/...             <- where it comes from; not read aloud
 
-Simple, present-day facts, not history: what the colla is called, what the giant is called. Keep
-it under ~50 words. The options are shuffled for the child. Several `?` lines are allowed (he asks
+The recipe: one silly situation that happens to Enruc (he tells it in first person), ONE true
+fact about today (the question asks about it or about what happened), and a dry last line. The
+mishaps are invented, the fact is not. Plain sentences: no sound effects, no "shout with me", no
+years. At most 60 words. The options are shuffled for the child. Several `?` lines are allowed (he asks
 one not solved yet); with none, Enruc tells the story and asks nothing. A new file is a new story,
 a deleted file removes it, and the file name identifies it (edit the title freely).
 After editing: rerun this script (no server restart needed).
