@@ -4,6 +4,8 @@ AinaHack 2026. A child puts a figurine (casteller, gegant or llibre) on a physic
 Catalonia; the phone camera sees which one and where, and **Enruc**, a little Catalan donkey, tells
 a story about it and asks a question.
 
+[![Demo video](https://img.youtube.com/vi/dSqhOsz0ILc/maxresdefault.jpg)](https://www.youtube.com/watch?v=dSqhOsz0ILc)
+
 | Read | For |
 |---|---|
 | This file | Running everything on your own laptop |
