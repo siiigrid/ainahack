@@ -1,0 +1,14 @@
+[
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478ed"},"name":"Jordi Puigdomènech","email":"jordi.puigdomenech@example.cat","created_at":{"$date":"2025-11-19T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478ee"},"name":"Marta Ferrer i Soler","email":"marta.ferrer.i.soler@example.cat","created_at":{"$date":"2026-08-16T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478ef"},"name":"Pau Casals Vidal","email":"pau.casals.vidal@example.cat","created_at":{"$date":"2026-08-21T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f0"},"name":"Núria Bosch Serra","email":"nuria.bosch.serra@example.cat","created_at":{"$date":"2026-08-26T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f1"},"name":"Arnau Roca Pujol","email":"arnau.roca.pujol@example.cat","created_at":{"$date":"2026-09-29T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f2"},"name":"Laia Vilaseca","email":"laia.vilaseca@example.cat","created_at":{"$date":"2026-01-06T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f3"},"name":"Oriol Camps Riera","email":"oriol.camps.riera@example.cat","created_at":{"$date":"2025-12-15T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f4"},"name":"Montserrat Prat","email":"montserrat.prat@example.cat","created_at":{"$date":"2026-10-09T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f5"},"name":"Biel Cabrera Mas","email":"biel.cabrera.mas@example.cat","created_at":{"$date":"2026-03-10T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f6"},"name":"Aina Garriga","email":"aina.garriga@example.cat","created_at":{"$date":"2026-05-23T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f7"},"name":"Roger Valls Teixidor","email":"roger.valls.teixidor@example.cat","created_at":{"$date":"2026-06-24T17:14:32.793Z"}},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478f8"},"name":"Mireia Sala Costa","email":"mireia.sala.costa@example.cat","created_at":{"$date":"2025-12-07T17:14:32.793Z"}}
+]

@@ -1,0 +1,10 @@
+[
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478bc"},"name":"Alt Pirineu i Aran"},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478bd"},"name":"Barcelona"},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478be"},"name":"Camp de Tarragona"},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478bf"},"name":"Catalunya Central"},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478c0"},"name":"Comarques Gironines"},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478c1"},"name":"Ponent"},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478c2"},"name":"Penedès"},
+{"_id":{"$oid":"6b1c2f786ecaa6ca3cb478c3"},"name":"Terres de l'Ebre"}
+]

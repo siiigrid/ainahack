@@ -1,0 +1,12 @@
+Em falta un retolador
+
+La Colla Castellera de Figueres porta la camisa lila.
+Els vaig voler fer un dibuix, però no tenia el color lila.
+Barreja vermell i blau, em van dir.
+Vaig barrejar vermell, blau i, per si de cas, tots els altres.
+Va sortir marró.
+Em van donar les gràcies i un retolador lila.
+
+? De quin color és la camisa de la colla de Figueres? | lila | taronja | blanca
+
+# Font: https://ca.wikipedia.org/wiki/Colla_Castellera_de_Figueres

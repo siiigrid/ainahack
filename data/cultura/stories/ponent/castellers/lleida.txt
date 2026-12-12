@@ -1,0 +1,11 @@
+Quan no va l'ascensor
+
+Els Castellers de Lleida han arribat a fer castells de vuit pisos.
+Casa meva en té cinc, i l'ascensor no funciona.
+Els vaig demanar si em podien pujar la compra fins al balcó.
+Em van dir que no, però amb molta educació.
+Un es va quedar una mandarina.
+
+? De quants pisos han fet castells? | de vuit pisos | de dos pisos | de cent pisos
+
+# Font: https://ca.wikipedia.org/wiki/Castellers_de_Lleida

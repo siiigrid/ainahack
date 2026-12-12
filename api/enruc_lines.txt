@@ -1,0 +1,148 @@
+# Enruc's lines: everything he says that is not a story. Edit freely and restart the data API
+# (the story texts are in data/cultura/stories/, one TXT per story).
+#
+# Format: [section], then one line per variant (a line = one thing he can say). Where a section
+# has several lines, he picks one each time; sections marked "one line" use only the first.
+# Keep the {placeholders}: {kid} name, {fig} el Gegant, {a_veg} "al Penedès", {de_veg} "del
+# Penedès", {ans} the right answer, {title} story title, {stories} "de gegants", {label} his form,
+# {sentence}/{ask}/{opts} of the question. Lines starting with # are comments.
+#
+# For kids aged ~4-10. Short, warm, spoken. Never: ask for photos of the child or of people,
+# make the child feel guilty or responsible for his feelings, or sound fed up with them.
+
+[hello]   # one line
+Hola {kid}! Sóc l'Enruc, el teu ruc. Posa una figura al mapa i t'explicaré una història!
+
+[hello.anon]   # one line: no kid logged in
+Hola! Sóc l'Enruc, el teu ruc. Encara no sé qui ets: entra amb el teu nom i juguem.
+
+[mood_hello.trist]   # one line: said before a need line when he has not played for a while
+T'he trobat a faltar! 
+
+# What he would like most when he is not content (one line each)
+[need.historia]
+Tinc moltes ganes d'explicar-te una història! Posa una figura al mapa.
+[need.joc]
+Juguem? Escolta una història i et faré una pregunta!
+[need.foto]   # only used when photos exist in the app (ENRUC_NEEDS includes foto)
+Quan vegis uns gegants, un castell o un monument, fes-ne una foto i me l'ensenyes!
+
+[announce]   # one line: a figurine was placed
+Has posat {fig} {a_veg}!
+
+[story.new]
+Ohhh... ara me'n recordo d'una història. Escolta!
+Mmm... això em porta records. T'explico una història!
+
+[story.retell]   # one line
+Recordes «{title}»? T'agrada tant que te la torno a explicar!
+
+[story.none]   # one line
+Mmm, encara no sé cap història {stories} {de_veg}. Prova amb una altra figura!
+
+[question]   # one line
+Ara una pregunta! Et vaig dir que {sentence}. {ask} {opts}?
+[question.text]   # one line; questions written in the story files ("?" lines)
+Ara una pregunta! {question} {opts}?
+[question.ask.lloc]   # one line
+A quin lloc era?
+[question.ask.any]   # one line
+Quin any era?
+
+[heard.no_question]   # one line
+I així va ser! T'ha agradat?
+
+# A photo arrived (the app can't see what is in it, so don't name things)
+[photo.place]
+Iii-haaa! Quina foto més xula! L'heu feta {a_veg}!
+Ohhh, m'encanta! Una foto feta {a_veg}! Gràcies per ensenyar-me-la!
+[photo.no_place]   # we don't know where it was taken
+Iii-haaa! Quina foto més xula! Gràcies per ensenyar-me-la!
+
+[answer.correct]
+Iii-haaa! Molt bé! La resposta és: {ans}!
+Iii-haaa! Ho has encertat: {ans}! Quina memòria!
+
+[answer.wrong]
+Gairebé! La resposta és: {ans}. La pròxima segur que l'encertes!
+Uix, per poc! La resposta és: {ans}. Ja la saps per a la pròxima!
+
+[answer.retry]   # a first wrong tap: the answer is NOT said, the question stays open
+Uix, aquesta no és! Torna-ho a intentar!
+Mmm... no! Pensa-hi una mica i torna-ho a intentar!
+
+[answer.dont_know]
+Cap problema! La resposta és: {ans}. Ara ja ho saps!
+No passa res, a mi també se m'obliden les coses. La resposta és: {ans}!
+
+[answer.no_question]   # one line
+Ara no t'he fet cap pregunta. Posa una figura al mapa i t'explico una història!
+
+[evolve]   # one line
+Ui, ui, ui... Què em passa? Estic creixent! Ara sóc un {label}!
+
+# After a story, before his own question: he invites the kid to ask whatever they want out loud
+# (the mic turns their sentence into a question, PROJECT.md 6.1). Short, and never a yes/no he
+# would have to answer himself. Only said when asking out loud is possible at all.
+[invite]
+Tens algun dubte o alguna curiositat? Pregunta-m'ho!
+Vols saber res més d'això? Pregunta-m'ho!
+Si tens cap curiositat, digue-m'ho i t'ho explico!
+Alguna cosa que no hagis entès? Pregunta-m'ho!
+
+# What he says the instant the child stops talking, while the answer is being prepared. These
+# are played from a pre-synthesised cache, so they must stay SHORT (about a second of speech):
+# they exist to fill the ~3 s the models need, not to say anything. No question in them, so the
+# child is not expected to answer while we are busy.
+[thinking]
+Mmm... deixa'm pensar!
+Ooh, bona pregunta! Espera...
+Un momentet, que hi penso!
+A veure, a veure...
+Això m'agrada! Deixa'm recordar...
+
+# What he says on his own when nothing happens for a while, by mood
+[idle.content]
+Iii-haaa! Quin bon dia per descobrir Catalunya!
+Tinc les orelles ben atentes... On anem ara?
+Hop, hop! M'agrada molt jugar amb tu!
+Mmm, quina història t'explicaré avui?
+
+[idle.normal]
+Ei! Anem a descobrir un altre lloc?
+Psst... Posa una figura al mapa i t'explico una cosa!
+
+[idle.trist]
+Uaaah... quina son! Juguem una mica?
+Tinc ganes d'aventures! On anem avui?
+Vols que t'expliqui una història? En sé moltes!
+
+# What he says when his mood changes (one line each)
+[mood_change.content]
+Iii-haaa! Ara sí que estic content!
+[mood_change.normal]
+Mmm... Què et sembla si fem alguna cosa?
+[mood_change.trist]
+Ei, t'he trobat a faltar! 
+
+# Travel mode (Viatges): photo missions. {de_place} = 'de la Seu Vella', 'del drac...', {done} = missions done there
+[mission.done]
+Iii-haaa! Quina foto {de_place}! Ja en portem {done} de 3 {a_veg}.
+Ohhh, una foto {de_place}! M'encanta! Ja en tenim {done} de 3 {a_veg}.
+[mission.again]   # the child redid a mission they had already done: new photo, no new XP
+Una foto nova {de_place}! Me la quedo, gràcies!
+[mission.conquered]   # the third mission of a vegueria: it is conquered
+Visca! Ja tenim les tres fotos! Hem conquerit {el_veg}! Iii-haaa!
+[mission.locked]   # one line: missions open after hearing a story of that vegueria on the board
+Primer escolta una història d'aquí amb el mapa de la taula, i després vindrem a fer fotos!
+[mission.deleted]   # the child deleted a mission's photo (Esborra la foto): it is to do again
+Fet, l'he esborrat! Quan vulguis, en fem una altra.
+D'acord, foto esborrada. Ja en farem una de nova!
+
+[mission.match]   # one line, said before the mission line when the check recognised the place
+Sí, és {el_place}! 
+[mission.nomatch]   # the check says the photo is something else: it doesn't count, try again
+Mmm... en aquesta foto hi veig {seen}. No hi trobo {el_place}. Ho tornem a provar?
+Ui, això sembla {seen}, i jo buscava {el_place}. Fem una altra foto?
+[mission.nomatch.noseen]   # one line: same, when the model didn't say what it saw
+Mmm... no hi trobo {el_place}. Ho tornem a provar?

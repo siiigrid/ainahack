@@ -1,0 +1,286 @@
+{
+  "font": {
+    "nom": "Institut d'Estadística de Catalunya (Idescat)",
+    "fitxer_base": "comarques.csv",
+    "url": "https://www.idescat.cat/codis/?id=50&n=10&lang=es"
+  },
+  "nota": "Aran apareix al fitxer d'origen dins del nivell 'Comarca', però institucionalment és una entitat territorial singular, no una comarca. La classificació de l'Anoia dins del Penedès segueix l'àmbit estadístic/territorial; la demarcació legal pot tenir excepcions municipals.",
+  "vegueries": {
+    "Alt Pirineu i Aran": [
+      {
+        "codi": "05",
+        "nom": "Alta Ribagorça",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "04",
+        "nom": "Alt Urgell",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "15",
+        "nom": "Cerdanya",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "25",
+        "nom": "Pallars Jussà",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "26",
+        "nom": "Pallars Sobirà",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "39",
+        "nom": "Aran",
+        "tipus": "entitat_territorial"
+      }
+    ],
+    "Barcelona": [
+      {
+        "codi": "11",
+        "nom": "Baix Llobregat",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "13",
+        "nom": "Barcelonès",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "21",
+        "nom": "Maresme",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "40",
+        "nom": "Vallès Occidental",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "41",
+        "nom": "Vallès Oriental",
+        "tipus": "comarca"
+      }
+    ],
+    "Camp de Tarragona": [
+      {
+        "codi": "01",
+        "nom": "Alt Camp",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "08",
+        "nom": "Baix Camp",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "16",
+        "nom": "Conca de Barberà",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "29",
+        "nom": "Priorat",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "36",
+        "nom": "Tarragonès",
+        "tipus": "comarca"
+      }
+    ],
+    "Catalunya Central": [
+      {
+        "codi": "07",
+        "nom": "Bages",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "14",
+        "nom": "Berguedà",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "43",
+        "nom": "Lluçanès",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "42",
+        "nom": "Moianès",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "24",
+        "nom": "Osona",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "35",
+        "nom": "Solsonès",
+        "tipus": "comarca"
+      }
+    ],
+    "Comarques Gironines": [
+      {
+        "codi": "02",
+        "nom": "Alt Empordà",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "10",
+        "nom": "Baix Empordà",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "19",
+        "nom": "Garrotxa",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "20",
+        "nom": "Gironès",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "28",
+        "nom": "Pla de l'Estany",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "31",
+        "nom": "Ripollès",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "34",
+        "nom": "Selva",
+        "tipus": "comarca"
+      }
+    ],
+    "Ponent": [
+      {
+        "codi": "18",
+        "nom": "Garrigues",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "23",
+        "nom": "Noguera",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "27",
+        "nom": "Pla d'Urgell",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "32",
+        "nom": "Segarra",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "33",
+        "nom": "Segrià",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "38",
+        "nom": "Urgell",
+        "tipus": "comarca"
+      }
+    ],
+    "Penedès": [
+      {
+        "codi": "03",
+        "nom": "Alt Penedès",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "06",
+        "nom": "Anoia",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "12",
+        "nom": "Baix Penedès",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "17",
+        "nom": "Garraf",
+        "tipus": "comarca"
+      }
+    ],
+    "Terres de l'Ebre": [
+      {
+        "codi": "09",
+        "nom": "Baix Ebre",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "22",
+        "nom": "Montsià",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "30",
+        "nom": "Ribera d'Ebre",
+        "tipus": "comarca"
+      },
+      {
+        "codi": "37",
+        "nom": "Terra Alta",
+        "tipus": "comarca"
+      }
+    ]
+  },
+  "comarca_a_vegueria": {
+    "Alta Ribagorça": "Alt Pirineu i Aran",
+    "Alt Urgell": "Alt Pirineu i Aran",
+    "Cerdanya": "Alt Pirineu i Aran",
+    "Pallars Jussà": "Alt Pirineu i Aran",
+    "Pallars Sobirà": "Alt Pirineu i Aran",
+    "Aran": "Alt Pirineu i Aran",
+    "Baix Llobregat": "Barcelona",
+    "Barcelonès": "Barcelona",
+    "Maresme": "Barcelona",
+    "Vallès Occidental": "Barcelona",
+    "Vallès Oriental": "Barcelona",
+    "Alt Camp": "Camp de Tarragona",
+    "Baix Camp": "Camp de Tarragona",
+    "Conca de Barberà": "Camp de Tarragona",
+    "Priorat": "Camp de Tarragona",
+    "Tarragonès": "Camp de Tarragona",
+    "Bages": "Catalunya Central",
+    "Berguedà": "Catalunya Central",
+    "Lluçanès": "Catalunya Central",
+    "Moianès": "Catalunya Central",
+    "Osona": "Catalunya Central",
+    "Solsonès": "Catalunya Central",
+    "Alt Empordà": "Comarques Gironines",
+    "Baix Empordà": "Comarques Gironines",
+    "Garrotxa": "Comarques Gironines",
+    "Gironès": "Comarques Gironines",
+    "Pla de l'Estany": "Comarques Gironines",
+    "Ripollès": "Comarques Gironines",
+    "Selva": "Comarques Gironines",
+    "Garrigues": "Ponent",
+    "Noguera": "Ponent",
+    "Pla d'Urgell": "Ponent",
+    "Segarra": "Ponent",
+    "Segrià": "Ponent",
+    "Urgell": "Ponent",
+    "Alt Penedès": "Penedès",
+    "Anoia": "Penedès",
+    "Baix Penedès": "Penedès",
+    "Garraf": "Penedès",
+    "Baix Ebre": "Terres de l'Ebre",
+    "Montsià": "Terres de l'Ebre",
+    "Ribera d'Ebre": "Terres de l'Ebre",
+    "Terra Alta": "Terres de l'Ebre"
+  }
+}
