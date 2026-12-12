@@ -155,6 +155,12 @@ def index():
     return FileResponse(CLIENT / "index.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/test")
+def test_page():
+    """Figurine detection test page (client/test.html): Align + tracking + bases only, no app modes."""
+    return FileResponse(CLIENT / "test.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/assets/{name}")
 def asset(name: str):
     """Map assets (geometry JSON, vegueria mask PNG). Only files directly in assets/."""
@@ -532,5 +538,6 @@ if __name__ == "__main__":
     ip = lan_ip()
     key, crt = ensure_cert(ip)
     print(f"\n  Phone URL:  https://{ip}:{args.port}   (accept the certificate warning once)")
+    print(f"  Test page:  https://{ip}:{args.port}/test   (figurine detection only)")
     print(f"  Events:     wss://{ip}:{args.port}/ws/events" + ("   [MOCK MODE]" if MOCK else "") + "\n")
     uvicorn.run(app, host="0.0.0.0", port=args.port, ssl_keyfile=str(key), ssl_certfile=str(crt))

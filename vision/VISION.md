@@ -218,6 +218,10 @@ says the camera barely moved (≤ 3 % of the width), shifted by that motion
 **No colour calibration in the app** (decision: it must just work). Presets are tuned offline:
 `replay_bases.py runs/<ts>_track` replays a logged session and reports detections per colour,
 map pixels passing each preset, a hue histogram (`hue_hist.png`) and the events it would fire.
+To test a figurine live without the app modes (OK, stories, Enruc, finger), open
+**`https://<pc-ip>:8443/test`** (`client/test.html`): Align + tracking + detection only, with
+`figura · vegueria · Ø · hue · sat` on each detection, % of the last 100 frames per figurine
+and the last `placed`/`removed`. Sessions are logged like the main page, so they can be replayed.
 
 Cons: venue light colour and map inks of similar hue. Mitigation: the colour rules above,
 replay-based tuning, Option B as verification later.

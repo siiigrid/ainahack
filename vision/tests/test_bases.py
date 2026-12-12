@@ -422,3 +422,10 @@ def test_thin_curved_blue_river_rejected():
     cv2.ellipse(img, (int(c[0]), int(c[1])), (r, r), 0, 0, 270, S.PAPER_BGR["llibre"], int(0.5 * PPC))
     frame, H = S.view_of_map(img, SEED)
     assert P.detect_bases(frame, H, OUTLINE, LOOKUP) == []
+
+
+def test_test_page_served():
+    """/test serves the minimal figurine test page (client/test.html), with the bases source."""
+    with TestClient(server.app) as client:
+        r = client.get("/test")
+    assert r.status_code == 200 and "/ws/track" in r.text and '"bases"' in r.text
