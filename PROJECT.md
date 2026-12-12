@@ -228,9 +228,9 @@ the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints 
 - Phone page: on by default, `?enruc=0` gives back the plain story narration.
 
 **Slice 2 (done): his visible state.** Enruc is a big donkey peeking from the bottom-right
-corner of the phone page. The art is a placeholder (🫏) until the PNGs arrive: drop
-`vision/assets/enruc.png` (or one per mood, `enruc_content.png` / `enruc_normal.png` /
-`enruc_trist.png`) and reload, no code change. Above him, state icons: a mood face and one icon
+corner of the phone page. The art lives in `vision/assets/` (`enruc_<form>.png` for content and
+normal, `enruc_<form>_trist.png` for the droopy look); the 🫏 emoji is only the fallback when
+a file is missing. Above him, state icons: a mood face and one icon
 per need with a bar showing how full he is.
 - Needs, 0 (just fed) → 100: 📖 `historia` (being listened to: fed by a story heard to the end),
   🎲 `joc` (playing: fed by an answer), 📷 `foto` (fed by the kid's latest photo or conquesta).
@@ -245,8 +245,10 @@ per need with a bar showing how full he is.
 - Evolution (`USERXP.md` §3): XP per figurine, +10 for a story heard, +5 for an answer, to the
   figurine of that story. Ruquet → at 150 XP *Ruc casteller / gegant / del llibre* (the figurine
   with most XP) → at 500 XP *… savi*. He announces it with a flash. Art per form drops into
-  `vision/assets/` (`enruc_<form>_<mood>.png`, `enruc_<form>.png`, e.g. `enruc_gegant_savi.png`);
-  until then the 🫏 placeholder wears a badge (🧣 👑 📚, 🎓 for savi). XP chip above the needs.
+  `vision/assets/` (`enruc_<form>_<mood>.png`, `enruc_<form>.png`, e.g. `enruc_gegant_savi.png`):
+  all seven forms are drawn (2026-12-12, from `mascot/` on the `sigrid` branch), each with a
+  `_trist` variant; a form with no file falls back to the 🫏 placeholder wearing a badge
+  (🧣 👑 📚, 🎓 for savi). XP chip above the needs.
 - Autonomy: after 40–70 s with nothing happening (and never while he talks, a story plays or a
   question is open) he does something on his own: a hop, looking around, a remark, or asks for his
   worst need (`POST /assistant/enruc/idle`, lines in `api/enruc.py`, never facts). He reacts when
