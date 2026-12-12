@@ -65,6 +65,14 @@ FIGURES = set(pipeline.BASE_COLOURS)                    # casteller, gegant, lli
 BASES_ENABLED = True
 LOOKUP = pipeline.VegueriaLookup.from_assets(ASSETS)    # label mask lookup, map px
 
+#: Auto-align (VISION.md §5.0, iteration 7): the phone sends "A" frames and the server finds
+#: the map from its green silhouette, so the child skips the manual Align. --no-autoalign
+#: makes every "A" reply ok=false (the phone then falls back to the manual Align).
+AUTOALIGN_ENABLED = True
+#: Two consecutive successful fits must agree within this many map px (5 % of the map width)
+#: before one is trusted: a single lucky fit never becomes the keyframe.
+AUTO_AGREE_MAP_PX = 50.0
+
 #: Data API (users, images, conquestes) for the photos on the phone page; see api/main.py.
 DATA_API = os.environ.get("DATA_API", "http://localhost:8000")
 
@@ -281,9 +289,16 @@ async def ws_track(ws: WebSocket):
         text  {"type": "keyframe", "H_map2key": 3x3}  (optional, sent just before "K"):
               Align guide in track px (map px -> keyframe px); restricts keyframe features
               to the map region. No reply.
+        bytes b"A" + JPEG : auto-align candidate, track px (instead of the manual Align guide).
+              The map is fitted from its silhouette (pipeline.autoalign_silhouette). Once two
+              consecutive fits agree (AUTO_AGREE_MAP_PX), THIS frame becomes the keyframe with
+              the fit as its Align guide, exactly as "keyframe" + "K" would do.
         bytes b"K" + JPEG : new keyframe (the frame at Align), track px
         bytes b"F" + JPEG : current frame, same size as the keyframe
     Reply (JSON text) to every binary message:
+        {"type": "autoalign", "ok": bool, "H_map2key": 3x3 map px -> track px | null,
+         "iou": float | null, "ms": float, "reason": str}  (to "A"; when ok it is followed by
+         the "keyframe" reply below)  or
         {"type": "keyframe", "keypoints": n, "masked": bool}  or
         {"type": "track", "ok": bool, "H": 3x3 keyframe->current (track px) | null,
          "inliers": n, "ms": processing time, "reason": str,
@@ -308,6 +323,9 @@ async def ws_track(ws: WebSocket):
     outline = np.float64(GEOMETRY["outline"])     # map px
     stab = pipeline.Stability()
     last_ok_t, last_status_t, n_at_status = 0.0, time.time(), 0
+    auto_prev = None            # last successful auto-align fit (map px -> track px), or None
+    auto_won = False            # the next keyframe comes from auto-align (logged in meta.json)
+    auto_log = []               # CSV rows of the auto-align attempts before the next keyframe
 
     async def emit(events: list[dict]) -> None:
         """Log events to the session's events.jsonl and broadcast them."""
@@ -360,6 +378,38 @@ async def ws_track(ws: WebSocket):
                 await ws.send_json({"type": "error", "reason": "bad jpeg"})
                 continue
             gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+            if kind == b"A":
+                # Auto-align candidate (track px). The fit takes ~55 ms: run it off the event loop.
+                t0 = time.perf_counter()
+                if AUTOALIGN_ENABLED:
+                    res = await asyncio.to_thread(pipeline.autoalign_silhouette, bgr, outline,
+                                                  tuple(GEOMETRY["size"]))
+                else:
+                    res = pipeline.HomographyResult(None, reason="autoalign disabled")
+                ms = (time.perf_counter() - t0) * 1000
+                iou = None if np.isnan(res.rms_map_px) else round(1 - res.rms_map_px, 3)
+                reason = res.reason
+                ok = False
+                if res.H is not None:
+                    # Agreement with the previous fit, in map px (camera -> map homographies).
+                    if auto_prev is not None:
+                        d = pipeline.homography_error_map_px(np.linalg.inv(res.H), np.linalg.inv(auto_prev),
+                                                             tuple(GEOMETRY["size"]))
+                        ok = d < AUTO_AGREE_MAP_PX
+                        reason = "" if ok else f"disagree {d:.0f}px"
+                    else:
+                        reason = "first fit"
+                auto_prev = res.H                      # None after a failure: the run restarts
+                auto_log.append(f"{time.time():.3f},{int(ok)},{iou if iou is not None else ''},{ms:.1f},{reason}")
+                print(f"[autoalign] ok={ok} iou={iou} {ms:.0f} ms {reason}")
+                await ws.send_json({"type": "autoalign", "ok": ok,
+                                    "H_map2key": res.H.tolist() if ok else None,
+                                    "iou": iou, "ms": round(ms, 1), "reason": reason})
+                if ok:
+                    H_map2key, auto_prev, auto_won = res.H, None, True
+                    kind = b"K"                        # this very frame becomes the keyframe
+                else:
+                    continue
             if kind == b"K":
                 size = (gray.shape[1], gray.shape[0])
                 use_mask = USE_MAP_MASK and H_map2key is not None
@@ -373,11 +423,17 @@ async def ws_track(ws: WebSocket):
                 cv2.imwrite(str(run / "keyframe.jpg"), bgr)
                 (run / "meta.json").write_text(json.dumps({
                     "H_map2key": H_map2key.tolist() if H_map2key is not None else None,
+                    "align": "auto" if auto_won else "manual",
                     "keyframe_size": size, "keypoints": nkp, "stability": stab.p,
                     "bases_enabled": BASES_ENABLED, "base_colours": pipeline.BASE_COLOURS,
                     "base_s_min": pipeline.BASE_S_MIN, "base_v_min": pipeline.BASE_V_MIN,
                     "base_diam_cm": pipeline.BASE_DIAM_CM, "map_width_cm": pipeline.MAP_WIDTH_CM},
                     indent=1))
+                if auto_log:
+                    # Every auto-align attempt of this keyframe (how long the child had to aim).
+                    (run / "autoalign.csv").write_text("t,ok,iou,ms,reason\n" + "\n".join(auto_log) + "\n")
+                    auto_log = []
+                auto_won = False
                 if mask is not None:
                     cv2.imwrite(str(run / "keyframe_mask.png"), mask)
                 H_map2key = None   # a meta message applies to one keyframe only
@@ -532,9 +588,12 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8443)
     ap.add_argument("--mock", action="store_true", help="also emit scripted events on /ws/events")
     ap.add_argument("--no-bases", action="store_true", help="disable coloured-base detection")
+    ap.add_argument("--no-autoalign", action="store_true",
+                    help="refuse auto-align: the phone falls back to the manual Align")
     args = ap.parse_args()
     MOCK = args.mock
     BASES_ENABLED = not args.no_bases
+    AUTOALIGN_ENABLED = not args.no_autoalign
     ip = lan_ip()
     key, crt = ensure_cert(ip)
     print(f"\n  Phone URL:  https://{ip}:{args.port}   (accept the certificate warning once)")

@@ -590,9 +590,20 @@ SIL_MIN_AREA_FRAC = 0.04
 SIL_ROT_STEP = 5
 #: ECC Gaussian blur scales (px of the fitting image), coarse to fine.
 SIL_ECC_SIGMAS = (12, 6, 3)
+#: ECC stop criteria per scale (iterations, correlation increment).
+SIL_ECC_ITERS = 100
+SIL_ECC_EPS = 1e-5
+#: Width (px) of the ECC template = the map frame scaled down (ECC cost ~ template size).
+SIL_TEMPLATE_W = 400
 #: Minimum IoU between the fitted outline and the silhouette to accept a fit. The map is cut
-#: freehand, so even a perfect fit stays < 1: on the 8 photos of 2026-12-12 it was 0.90-0.91.
-SIL_MIN_IOU = 0.80
+#: freehand, so even a perfect fit stays < 1: on 8 photos + 175 phone frames of 2026-12-12 it
+#: was 0.883-0.909. Other green shapes: triangle 0.77, rectangle 0.75, circle/blob ≤ 0.62.
+SIL_MIN_IOU = 0.85
+#: Radius of the closing that bridges the black vegueria lines, as a fraction of the image's
+#: long side. Measured on session 20261212-091335 (lines freshly inked): 0 -> 32/50 frames,
+#: 0.01 -> 32/50, 0.02 -> 33/50; every miss is an arm across the map, not the lines. Kept
+#: small: a big closing also fills the coast and lowers the IoU of a hand-occluded map.
+SIL_CLOSE_FRAC = 0.01
 #: The silhouette fit runs on an image this many px on its long side (speed vs precision).
 SIL_FIT_LONG_SIDE = 640
 
@@ -612,13 +623,19 @@ def map_silhouette(bgr: np.ndarray) -> np.ndarray | None:
     m = ((h >= MAP_PAINT_H[0]) & (h <= MAP_PAINT_H[1]) & (s >= MAP_PAINT_S_MIN)
          & (v >= MAP_PAINT_V_MIN)).astype(np.uint8) * 255
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    # The vegueria borders are inked in black (since 2026-12-12 09:00): they cut the paint into
+    # separate regions. A closing wider than the lines glues them back into one map.
+    r = max(1, round(SIL_CLOSE_FRAC * max(m.shape)))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1,) * 2))
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     if n < 2:
         return None
     k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
     if st[k, cv2.CC_STAT_AREA] < SIL_MIN_AREA_FRAC * m.size:
         return None
-    # Fill holes (a hand or a figurine on the map, glare) with the outer contour.
+    # Fill holes (a hand or a figurine on the map, glare) with the outer contour. An arm right
+    # across the map splits it; keeping all big pieces was tried and did not help (the fit stays
+    # below SIL_MIN_IOU and is rejected either way), so only the largest one is kept.
     comp = (lab == k).astype(np.uint8) * 255
     cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     out = np.zeros_like(comp)
@@ -659,30 +676,36 @@ def fit_outline_to_silhouette(sil: np.ndarray, outline_map: np.ndarray,
         (H_map2img or None, IoU of the final fit). None if ECC diverged.
     """
     h, w = sil.shape
-    tm = render_outline(np.eye(3), outline_map, map_size)          # template, map px
+    # ECC cost grows with the TEMPLATE size, so the template is the map frame scaled down to
+    # SIL_TEMPLATE_W px wide: "tmpl px" = t * map px.
+    t = SIL_TEMPLATE_W / map_size[0]
+    T = np.diag([t, t, 1.0])                                       # map px -> tmpl px
+    tsize = (round(map_size[0] * t), round(map_size[1] * t))
+    tm = render_outline(T, outline_map, tsize)                     # template, tmpl px
     Mt, Ms = cv2.moments(tm, True), cv2.moments(sil, True)
-    ct = np.array([Mt["m10"], Mt["m01"]]) / Mt["m00"]              # centroid, map px
+    ct = np.array([Mt["m10"], Mt["m01"]]) / Mt["m00"]              # centroid, tmpl px
     cs = np.array([Ms["m10"], Ms["m01"]]) / Ms["m00"]              # centroid, image px
     sc = np.sqrt(Ms["m00"] / Mt["m00"])
-    best_iou, H = -1.0, None
+    best_iou, W = -1.0, None                                       # W: tmpl px -> image px
     for ang in np.radians(np.arange(0, 360, SIL_ROT_STEP)):
         R = sc * np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
-        Hc = np.eye(3)
-        Hc[:2, :2], Hc[:2, 2] = R, cs - R @ ct
-        j = mask_iou(render_outline(Hc, outline_map, (w, h)), sil)
+        Wc = np.eye(3)
+        Wc[:2, :2], Wc[:2, 2] = R, cs - R @ ct
+        j = mask_iou(render_outline(Wc @ T, outline_map, (w, h)), sil)
         if j > best_iou:
-            best_iou, H = j, Hc
-    # ECC finds W such that input(W·x) ≈ template(x), x in map px -> W = H_map2img.
-    W = H.astype(np.float32)
-    crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+            best_iou, W = j, Wc
+    # ECC finds W such that input(W·x) ≈ template(x), x in tmpl px -> W = H_tmpl2img.
+    W = W.astype(np.float32)
+    crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, SIL_ECC_ITERS, SIL_ECC_EPS)
     for sig in SIL_ECC_SIGMAS:
-        tmpl = cv2.GaussianBlur(tm.astype(np.float32) / 255, (0, 0), sig)
+        # Same blur on both sides: sc = image px per tmpl px (from the areas).
+        tmpl = cv2.GaussianBlur(tm.astype(np.float32) / 255, (0, 0), max(0.5, sig / sc))
         inp = cv2.GaussianBlur(sil.astype(np.float32) / 255, (0, 0), sig)
         try:
             _, W = cv2.findTransformECC(tmpl, inp, W, cv2.MOTION_HOMOGRAPHY, crit, None, 5)
         except cv2.error:
             return None, best_iou
-    H = W.astype(np.float64)
+    H = W.astype(np.float64) @ T                                   # map px -> image px
     return H, mask_iou(render_outline(H, outline_map, (w, h)), sil)
 
 

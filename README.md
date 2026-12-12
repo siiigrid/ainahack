@@ -101,7 +101,8 @@ Check it on the laptop: <http://localhost:8000/health> must say `"status":"ok"`.
    tap a region you have heard a story of, pick a place, listen, **Puja la foto**; three photos
    conquer the vegueria).
 8. Then just follow the screen. There is one instruction at the top and the button that answers it
-   glows: fit the red outline on the map and tap **Encaixa!**, put a figurine on the map and tap
+   glows: point the phone at the map (it finds the map by itself in under a second; if it can't
+   within 6 s, the red outline comes back: fit it and tap **Encaixa!**), put a figurine on the map and tap
    Enruc says which story he will tell; tap the green **Som-hi!**. The story then gets its own
    screen (text and Enruc's voice); tap **Som-hi!** when ready for the question, answer it, look
    at the photos of the place, then **Una altra figura** (back to the camera) or **Casa**. Casa goes back to Home; Històries comes back without fitting the map again.
@@ -113,6 +114,9 @@ Figurine colours: casteller = cyan, llibre = royal blue, gegant = magenta. No fi
 grown-ups panel (on Home, **press and hold *Com es juga* for a second**, or add `&adults=1`), switch
 the detection to **dit**, then choose a figurine at the bottom and point at the map. That panel
 also has the test layers, "re-align" and the calibration: none of it is on the child's screen.
+Auto-align looks for the yellow-green map on the black board: if the map is repainted, check
+`vision/eval_autoalign.py` on new photos. `&autoalign=0` (or `server.py --no-autoalign`) =
+always the manual fit.
 
 | Flag on the link | What it does |
 |---|---|

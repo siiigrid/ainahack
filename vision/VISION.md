@@ -112,10 +112,35 @@ and laid on a brown/white board. Iteration 1 skips automatic detection:
 - **Pointing:** MediaPipe Hands (in the phone browser) gives the index fingertip →
   `H^-1` → map px → point-in-polygon → vegueria + comarca name, shown after 5 stable frames.
   Outside Catalonia nothing is observed (the fingertip dot turns grey).
+- **Iteration 7 (auto-align, default):** the child no longer fits the red map. The finished map
+  (2026-12-12) is **yellow-green paint on a black board**, so its silhouette is trivial to
+  segment. On Setup the phone sends `b"A"+JPEG` frames on `/ws/track`;
+  `pipeline.autoalign_silhouette` segments the paint (HSV), fits Catalonia's outline to it
+  (rotation sweep on mask moments → ECC homography, coarse to fine, 400-px template) and accepts
+  it if IoU ≥ 0.85 and the quad passes `check_homography`. Two consecutive fits must agree
+  within 50 map px; then **that frame becomes the keyframe** with the fit as its guide (same
+  state as *Align*; `meta.json` `"align": "auto"`, attempts in `autoalign.csv`). No lock in
+  6 s → the manual Align comes back ("A mà" skips to it at once; "Mapa" retries auto).
+  `?autoalign=0` (phone) / `--no-autoalign` (server) = manual only. Measured
+  (`eval_autoalign.py`, `runs/20261212-0905_autoalign_eval`, this Mac): **8/8 photos** and
+  **175/208 frames** of a phone session found — the 33 misses are frames with no map in view
+  (correct refusals); **55 ms median** per fit at 640 px; IoU 0.883–0.909 on the real map vs
+  ≤ 0.77 for other green shapes (triangle, rectangle, circle). As an independent check, SIFT
+  against a rectified reference photo (`make_reference.py`) agrees within **5 px median**
+  (0.5 % of map width) where it works — but it works only on 4/8 photos and 10/208 frames (the
+  plaster relief changes with angle and light), so it is **not** used at runtime. Accuracy is
+  bounded by the freehand cut: the outline is a fit to the silhouette, not to the painted
+  ridges (vegueria borders land within a few % of the map). Browser end-to-end
+  (`ui_smoke.py --video`, real frames as the camera): locks on the 2nd frame, round passes.
+  First real test (session `20261212-091335`) failed: the phone page was new but server.py on
+  8443 was still the old process (no "autoalign" reply → stuck). Fixes: give-up timer
+  independent of replies; a small closing (`SIL_CLOSE_FRAC`) for the freshly inked black
+  vegueria lines. Replay: frames with no arm over the map pass (IoU 0.85–0.91); with an arm
+  across the map the fit drops to 0.69–0.84 and is rejected (correct: aim before placing).
 - *Tap 8 landmarks* (`POST /api/calibration`, iteration 1) is still in the code but hidden:
   too fiddly in practice.
-- Next if needed: auto-snap the guide to the cut-out silhouette; gyro as a predictor between
-  server replies; a second keyframe when the view changes a lot.
+- Next if needed: gyro as a predictor between server replies; a second keyframe when the view
+  changes a lot; silhouette re-fit as a tracking-loss recovery (55 ms: could run per frame).
 
 The subsections below are the earlier, printed-map design, kept for reference.
 
