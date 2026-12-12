@@ -166,7 +166,9 @@ Cheats write to your database, on that user.
 
 ## Changing things
 
-- **Stories:** edit `data/cultura/stories/**.txt`. **Enruc's lines:** `api/enruc_lines.txt`, then
+- **Stories:** edit `data/cultura/stories/**.txt` (one file per story: title, text, Enruc's `?`
+  question with the right answer first, `# Font:` link), then
+  `cd api && ../.venv/bin/python ingest_stories.py --warm all`. **Enruc's lines:** `api/enruc_lines.txt`, then
   restart the API. Details in `PROJECT.md` §6.2.
 - **Sharing database changes:** `cd api && ../.venv/bin/python export_db.py`, then commit
   `data/mongo/`. It leaves out photos uploaded from phones, children's progress and links to the

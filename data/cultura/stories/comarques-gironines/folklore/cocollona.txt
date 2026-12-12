@@ -1,0 +1,9 @@
+La Cocollona
+
+Diuen que al riu de Girona hi viu un animal molt estrany: la Cocollona.
+És mig cocodril i mig papallona!
+Té escates, com un cocodril, i dues ales de papallona ben boniques.
+Quins animals barrejaries, tu?
+
+? Quines ales té la Cocollona? | de papallona | de pollastre | d'avió
+# Font: https://ca.wikipedia.org/wiki/Cocollona

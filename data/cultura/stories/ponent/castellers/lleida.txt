@@ -1,0 +1,9 @@
+Castells de vuit pisos
+
+A la ciutat de Lleida hi ha una colla que es diu Castellers de Lleida.
+Han arribat a fer castells de vuit pisos!
+Compta amb els dits: un, dos, tres, quatre, cinc, sis, set i vuit.
+Oi que és alt?
+
+? Quants pisos tenen els seus castells més alts? | vuit | dos | cent
+# Font: https://ca.wikipedia.org/wiki/Castellers_de_Lleida

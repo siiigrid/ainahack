@@ -231,20 +231,19 @@ again); keyword fallback alone 64 % on held-out. CatDecide p50 0.35 s / p95 0.5 
 p50 1.6 s (max 3.8 s); TTS 0.7 s; Whisper 0.5 s. The sets are small and written by us, not by
 children: re-run the eval on real utterances from `api/runs/*_assistant/decisions.jsonl`.
 
-**Stories read aloud (conquered vegueries).** Stories come from sigrid's archive facts
-(`sigrid` branch, `data/cultura/<vegueria>/<tema>/curiositats.json`), written by ALIA-40B, and
-**only stories that pass a review against their own facts reach Mongo**:
-1. `api/generate_stories.py` (sigrid's prompt rules + checker): ALIA retells 4–6 facts of a
-   random, theme-filtered sample; free-form stories invented details in every pilot.
-2. `api/review_stories.py`: every story (sigrid's 24 + variants) is read against its facts by an
-   independent reviewer (Claude, offline QA); it may only *delete* unsupported sentences, never
-   rewrite. 2026-12-11: 137 reviewed → 59 kept (12 ok, 47 after deletions; 78 rejected, incl.
-   most of sigrid's 24). Main errors: facts mixed (colla/place/year of another fact), facts
-   without a subject credited to a nearby colla, invented "Sabies que…" lines.
-3. `api/ingest_stories.py --reset --warm all` loads `data/cultura/histories_revisades.json`
-   (folklore → `Histories`) and pre-synthesises the audio. Castellers: 1–5 stories per vegueria
-   (Terres de l'Ebre has 1: its castellers data is thin). Gaps: Alt Pirineu gegants, Barcelona
-   and Ponent folklore have none yet. On the phone page, when the
+**Stories read aloud.** Since 2026-12-12 the stories are short, hand-edited texts about
+today, not history: what the local colla is called, the colour of its shirt, the name of the
+giant. The first ones (ALIA-40B retelling archive facts) were too much about dates for children.
+- 48 TXT files in `data/cultura/stories/<vegueria>/<tema>/`: 2 for each of the 24 pairs, 33-50
+  words, each with one written question for Enruc and the web page its facts come from. The
+  format is at the top of `api/ingest_stories.py`; `api/tests/test_stories.py` checks length, no
+  years, a source, and that the answer is said in the story.
+- `api/ingest_stories.py --warm all` loads them (folklore → `Histories`), deletes our stories
+  that no longer have a file, and pre-synthesises the audio.
+- The archive pipeline (`generate_stories.py`, `review_stories.py`) still exists but nothing it
+  wrote is in the app now.
+
+On the phone page, when the
 stable pointed vegueria is one the logged-in kid has conquered, it calls
 `GET /users/{id}/story?vegueria_id=..&culture_type=Castellers` (random story of the pair, or
 `story: null` if not conquered) and plays `GET /stories/{id}/audio` (Matxa WAV, cached on disk

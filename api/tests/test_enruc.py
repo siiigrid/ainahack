@@ -106,6 +106,18 @@ def test_question_speech_has_sentence_and_letters():
     assert "A, " in s and "B, " in s and "C, " in s
 
 
+def test_written_questions_replace_the_automatic_ones():
+    """A story with its own questions asks those (right answer shuffled), not places or years."""
+    own = {**STORY, "questions": [{"ask": "De quin color és?", "options": ["rosa", "verd", "blau"]},
+                                  {"ask": "I la faixa?", "options": ["rosa", "negra", "blanca"]}]}
+    qs = enruc.build_quizzes(own, POOL)
+    assert [q.sentence for q in qs] == ["De quin color és?", "I la faixa?"]   # same answer, both kept
+    assert all(q.kind == "text" and q.options[q.answer] == "rosa" for q in qs)
+    assert qs[0].options == enruc.build_quizzes(own, POOL)[0].options         # seeded
+    s = enruc.question_speech(qs[0])
+    assert s.startswith("Ara una pregunta! De quin color és? A, ") and "Et vaig dir" not in s
+
+
 def test_pick_question_prefers_unsolved():
     qs = enruc.build_quizzes(STORY, POOL)
     assert enruc.pick_question(qs, set()) is qs[0]
