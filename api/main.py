@@ -40,6 +40,7 @@ from pymongo import ASCENDING, DESCENDING, MongoClient
 
 import assistant  # voice/text assistant (CatDecide routing, Whisper, Matxa, ALIA)
 import enruc      # Enruc, the kid's donkey: home loop, story memory, questions (pure logic)
+import photo_check   # is a mission photo the place asked for? (AINA vision model)
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 MONGO_DB = os.getenv("MONGO_DB", "ainahack")
@@ -1050,7 +1051,11 @@ def enruc_heard(body: EnrucHeardIn):
 
 @app.post("/assistant/enruc/answer", tags=["enruc"])
 def enruc_answer(body: EnrucAnswerIn):
-    """Tapped answer to the open question: Enruc reacts and always says the right answer."""
+    """
+    Tapped answer to the open question. A first wrong tap is kind "retry": the question stays open,
+    the answer is not said ("Torna-ho a intentar!"), no XP yet. Otherwise the question closes and
+    Enruc says the right answer (correct, wrong on the last try, or "No me'n recordo").
+    """
     u = resolve_user(body.user)
     if not u:
         raise HTTPException(404, "user not found")
@@ -1060,6 +1065,14 @@ def enruc_answer(body: EnrucAnswerIn):
         return {"kind": "no_quiz", "say": enruc.NO_QUIZ, "voice": enruc.VOICE}
     q = enruc.Quiz(**pending["quiz"])
     kind = enruc.verdict(body.choice, q)
+    tries = pending.get("tries", 0) + (kind == "wrong")
+    if kind == "wrong" and tries < enruc.MAX_TRIES:
+        db.enruc.update_one({"_id": doc["_id"]}, {"$set": {"pending.tries": tries, "last_answer_at": now()},
+                                                  "$inc": {"stats.retries": 1}})
+        enruc_log({"call": "answer", "user": str(u["_id"]), "choice": body.choice, "quiz": q.key, "kind": "retry"})
+        return {"kind": "retry", "choice": body.choice, "voice": enruc.VOICE, "tries": tries,
+                "say": enruc.verdict_line("retry", q, key=f"{u['_id']}:{q.key}:{tries}"),
+                "state": enruc_state(doc), "evolved": None}
     upd: dict = {"$set": {"pending": None, "last_answer_at": now()},
                  "$inc": {f"stats.{'correct' if kind == 'correct' else 'wrong'}": 1}}
     if kind == "correct":
@@ -1076,6 +1089,17 @@ def enruc_answer(body: EnrucAnswerIn):
 
 
 MAX_PHOTO_B64 = 4_000_000   # ~3 MB; the phone sends ~0.2 MB (1280 px JPEG)
+
+
+def jpeg_or_422(b64: str) -> bytes:
+    """The bytes of a base64 JPEG (no data: prefix), or HTTP 422."""
+    try:
+        raw = base64.b64decode(b64, validate=True)
+    except ValueError:
+        raw = b""
+    if not raw.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(422, "data_base64 must be a JPEG")
+    return raw
 
 
 class EnrucPhotoIn(BaseModel):
@@ -1099,12 +1123,7 @@ def enruc_photo(body: EnrucPhotoIn):
     u = resolve_user(body.user)
     if not u:
         raise HTTPException(404, "user not found")
-    try:
-        raw = base64.b64decode(body.data_base64, validate=True)
-    except ValueError:
-        raw = b""
-    if not raw.startswith(b"\xff\xd8\xff"):
-        raise HTTPException(422, "data_base64 must be a JPEG")
+    raw = jpeg_or_422(body.data_base64)
     if body.vegueria:
         veg = resolve_vegueria(body.vegueria)
         if not veg:
@@ -1122,6 +1141,194 @@ def enruc_photo(body: EnrucPhotoIn):
                "bytes": len(raw)})
     return {"kind": "photo", "say": say, "vegueria": veg["name"] if veg else None,
             "figura": body.figura, "voice": enruc.VOICE, "state": enruc_state(doc)}
+
+
+# --------------------------------------------------------------------------- #
+# Travel mode, "Viatges" (USERXP.md §4-§6): the map of the kid's vegueries and the photo missions
+#
+#   GET  /assistant/enruc/{user}/map  -> {vegueries: [{id, name, stage 0..3, stories,
+#                                        questions_right, missions: [...]}], state}
+#   POST /assistant/enruc/mission     {user, mission, data_base64} a mission's photo
+#
+# Stages and XP: enruc.map_stage / XP_MISSION / XP_CONQUEST. Missions: data/missions.json.
+# --------------------------------------------------------------------------- #
+MISSIONS = {m["id"]: m for m in enruc.load_missions()}
+
+
+def travel_status(u: dict, doc: dict) -> dict:
+    """
+    {vegueria_id (str): {stories, questions_right, done: {mission_id: image_id}, legacy}} for one
+    kid. stories = stories heard there; questions_right = right answers about its stories (the
+    `solved` keys start with the story id); done = mission photos; legacy = an older conquest.
+    """
+    out: dict = {}
+    def slot(vid) -> dict:
+        return out.setdefault(str(vid), {"stories": 0, "questions_right": 0, "done": {}, "legacy": False})
+    for h in doc.get("heard", []):
+        if h.get("vegueria_id"):
+            slot(h["vegueria_id"])["stories"] += 1
+    sids = [k.split(":")[0] for k in doc.get("solved", [])]
+    story_veg = {str(s["_id"]): s.get("vegueria_id") for s in
+                 db.stories.find({"_id": {"$in": [oid(s) for s in sids if ObjectId.is_valid(s)]}}, {"vegueria_id": 1})}
+    for s in sids:
+        if story_veg.get(s):
+            slot(story_veg[s])["questions_right"] += 1
+    for im in db.images.find({"user_id": u["_id"], "mission_id": {"$in": list(MISSIONS)}},
+                             {"mission_id": 1, "vegueria_id": 1}).sort("created_at", 1):
+        slot(im["vegueria_id"])["done"][im["mission_id"]] = str(im["_id"])   # the latest one wins
+    for c in db.conquestes.find({"user_id": u["_id"], "source": {"$ne": "missions"}}, {"vegueria_id": 1}):
+        slot(c["vegueria_id"])["legacy"] = True
+    return out
+
+
+def veg_missions(name: str) -> list[dict]:
+    """The missions of a vegueria, in file order."""
+    return [m for m in MISSIONS.values() if assistant.norm(m["vegueria"]) == assistant.norm(name)]
+
+
+@app.get("/assistant/enruc/{user}/map", tags=["enruc"])
+def enruc_map(user: str):
+    """Every vegueria for the travel map: its stage, what the kid did there, its 3 missions."""
+    u = resolve_user(user)
+    if not u:
+        raise HTTPException(404, "user not found")
+    doc = enruc_doc(u["_id"])
+    st = travel_status(u, doc)
+    vegs = []
+    for v in db.vegueries.find({}, {"name": 1}).sort("name", 1):
+        s = st.get(str(v["_id"]), {"stories": 0, "questions_right": 0, "done": {}, "legacy": False})
+        ms = veg_missions(v["name"])
+        done = [m["id"] for m in ms if m["id"] in s["done"]]
+        vegs.append({"id": str(v["_id"]), "name": v["name"],
+                     "stage": enruc.map_stage(s["stories"], len(done), s["legacy"]),
+                     "stories": s["stories"], "questions_right": s["questions_right"],
+                     "legacy_conquered": s["legacy"],
+                     "missions": [{k: m[k] for k in ("id", "name", "town", "figura", "hint", "story")}
+                                  | {"done": m["id"] in s["done"], "image_id": s["done"].get(m["id"])}
+                                  for m in ms]})
+    return {"vegueries": vegs, "state": enruc_state(doc), "voice": enruc.VOICE}
+
+
+class EnrucMissionIn(BaseModel):
+    """A mission's photo (gallery or camera, shrunk on the phone). No location is sent or kept."""
+    user: str
+    mission: str
+    data_base64: str = Field(min_length=8, max_length=MAX_PHOTO_B64)   # JPEG, no data: prefix
+
+
+@app.post("/assistant/enruc/mission", tags=["enruc"])
+def enruc_mission(body: EnrucMissionIn):
+    """
+    The photo of a mission. First the photo check (photo_check.py, AINA vision): "no" -> kind
+    "nomatch", nothing stored, no XP. Otherwise it is stored private (replacing an earlier photo of the same mission),
+    feeds `foto`, +XP_MISSION to the mission's figurine the first time; the third mission of a
+    vegueria conquers it (a `conquestes` doc, source "missions", +XP_CONQUEST).
+    409 while the vegueria is locked (no story of it heard yet).
+    """
+    u = resolve_user(body.user)
+    if not u:
+        raise HTTPException(404, "user not found")
+    m = MISSIONS.get(body.mission)
+    if not m:
+        raise HTTPException(404, f"mission {body.mission!r} not found")
+    jpeg_or_422(body.data_base64)
+    veg = resolve_vegueria(m["vegueria"])
+    if not veg:
+        raise HTTPException(404, f"vegueria {m['vegueria']!r} not in the database")
+    doc = enruc_doc(u["_id"])
+    before = travel_status(u, doc).get(str(veg["_id"]), {"stories": 0, "done": {}, "legacy": False})
+    ids = {x["id"] for x in veg_missions(veg["name"])}
+    if enruc.map_stage(before["stories"], len(ids & set(before["done"])), before["legacy"]) == 0:
+        raise HTTPException(409, enruc.MISSION_LOCKED)
+    again = m["id"] in before["done"]                  # replacing the photo that is there now
+    # XP is paid once per mission and once per conquest, even after Esborra la foto + a new one:
+    # the enruc doc remembers what was paid (missions_paid, conquests_paid).
+    paid = again or m["id"] in doc.get("missions_paid", [])
+    # Is it the place? Checked BEFORE anything is stored: a "no" doesn't count, stores nothing and
+    # keeps an earlier photo of the mission; yes / unsure / error count (USERXP.md §4).
+    chk = photo_check.check(body.data_base64, m)
+    if chk["verdict"] == "no":
+        say = enruc.nomatch_line(m["name"], chk.get("seen", ""), key=f"{u['_id']}:{m['id']}:{now().isoformat()}")
+        enruc_log({"call": "mission", "user": str(u["_id"]), "mission": m["id"], "kind": "nomatch",
+                   "check": chk})
+        done = len(ids & set(before["done"]))
+        return {"kind": "nomatch", "say": say, "seen": chk.get("seen", ""), "counted": False,
+                "mission": m["id"], "vegueria": veg["name"], "done": done,
+                "stage": enruc.map_stage(before["stories"], done, before["legacy"]), "conquered": False,
+                "evolved": None, "voice": enruc.VOICE, "check": chk,
+                "state": enruc_state(doc)}
+    db.images.delete_many({"user_id": u["_id"], "mission_id": m["id"]})
+    res = db.images.insert_one({"user_id": u["_id"], "vegueria_id": veg["_id"], "mission_id": m["id"],
+                                "figura": m["figura"], "data_base64": body.data_base64, "private": True,
+                                "check": chk, "created_at": now()})
+    done = len(ids & (set(before["done"]) | {m["id"]}))
+    culture = enruc.FIGURES[m["figura"]]["culture"]
+    evolved = None if paid else enruc_gain(doc, culture, enruc.XP_MISSION)
+    db.enruc.update_one({"_id": doc["_id"]}, {"$addToSet": {"missions_paid": m["id"]}})
+    conquered = False
+    if done >= enruc.MISSIONS_PER_VEG and not db.conquestes.find_one(
+            {"user_id": u["_id"], "vegueria_id": veg["_id"], "source": "missions"}):
+        db.conquestes.insert_one({"user_id": u["_id"], "vegueria_id": veg["_id"], "image_base64": body.data_base64,
+                                  "conquered_at": now(), "source": "missions"})
+        if str(veg["_id"]) not in doc.get("conquests_paid", []):
+            evolved = enruc_gain(db.enruc.find_one({"_id": doc["_id"]}), culture, enruc.XP_CONQUEST) or evolved
+            db.enruc.update_one({"_id": doc["_id"]}, {"$addToSet": {"conquests_paid": str(veg["_id"])}})
+        conquered = True
+    kind = "conquered" if conquered else "again" if again else "done"
+    say = enruc.mission_line(kind, veg["name"], m["name"], done, key=f"{u['_id']}:{m['id']}:{res.inserted_id}")
+    if chk["verdict"] == "yes":                    # he recognised it: say so first
+        say = enruc.MISSION_MATCH.format(el_place=enruc.el_place(m["name"])) + say
+    enruc_log({"call": "mission", "user": str(u["_id"]), "mission": m["id"], "kind": kind, "done": done,
+               "check": chk})
+    return {"kind": kind, "say": say, "counted": True, "check": chk, "seen": chk.get("seen", ""),
+            "mission": m["id"], "vegueria": veg["name"], "done": done,
+            "stage": enruc.map_stage(before["stories"], done, before["legacy"]), "conquered": conquered,
+            "image_id": str(res.inserted_id), "evolved": evolved, "voice": enruc.VOICE,
+            "state": enruc_state(db.enruc.find_one({"_id": doc["_id"]}))}
+
+
+class EnrucMissionDeleteIn(BaseModel):
+    """Esborra la foto: which child, which mission."""
+    user: str
+    mission: str
+
+
+@app.post("/assistant/enruc/mission/delete", tags=["enruc"])
+def enruc_mission_delete(body: EnrucMissionDeleteIn):
+    """
+    The child deletes a mission's photo (USERXP.md §4): the mission is to do again, and a
+    vegueria conquered by its missions goes back to 2/3 (its `source: "missions"` conquest is
+    removed). XP already earned stays, and a new photo will not pay it again (missions_paid,
+    conquests_paid). A POST, not DELETE: the vision server only proxies POST to /api/assistant*.
+    404 if the child has no photo for that mission.
+    """
+    u = resolve_user(body.user)
+    if not u:
+        raise HTTPException(404, "user not found")
+    m = MISSIONS.get(body.mission)
+    if not m:
+        raise HTTPException(404, f"mission {body.mission!r} not found")
+    veg = resolve_vegueria(m["vegueria"])
+    if not veg:
+        raise HTTPException(404, f"vegueria {m['vegueria']!r} not in the database")
+    doc = enruc_doc(u["_id"])
+    if not db.images.delete_many({"user_id": u["_id"], "mission_id": m["id"]}).deleted_count:
+        raise HTTPException(404, "no photo for this mission")
+    # It was paid when it was uploaded (older docs don't have the lists yet): remember that.
+    paid = {"missions_paid": m["id"]}
+    now_st = travel_status(u, doc).get(str(veg["_id"]), {"stories": 0, "done": {}, "legacy": False})
+    ids = {x["id"] for x in veg_missions(veg["name"])}
+    done = len(ids & set(now_st["done"]))
+    if done < enruc.MISSIONS_PER_VEG:
+        gone = db.conquestes.delete_many({"user_id": u["_id"], "vegueria_id": veg["_id"], "source": "missions"})
+        if gone.deleted_count:
+            paid["conquests_paid"] = str(veg["_id"])
+    db.enruc.update_one({"_id": doc["_id"]}, {"$addToSet": paid})
+    say = enruc.pick_line(enruc.MISSION_DELETED, f"{u['_id']}:{m['id']}:{now().isoformat()}")
+    enruc_log({"call": "mission_delete", "user": str(u["_id"]), "mission": m["id"], "done": done})
+    return {"say": say, "mission": m["id"], "vegueria": veg["name"], "done": done,
+            "stage": enruc.map_stage(now_st["stories"], done, now_st["legacy"]), "voice": enruc.VOICE,
+            "state": enruc_state(db.enruc.find_one({"_id": doc["_id"]}))}
 
 
 class EnrucIdleIn(BaseModel):

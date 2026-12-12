@@ -267,13 +267,14 @@ used: he leans in while the child speaks — only from `waiting`, so a story is 
 muted while he answers** (the one exception to "the mic keeps listening"): otherwise his own
 filler and answer would be heard as the next question. `action: add_image` ends with the ribbon
 pointing at the photo button. **He invites the question himself** (`USERXP.md` §8): when a story ends, `/assistant/enruc/heard`
-also returns `invite` (a line from `api/enruc_lines.txt` `[invite]`), and the page says it before
-his own quiz question — *"Tens algun dubte o alguna curiositat?"* — then waits `INVITE_MS` (7 s)
-with the mic button pulsing, longer while the child is mid-sentence. If they ask, the answer
-happens first and **his quiz question is deferred, not dropped** (it is asked when the voice turn
-goes idle). If they stay quiet, he asks it as before. He only invites where asking out loud works
-(the mic and the shared loop are there, `&ask=0` is not set): otherwise he would be offering what
-the screen cannot do.
+also returns `invite` (a line from `api/enruc_lines.txt` `[invite]`), and the page says it
+together with `READY_LINE` on the ready card — *"Tens algun dubte o alguna curiositat?
+Pregunta-m'ho! Estàs preparat per a la pregunta?"* — with the mic button pulsing. **That card is
+the wait**, so there is no timer of our own and nothing can cut a child off mid-sentence: they
+tap *Som-hi!* when they are ready, or they just ask. If they ask, their doubt is answered first
+and **his quiz question is deferred, not dropped** (`enrucQuizWaiting`, asked when the voice turn
+goes idle). He only invites where asking out loud works (`&mic=0` and `&ask=0` are not set, and
+mic.js loaded): otherwise he would be offering what the screen cannot do.
 
 **The same loop runs in the web app** (`web/voice.js`, done 2026-12-12): the home screen has a
 "Pregunta a l'Enruc" button, his bubble and what the child said. The loop is not copied — it
@@ -385,11 +386,11 @@ face: his drawing is the mood).
   through `hintAdult()`, which ends in *"Crida un adult!"*.
 - **The kid's bar is one big action** (72 px, green `Som-hi!` / `Encaixa!`) plus one small way
   back. The source toggle (bases / finger), the debug layers, re-align and the landmark
-  calibration moved to the **grown-ups panel** (`#grown`): long-press the **?** for 1 s, or
-  `?adults=1`. Nothing was removed; `&dev=1` is unchanged and separate.
+  calibration moved to the **grown-ups panel** (`#grown`): long-press *Com es juga* on Home for
+  1 s, or `?adults=1`. Nothing was removed; `&dev=1` is unchanged and separate.
 - **Tutorial** (`#tut`, `TUT` in the page): five cards, one pictogram and one sentence each, read
   aloud by Enruc through `/assistant/speak`. First run per phone (`localStorage enruc_tut_v1`),
-  replayed from the **?** button or the grown-ups panel; `?tut=1` forces it, `?tut=0` hides it.
+  replayed from *Com es juga* or the grown-ups panel; `?tut=1` forces it, `?tut=0` hides it.
 - **One framed card** (`USERXP.md` §15.1): the page is a cream card with an outlined border and
   corner studs, and the camera is a dark window cut into it (`#frame`, `#view`), with the ribbon
   on the band above and the buttons on the band below; Enruc leans on the window's bottom-right
@@ -413,6 +414,103 @@ face: his drawing is the mood).
   uses) so a stray bracket cannot reach a demo. `vision/make_ui_preview.py` rebuilds a static picture of the screens from the page
   itself (its real stylesheet, icons and mascot) into `vision/ui_preview.html`, so a UI change
   can be looked at without a camera; the real check is still a phone in front of the board.
+
+**Slice 5 (done, 2026-12-12): three screens and a way home** (`USERXP.md` §15.1–15.2). The
+first phone test said every part worked but the navigation was messy: the page opened straight
+on the camera with every tool at once, and the child was only known from `?user=`. Now:
+- **Home first** (`#home`): *Qui juga?* (the 12 children from `GET /users`, saved on the phone as
+  `localStorage enruc_user`; `?user=` on the link still wins), then Enruc big with his greeting,
+  level and needs (moved off the camera), **Juguem!** (now **Històries**, slice 7) and **Com es juga**
+  (long press: grown-ups). The camera starts only on that button.
+- **Map setup** (Casa · Encaixa! · De nou) and **Play** (Casa · Som-hi! · Mapa; during a story only
+  *Una altra figura*; when the round is over Casa · *Una altra figura* · Foto). Casa pauses the
+  CV like a story does, so Juguem! comes back without re-aligning. No floating buttons over the
+  camera, and Enruc's XP and needs are on Home. (Slice 6 replaced the story part with its own screen.)
+- **The mic is on again.** It was hidden unless `&mic=1` while `vision/client/ask.js` was missing
+  from the repository (commit 1b1d2d9 wired the page to a file it never added, so asking out loud
+  only captioned). The file is in since 1bf2972, so the flag flipped back: `&mic=0` turns it off
+  for a demo where the microphone misbehaves.
+- `test_client_ui.py` checks the screens (Home first, camera only on Juguem!, picker, Casa on
+  every camera screen, nothing floating, mic flag, CV paused off Play), the voice loop in
+  `ask.js`, and the invitation on the ready card. `make_ui_preview.py` shows the new screens (and no longer pushes the
+  camera screens out of the mock phone).
+
+**Slice 6 (done, 2026-12-12): the story screen and the figurines' drawings** (`USERXP.md` §15.2).
+Enruc announces a stable pair on the camera (*"Has posat el Gegant al Penedès! T'explico una
+història!"*; `POST /enruc/place` and the story audio start then, so *Som-hi!* goes straight to the
+story). After *Som-hi!* the camera is put away (`#tale`, the loop stops drawing it): the figurine
+and the place on top, Enruc's line, the story text with *Pausa* / *Repeteix*. Then *Estàs preparat
+per a la pregunta?* with a green *Som-hi!*, and the question on the same screen. Only when the
+round is over come the photos (*"Ara et mostro unes fotos d'aquest lloc…"*): up to 3 archive
+photos of that vegueria and that figurine's theme (seeded pick, archive named; tagged *correbous*
+filtered out) and the child's own photos of it. *Una altra figura* goes back to the camera with no
+re-align. The board's *Foto* button is gone: photos move to the travel mode (next slice).
+The figurines have their own pixel-art drawings (`vision/assets/figura_<slug>.png`, 512 px,
+cropped from the team's 1024 px originals; the geganta is `figura_gegant` because the slug is the
+event contract), used in the tutorial, chips, the pill and the story header, with the mascot as
+fallback. `vision/ui_smoke.py` plays one whole round in headless Chrome with a fake camera
+(finger mode) and keeps a screenshot per step in `vision/runs/<…>_ui_smoke/`: 3 runs (gegant,
+casteller, llibre) passed in 29–31 s with no console errors once the announcement moved to the
+camera (the story audio downloads while he announces). The 1024 px originals of the drawings live in `data/figures/`
+(git-ignored); only the processed copies in `vision/assets/` are committed.
+
+**Slice 7 (done, 2026-12-12): Viatges, the travel mode** (`USERXP.md` §4–§7, §15.2). Home now
+offers two ways to play: **Històries** (the board, was *Juguem!*) and **Viatges** (no camera).
+Viatges is the team's pixel-art map of Catalonia with our vegueria borders drawn on it by
+`vision/fit_travel_map.py`. It aligns our geometry to the drawing (moments + ECC affine): IoU
+0.972, coast median 2 px. It gives every drawn land pixel its nearest vegueria and draws the
+borders in the drawing's outline colour. Each region is painted by its stage: 0 locked until a
+story of it is heard on the board, 1 explored, 2 some missions, 3 conquered; old seeded
+conquests count as conquered. A region's sheet shows its stats and **3 photo missions**
+(`data/missions.json`, 24 emblematic places, **Claude draft, team review pending**). A mission
+runs on the story screen: Enruc tells its story, *Preparat per pujar la foto?* + what to
+photograph, **Puja la foto** (gallery or camera, shrunk on the phone),
+`POST /assistant/enruc/mission` (+20 XP once; the third one conquers: `conquestes` doc with
+`source: "missions"`, +100 XP). No GPS. The photo check came in slice 8.
+Tests: `api/tests/test_enruc.py` (stages, missions file, locked → 409, XP, conquest, redo),
+`vision/tests/test_travel_map.py` (regions cover the drawing, centres inside),
+`test_client_ui.py` (both modes, no camera on the map, locked regions, picker inside the tap).
+`ui_smoke.py --trips` plays a board round, then a mission, in headless Chrome. With Roger as
+the test child: Catalunya Central went from stage 1 to 2 and the map repainted, 51 s, no console
+errors. The test photo is deleted afterwards.
+
+**Slice 8 (done, 2026-12-12): the mission photo check, retries** (`USERXP.md` §4, §15.2).
+`api/photo_check.py` asks the AINA vision model **gemma4** which place a mission photo shows: the
+target hidden among 5 places of other vegueries, or none. Not the target → the mission doesn't
+count, Enruc says what he sees, **Torna-ho a provar**; unsure, a timeout (20 s) or no network → it
+counts, stored unchecked. Measured with `api/eval_photo_check.py` on 62 Wikimedia Commons photos
+of the 24 places (10 excluded by hand: details, interiors, a drawing) plus 24 archive photos,
+148 checks per run, logs in `api/runs/`:
+
+| Run | Prompt, model | Right photo accepted | Other place accepted | Archive accepted | p50 / p90 |
+|---|---|---|---|---|---|
+| 0654 | "is this <place>?", qwen3.6 | 100% | 16% | 25% | 7.7 / 15.3 s |
+| 0705 | hidden target, qwen3.6 | 97% | 6.5% | 12.5% | 13.0 / 22.5 s |
+| **0711** | **hidden target, gemma4** | **95%** (97% counting 1 timeout) | **3%** | **8%** | **7.4 / 19.1 s** |
+| 0724 | hidden target, deepseek-v4-flash | 98% of answers | 3.6% | 23% | 2.5 / 6.5 s (17 of 148 empty) |
+| 0726 | hidden target, glm5.3-flash | 89% | 3% | 25% | 4.3 / 8.6 s (15 of 148 empty) |
+
+gemma4 stays (decided 2026-12-12); deepseek-v4-flash is the faster alternative if the wait hurts
+on demo day (`PHOTO_CHECK_MODEL`, plus one retry on an empty answer, not built).
+
+Asked directly, the model saw what it was told: a photo of Reus giants for the Dalí museum became
+"giant eggs on the museum roof". It still can't tell two similar squares or stone bridges apart;
+it reliably stops a beach, a room, a screen or a toy. Latencies are with 6 parallel calls (4
+timeouts at 30 s under that load); the models always reason first (no switch works), so a
+*Comprovant la foto...* card with a wheel of dots covers the wait. A done mission offers **Canvia
+la foto**. Also in this slice: the quiz gives one retry (first wrong tap: *Torna-ho a intentar!*,
+the answer stays hidden), the tutorial has 6 cards (the question; conquering on trips), the travel
+map lost its title and its empty bubble. `ui_smoke.py --trips`: the plain test picture rejected
+("textes blanques sobre fons marró"), a Commons photo of Montserrat accepted, stage 1 → 2;
+board rounds pass for the 3 figurines, one with a wrong answer then a retry.
+
+**Slice 9 (done, 2026-12-12): delete a mission photo, the tutorial says why.** **Esborra** under a
+mission photo (*"Segur que l'esborrem?"* Sí / No): `POST /assistant/enruc/mission/delete`. The
+mission is to do again; a vegueria at 3/3 drops to 2/3 and loses its missions conquest. XP is
+paid once per mission and conquest (`missions_paid`, `conquests_paid`), so delete + upload earns
+nothing. The tutorial has 7 cards: card 6 *"Per acabar de conquerir…"* (a conquest needs both
+modes), card 7 the why (*"Si jugues, aprens i visites llocs, jo creixeré amb tu"*, Ruquet → Ruc
+gegant → savi). Històries and Viatges on Home are the same size.
 
 **Editable texts (no code).**
 - Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; at most

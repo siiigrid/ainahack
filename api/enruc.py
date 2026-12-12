@@ -127,6 +127,10 @@ PHOTO_PLACE = _L["photo.place"]
 PHOTO_NO_PLACE = _L["photo.no_place"]
 CORRECT = _L["answer.correct"]
 WRONG = _L["answer.wrong"]
+RETRY = _L["answer.retry"]
+# Wrong taps per question (decided 2026-12-12): the first gets "torna-ho a intentar" without the
+# answer; the second says the answer, so a child is never stuck on a question.
+MAX_TRIES = 2
 DONT_KNOW_LINES = _L["answer.dont_know"]
 # Said at once while an answer is being prepared (see thinking()).
 THINKING_LINES = _L["thinking"]
@@ -495,7 +499,9 @@ def verdict(choice: int, q: Quiz) -> str:
 
 
 def verdict_line(kind: str, q: Quiz, key: str) -> str:
-    """Enruc's reaction to a verdict (always says the right answer)."""
+    """Enruc's reaction to a verdict: says the right answer, except on 'retry' (try again)."""
+    if kind == "retry":                       # never gives the answer away
+        return pick_line(RETRY, key)
     lines = {"correct": CORRECT, "wrong": WRONG, "dont_know": DONT_KNOW_LINES}[kind]
     return pick_line(lines, key).format(ans=q.options[q.answer])
 
@@ -524,3 +530,89 @@ def decide_place(veg: str, figura: str, unheard: list[dict], heard_oldest: Optio
         return {"kind": "story", "say": say + STORY_RETELL.format(title=heard_oldest.get("title", "")),
                 "story": heard_oldest, "retell": True}
     return {"kind": "nothing", "say": say + fmt(STORY_NONE, veg, stories=f["stories"])}
+
+
+# --------------------------------------------------------------------------- #
+# Travel mode, "Viatges" (USERXP.md §4-§6): 3 photo missions per vegueria
+#
+# A vegueria's stage on the travel map:
+#   0  nothing yet: its missions are locked (hear one of its stories on the board first)
+#   1  explored: a story of it was heard to the end; the missions are open
+#   2  1 or 2 missions done
+#   3  conquered: 3/3 missions, or an older conquest (the seeded `conquestes`, decided
+#      2026-12-12: they count, so a demo map shows every state; switch it off here)
+# The missions (places, hints, stories) are content in data/missions.json, a Claude draft.
+# --------------------------------------------------------------------------- #
+MISSIONS_FILE = Path(os.getenv("ENRUC_MISSIONS", Path(__file__).resolve().parents[1] / "data" / "missions.json"))
+MISSIONS_PER_VEG = 3
+XP_MISSION = 20          # a photo mission done (USERXP.md §3 table: "complete a challenge")
+XP_CONQUEST = 100        # the third one: the vegueria is conquered ("conquest")
+LEGACY_CONQUESTS_COUNT = True
+MISSION_DONE = _L["mission.done"]
+MISSION_AGAIN = _L["mission.again"]
+MISSION_CONQUERED = _L["mission.conquered"]
+MISSION_LOCKED = _L["mission.locked"][0]
+
+
+def load_missions(path: Path = MISSIONS_FILE) -> list[dict]:
+    """The missions of data/missions.json, checked: unique ids, a known figurine, all fields."""
+    import json
+    ms = json.loads(Path(path).read_text(encoding="utf-8"))["missions"]
+    need = ("id", "vegueria", "name", "town", "figura", "hint", "story")
+    for m in ms:
+        missing = [k for k in need if not m.get(k)]
+        if missing or m["figura"] not in FIGURES:
+            raise ValueError(f"{Path(path).name}: mission {m.get('id')!r} bad ({missing or m['figura']})")
+    ids = [m["id"] for m in ms]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"{Path(path).name}: repeated mission ids")
+    return ms
+
+
+def map_stage(stories_heard: int, missions_done: int, legacy_conquered: bool = False) -> int:
+    """Stage 0..3 of a vegueria on the travel map (see the table above)."""
+    if missions_done >= MISSIONS_PER_VEG or (legacy_conquered and LEGACY_CONQUESTS_COUNT):
+        return 3
+    if missions_done >= 1:
+        return 2
+    return 1 if stories_heard >= 1 else 0
+
+
+def de_place(name: str) -> str:
+    """'de' + a place name, Catalan style: 'La Seu Vella' -> 'de la Seu Vella', 'El drac' -> 'del
+    drac', 'Els Encantats' -> 'dels Encantats', "L'amfiteatre" -> "de l'amfiteatre", 'Montserrat' ->
+    'de Montserrat'. (The article is lower-cased: the name is mid-sentence.)"""
+    m = re.match(r"^(Les|La|Els|El|L')(?:\s+|(?<='))(.*)$", name)   # longest article first
+    if not m:
+        return "d'" + name if norm(name)[:1] in "aeiou" else "de " + name
+    art, rest = m.group(1).lower(), m.group(2)
+    return {"el": "del ", "els": "dels ", "la": "de la ", "les": "de les ", "l'": "de l'"}[art] + rest
+
+
+def el_place(name: str) -> str:
+    """A place name mid-sentence: the leading article lower-cased ('La Seu Vella' -> 'la Seu Vella')."""
+    m = re.match(r"^(Les|La|Els|El|L')(?:\s+|(?<='))(.*)$", name)
+    if not m:
+        return name
+    art = m.group(1).lower()
+    return art + ("" if art == "l'" else " ") + m.group(2)
+
+
+MISSION_MATCH = _L["mission.match"][0]
+MISSION_DELETED = _L["mission.deleted"]
+MISSION_NOMATCH = _L["mission.nomatch"]
+MISSION_NOMATCH_NOSEEN = _L["mission.nomatch.noseen"][0]
+
+
+def nomatch_line(place: str, seen: str, key: str) -> str:
+    """The photo is not the place: say what he sees instead (if the model said), and try again."""
+    seen = (seen or "").strip()
+    if not seen:
+        return MISSION_NOMATCH_NOSEEN.format(el_place=el_place(place))
+    return pick_line(MISSION_NOMATCH, key).format(seen=seen[0].lower() + seen[1:], el_place=el_place(place))
+
+
+def mission_line(kind: str, veg: str, place: str, done: int, key: str) -> str:
+    """Enruc's reaction to a mission photo: kind = done | again | conquered."""
+    opts = {"done": MISSION_DONE, "again": MISSION_AGAIN, "conquered": MISSION_CONQUERED}[kind]
+    return fmt(pick_line(opts, key), veg, de_place=de_place(place), done=done)

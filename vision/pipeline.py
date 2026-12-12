@@ -576,6 +576,145 @@ class KeyframeTracker:
 
 
 # --------------------------------------------------------------------------------------------
+# Auto-align (iteration 7, VISION.md §5.0): find the map without the manual Align guide
+# --------------------------------------------------------------------------------------------
+
+#: HSV range of the finished map's paint (yellow-green on a black board, 2026-12-12).
+#: OpenCV hue = degrees / 2. Black board: low V; white paper: low S; peach paper: hue < 18.
+MAP_PAINT_H = (18, 50)
+MAP_PAINT_S_MIN = 60
+MAP_PAINT_V_MIN = 70
+#: The silhouette must cover at least this fraction of the frame (else: no map in view).
+SIL_MIN_AREA_FRAC = 0.04
+#: Rotation sweep step (degrees) for the silhouette fit's initial guess.
+SIL_ROT_STEP = 5
+#: ECC Gaussian blur scales (px of the fitting image), coarse to fine.
+SIL_ECC_SIGMAS = (12, 6, 3)
+#: Minimum IoU between the fitted outline and the silhouette to accept a fit. The map is cut
+#: freehand, so even a perfect fit stays < 1: on the 8 photos of 2026-12-12 it was 0.90-0.91.
+SIL_MIN_IOU = 0.80
+#: The silhouette fit runs on an image this many px on its long side (speed vs precision).
+SIL_FIT_LONG_SIDE = 640
+
+
+def map_silhouette(bgr: np.ndarray) -> np.ndarray | None:
+    """
+    Segment the painted map (yellow-green) from the black board and the white table.
+
+    Args:
+        bgr: colour image (any frame: camera px).
+    Returns:
+        uint8 mask (same frame, 255 = map, holes filled) of the largest paint component,
+        or None if it is too small to be the map.
+    """
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    h, s, v = cv2.split(hsv)
+    m = ((h >= MAP_PAINT_H[0]) & (h <= MAP_PAINT_H[1]) & (s >= MAP_PAINT_S_MIN)
+         & (v >= MAP_PAINT_V_MIN)).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    if n < 2:
+        return None
+    k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    if st[k, cv2.CC_STAT_AREA] < SIL_MIN_AREA_FRAC * m.size:
+        return None
+    # Fill holes (a hand or a figurine on the map, glare) with the outer contour.
+    comp = (lab == k).astype(np.uint8) * 255
+    cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    out = np.zeros_like(comp)
+    cv2.drawContours(out, cs, -1, 255, -1)
+    return out
+
+
+def render_outline(H_map2img: np.ndarray, outline_map: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    """Filled mask (uint8, image px, size = (w, h)) of the outline (map px) projected by H_map2img."""
+    w, h = size
+    p = cv2.perspectiveTransform(np.float64(outline_map).reshape(-1, 1, 2), H_map2img).reshape(-1, 2)
+    m = np.zeros((h, w), np.uint8)
+    cv2.fillPoly(m, [np.int32(np.round(p))], 255)
+    return m
+
+
+def mask_iou(a: np.ndarray, b: np.ndarray) -> float:
+    """Intersection over union of two binary masks (non-zero = in)."""
+    a, b = a > 0, b > 0
+    return float((a & b).sum() / max(1, (a | b).sum()))
+
+
+def fit_outline_to_silhouette(sil: np.ndarray, outline_map: np.ndarray,
+                              map_size: tuple[int, int]) -> tuple[np.ndarray | None, float]:
+    """
+    Homography map px -> image px that best overlays Catalonia's outline on the silhouette.
+
+    1. Initial guess: similarity from the mask moments (centroid, scale from area) and the best
+       rotation of a sweep (IoU) — the child may look at the map from any side.
+    2. Refinement: ECC (cv2.findTransformECC, MOTION_HOMOGRAPHY) between the blurred template
+       (outline rendered in map px) and the blurred silhouette, coarse to fine.
+
+    Args:
+        sil: silhouette mask, image px (from map_silhouette).
+        outline_map: (N,2) outline of Catalonia in **map** px.
+        map_size: (w, h) of the map frame.
+    Returns:
+        (H_map2img or None, IoU of the final fit). None if ECC diverged.
+    """
+    h, w = sil.shape
+    tm = render_outline(np.eye(3), outline_map, map_size)          # template, map px
+    Mt, Ms = cv2.moments(tm, True), cv2.moments(sil, True)
+    ct = np.array([Mt["m10"], Mt["m01"]]) / Mt["m00"]              # centroid, map px
+    cs = np.array([Ms["m10"], Ms["m01"]]) / Ms["m00"]              # centroid, image px
+    sc = np.sqrt(Ms["m00"] / Mt["m00"])
+    best_iou, H = -1.0, None
+    for ang in np.radians(np.arange(0, 360, SIL_ROT_STEP)):
+        R = sc * np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
+        Hc = np.eye(3)
+        Hc[:2, :2], Hc[:2, 2] = R, cs - R @ ct
+        j = mask_iou(render_outline(Hc, outline_map, (w, h)), sil)
+        if j > best_iou:
+            best_iou, H = j, Hc
+    # ECC finds W such that input(W·x) ≈ template(x), x in map px -> W = H_map2img.
+    W = H.astype(np.float32)
+    crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+    for sig in SIL_ECC_SIGMAS:
+        tmpl = cv2.GaussianBlur(tm.astype(np.float32) / 255, (0, 0), sig)
+        inp = cv2.GaussianBlur(sil.astype(np.float32) / 255, (0, 0), sig)
+        try:
+            _, W = cv2.findTransformECC(tmpl, inp, W, cv2.MOTION_HOMOGRAPHY, crit, None, 5)
+        except cv2.error:
+            return None, best_iou
+    H = W.astype(np.float64)
+    return H, mask_iou(render_outline(H, outline_map, (w, h)), sil)
+
+
+def autoalign_silhouette(bgr: np.ndarray, outline_map: np.ndarray,
+                         map_size: tuple[int, int]) -> HomographyResult:
+    """
+    Find the map in one frame from its silhouette alone (no reference image, no user step).
+
+    Args:
+        bgr: camera frame (camera px), any size.
+        outline_map: (N,2) outline in **map** px; map_size: (w, h) of the map frame.
+    Returns:
+        HomographyResult whose H maps **map px -> camera px** (the same convention as the Align
+        guide H_map2key, NOT camera->map); n_points = 0, rms_map_px = 1 - IoU, reason on failure.
+    """
+    h0, w0 = bgr.shape[:2]
+    s = min(1.0, SIL_FIT_LONG_SIDE / max(h0, w0))   # fit on a small copy: fit px = s * camera px
+    small = cv2.resize(bgr, (round(w0 * s), round(h0 * s)), interpolation=cv2.INTER_AREA) if s < 1 else bgr
+    sil = map_silhouette(small)
+    if sil is None:
+        return HomographyResult(None, reason="no silhouette")
+    H, iou = fit_outline_to_silhouette(sil, outline_map, map_size)
+    if H is None:
+        return HomographyResult(None, rms_map_px=1 - iou, reason="ecc diverged")
+    if iou < SIL_MIN_IOU:
+        return HomographyResult(None, rms_map_px=1 - iou, reason=f"iou {iou:.2f}")
+    H = np.diag([1 / s, 1 / s, 1.0]) @ H        # map px -> camera px
+    reason = check_homography(np.linalg.inv(H), map_size, (w0, h0))
+    return HomographyResult(None if reason else H, rms_map_px=1 - iou, reason=reason)
+
+
+# --------------------------------------------------------------------------------------------
 # Figurine bases, Option A (VISION.md §6): one saturated colour per figurine, no calibration
 # --------------------------------------------------------------------------------------------
 
