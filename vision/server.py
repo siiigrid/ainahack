@@ -3,7 +3,10 @@ server.py — HTTPS server for the phone page and the event stream (VISION.md §
 
   GET  /              phone page (client/index.html)
   GET  /assets/...    map geometry
-  WS   /ws/track      phone -> keyframe + frames (tracking + coloured-base replies) + fingertip observations
+  GET  /health       {"ok", "autoalign"}: the phone checks it before auto-aligning
+  GET  /app/...       the web app (web/: login, settings, "Pregunta a l'Enruc")
+  WS   /ws/track      phone -> auto-align ("A") or manual keyframe ("K"), then frames (tracking +
+                      coloured-base replies) + fingertip observations
   WS   /ws/events     app/AI teammates subscribe here: placed / removed / status events
   POST /api/calibration  landmark calibration (iteration 1, hidden in the UI)
   GET  /api/...       proxied to the data API (api/main.py, DATA_API, default http://localhost:8000):
@@ -304,7 +307,7 @@ async def calibration(image: UploadFile = File(...), taps: str = Form(...)):
 @app.websocket("/ws/track")
 async def ws_track(ws: WebSocket):
     """
-    Keyframe tracking for the Align guide, plus fingertip observations -> events.
+    Auto-align or manual Align, keyframe tracking, coloured bases, fingertip observations -> events.
 
     Protocol:
         text  {"type": "source", "source": "bases" | "finger"}: who produces observations.

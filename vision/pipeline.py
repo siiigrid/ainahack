@@ -1,8 +1,9 @@
 """
 pipeline.py — vision pipeline for Enruca't (see VISION.md).
 
-Content: map-cue detectors (§5, earlier design), keyframe tracking (§5.0), figurine-base
-detection by colour (§6, Option A), vegueria lookup (§8) and the stability state machine (§9).
+Content (what runs, VISION.md §5.0): auto-align from the map's silhouette, keyframe tracking,
+figurine-base detection by colour (§6), vegueria lookup (§8) and the stability state machine
+(§9). FeatureMatcher (SIFT against a reference photo) is only used offline by eval_autoalign.py.
 
 Coordinate frames (VISION.md §4) — every point says which frame it is in:
   * camera : pixels of the processed frame (after resizing to the processing width)
@@ -12,7 +13,6 @@ All homographies returned here are H_cam2map (camera -> map) unless the name say
 """
 
 from dataclasses import dataclass
-from itertools import permutations
 
 import cv2
 import numpy as np
@@ -20,13 +20,6 @@ import numpy as np
 # --------------------------------------------------------------------------------------------
 # Constants
 # --------------------------------------------------------------------------------------------
-
-#: ArUco dictionary for the (hand-drawn) map-corner markers. 4x4 bits -> 6x6 cells with border,
-#: the easiest to copy by hand onto squared paper.
-ARUCO_DICT_ID = cv2.aruco.DICT_4X4_50
-
-#: IDs of the 4 map-corner markers (VISION.md §5.2).
-MAP_MARKER_IDS = (10, 11, 12, 13)
 
 #: Lowe ratio test threshold for SIFT/ORB descriptor matching.
 FEATURE_RATIO = 0.75
@@ -159,237 +152,7 @@ def check_homography(H_cam2map: np.ndarray, map_size: tuple[int, int],
 
 
 # --------------------------------------------------------------------------------------------
-# Cue 1: hand-drawn ArUco corners
-# --------------------------------------------------------------------------------------------
-
-def make_aruco_detector() -> cv2.aruco.ArucoDetector:
-    """
-    Build the ArUco detector for the map markers.
-
-    Corner refinement is set to subpixel, which matters for hand-drawn markers whose edges are
-    slightly irregular.
-    """
-    dictionary = cv2.aruco.getPredefinedDictionary(ARUCO_DICT_ID)
-    params = cv2.aruco.DetectorParameters()
-    params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
-    return cv2.aruco.ArucoDetector(dictionary, params)
-
-
-def detect_aruco_markers(gray: np.ndarray, detector: cv2.aruco.ArucoDetector,
-                         keep_ids=MAP_MARKER_IDS) -> dict[int, np.ndarray]:
-    """
-    Detect ArUco markers and keep only the wanted IDs.
-
-    Args:
-        gray: grayscale image (any frame: camera or map, the output is in that same frame).
-        detector: from `make_aruco_detector()`.
-        keep_ids: marker IDs to keep.
-    Returns:
-        {marker_id: (4,2) float array of its corners} in the input image's pixel frame,
-        corners in OpenCV order (TL, TR, BR, BL of the marker itself).
-    """
-    corners, ids, _ = detector.detectMarkers(gray)
-    out = {}
-    if ids is None:
-        return out
-    for c, i in zip(corners, ids.ravel()):
-        if int(i) in keep_ids:
-            out[int(i)] = c.reshape(4, 2).astype(np.float64)
-    return out
-
-
-def homography_from_aruco(markers_cam: dict[int, np.ndarray], markers_map: dict[int, np.ndarray],
-                          map_size, frame_size, min_markers: int = 2) -> HomographyResult:
-    """
-    Homography camera -> map from ArUco corner correspondences (VISION.md §5.2).
-
-    Args:
-        markers_cam: {id: (4,2) corners} detected in the **camera** frame.
-        markers_map: {id: (4,2) corners} of the same markers in the **map** frame
-            (detected once on the reference image).
-        map_size, frame_size: (w, h) for the sanity checks.
-        min_markers: minimum number of common markers (2 markers = 8 points).
-    Returns:
-        HomographyResult.
-    """
-    common = sorted(set(markers_cam) & set(markers_map))
-    if len(common) < min_markers:
-        return HomographyResult(None, 4 * len(common), reason=f"{len(common)} markers")
-    src = np.concatenate([markers_cam[i] for i in common])  # camera px
-    dst = np.concatenate([markers_map[i] for i in common])  # map px
-    H, mask = cv2.findHomography(src, dst, cv2.RANSAC, RANSAC_THRESH_MAP_PX)
-    if H is None:
-        return HomographyResult(None, len(src), reason="findHomography failed")
-    inl = mask.ravel().astype(bool)
-    res = HomographyResult(H, int(inl.sum()), rms_reprojection(H, src[inl], dst[inl]),
-                           redundant=int(inl.sum()) > 4)
-    res.reason = check_homography(H, map_size, frame_size)
-    if res.reason:
-        res.H = None
-    return res
-
-
-# --------------------------------------------------------------------------------------------
-# Colour segmentation (shared by colour dots and coloured figurine bases)
-# --------------------------------------------------------------------------------------------
-
-@dataclass
-class ColourRange:
-    """
-    An HSV range for one colour, in OpenCV units (H in [0,180), S and V in [0,255]).
-
-    Hue is circular: if h_lo > h_hi the range wraps around 180 (e.g. red: h_lo=170, h_hi=8).
-
-    Attributes:
-        name: label, e.g. "dot_main" or "base_gegant".
-        h_lo, h_hi: hue bounds (inclusive).
-        s_min, v_min: minimum saturation and value (reject greys, whites, blacks).
-        v_max: maximum value (usually 255).
-    """
-    name: str
-    h_lo: int
-    h_hi: int
-    s_min: int = 80
-    v_min: int = 60
-    v_max: int = 255
-
-    @staticmethod
-    def from_hsv_sample(name: str, hsv_patch: np.ndarray, h_tol: int = 10,
-                        s_frac: float = 0.5, v_frac: float = 0.4) -> "ColourRange":
-        """
-        Derive a range from a sampled HSV patch (tap-to-calibrate, VISION.md §6).
-
-        Args:
-            name: colour label.
-            hsv_patch: (k,k,3) HSV pixels sampled on the coloured item.
-            h_tol: hue tolerance on each side, in OpenCV hue units (180 = full circle).
-            s_frac, v_frac: S/V minimum as a fraction of the sampled median.
-        """
-        px = hsv_patch.reshape(-1, 3).astype(np.float64)
-        # Circular mean of hue (OpenCV hue is degrees/2).
-        ang = px[:, 0] * (2 * np.pi / 180.0)
-        h = (np.degrees(np.arctan2(np.sin(ang).mean(), np.cos(ang).mean())) / 2.0) % 180
-        s = float(np.median(px[:, 1]))
-        v = float(np.median(px[:, 2]))
-        return ColourRange(name, int(round(h - h_tol)) % 180, int(round(h + h_tol)) % 180,
-                           s_min=int(s * s_frac), v_min=int(v * v_frac))
-
-    def mask(self, hsv: np.ndarray) -> np.ndarray:
-        """Binary uint8 mask (255 = in range) of an HSV image, handling hue wrap-around."""
-        lo_sv = (self.s_min, self.v_min)
-        hi_sv = (255, self.v_max)
-        if self.h_lo <= self.h_hi:
-            return cv2.inRange(hsv, (self.h_lo, *lo_sv), (self.h_hi, *hi_sv))
-        return cv2.inRange(hsv, (self.h_lo, *lo_sv), (179, *hi_sv)) | \
-            cv2.inRange(hsv, (0, *lo_sv), (self.h_hi, *hi_sv))
-
-
-@dataclass
-class Blob:
-    """A connected component of a colour mask. `centroid` and `area` are in the input frame."""
-    centroid: np.ndarray
-    area: float
-
-
-def detect_colour_blobs(hsv: np.ndarray, colour: ColourRange, min_area: float, max_area: float,
-                        roi_mask: np.ndarray | None = None) -> list[Blob]:
-    """
-    Find blobs of one colour (used for map dots and for figurine bases).
-
-    Args:
-        hsv: HSV image (camera or map frame; outputs are in the same frame).
-        colour: the HSV range.
-        min_area, max_area: accepted blob area in pixels of that frame.
-        roi_mask: optional uint8 mask; only pixels where it is non-zero are considered
-            (e.g. the projected map quad, to ignore the table and the arm).
-    Returns:
-        Blobs sorted by decreasing area.
-    """
-    m = colour.mask(hsv)
-    if roi_mask is not None:
-        m &= roi_mask
-    # Open removes speckle noise; close fills small holes (glare spots, drawing texture).
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k)
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k)
-    n, _, stats, cents = cv2.connectedComponentsWithStats(m)
-    blobs = [Blob(cents[i].astype(np.float64), float(stats[i, cv2.CC_STAT_AREA]))
-             for i in range(1, n) if min_area <= stats[i, cv2.CC_STAT_AREA] <= max_area]
-    return sorted(blobs, key=lambda b: -b.area)
-
-
-# --------------------------------------------------------------------------------------------
-# Cue 2: colour dots on the map
-# --------------------------------------------------------------------------------------------
-
-def homography_from_dots(dots_cam: dict[str, list[np.ndarray]],
-                         dots_map: dict[str, list[np.ndarray]],
-                         map_size, frame_size, max_rms_map_px: float = 15.0) -> HomographyResult:
-    """
-    Homography camera -> map from colour dots, solving the dot correspondence by brute force.
-
-    Dots of the same colour are interchangeable, so we try every assignment of detected dots to
-    reference dots within each colour (≤ 5 dots per colour → ≤ 120 permutations, cheap) and keep
-    the one with the lowest reprojection error that also passes the sanity checks. The odd-colour
-    dot breaks the symmetry (orientation). With exactly 4 points the fit is always perfect, so
-    the result is flagged non-redundant: only the 5th dot makes the check meaningful.
-
-    Args:
-        dots_cam: {colour_name: [centroid (2,) in **camera** px, ...]} detected in the frame.
-        dots_map: {colour_name: [centroid (2,) in **map** px, ...]} from the reference image.
-        map_size, frame_size: (w, h) for the sanity checks.
-        max_rms_map_px: reject the best assignment if its RMS error (map px) is above this.
-    Returns:
-        HomographyResult.
-    """
-    colours = [c for c in dots_map if len(dots_cam.get(c, [])) > 0]
-    # A detected dot count above the reference count means false positives: keep the first
-    # (largest) ones only.
-    cam_lists = {c: dots_cam[c][:len(dots_map[c])] for c in colours}
-    n_total = sum(len(v) for v in cam_lists.values())
-    if n_total < 4:
-        return HomographyResult(None, n_total, reason=f"{n_total} dots")
-
-    # For each colour, list the ways to assign its detected dots to distinct reference dots.
-    per_colour_options = []
-    for c in colours:
-        n_cam = len(cam_lists[c])
-        per_colour_options.append([(c, perm) for perm in permutations(range(len(dots_map[c])), n_cam)])
-
-    best = HomographyResult(None, n_total, reason="no valid assignment")
-    best_rms = float("inf")
-
-    def recurse(i, chosen):
-        """Depth-first enumeration over the per-colour assignments."""
-        nonlocal best, best_rms
-        if i == len(per_colour_options):
-            src, dst = [], []
-            for c, perm in chosen:
-                src += list(cam_lists[c])
-                dst += [dots_map[c][j] for j in perm]
-            src = np.array(src, np.float64)  # camera px
-            dst = np.array(dst, np.float64)  # map px
-            # Plain least squares (method 0): with 4-5 points RANSAC would hide outliers.
-            H, _ = cv2.findHomography(src, dst, 0)
-            if H is None or check_homography(H, map_size, frame_size):
-                return
-            rms = rms_reprojection(H, src, dst)
-            if rms < best_rms:
-                best_rms = rms
-                best = HomographyResult(H, len(src), rms, redundant=len(src) > 4)
-            return
-        for opt in per_colour_options[i]:
-            recurse(i + 1, chosen + [opt])
-
-    recurse(0, [])
-    if best.H is not None and best.rms_map_px > max_rms_map_px:
-        return HomographyResult(None, best.n_points, best.rms_map_px, best.redundant,
-                                reason="rms too high")
-    return best
-
-
-# --------------------------------------------------------------------------------------------
-# Cue 3: markerless feature matching (SIFT / ORB)
+# Feature matching against a reference photo (SIFT / ORB) — offline evaluation only
 # --------------------------------------------------------------------------------------------
 
 class FeatureMatcher:
@@ -464,7 +227,7 @@ def cam_to_map(H_cam2map: np.ndarray, pt_cam: np.ndarray) -> np.ndarray:
 
 
 # --------------------------------------------------------------------------------------------
-# Keyframe tracking (iteration 2: Align guide + tracking, VISION.md §5.0)
+# Keyframe tracking (VISION.md §5.0): the keyframe comes from auto-align or the manual Align
 # --------------------------------------------------------------------------------------------
 
 #: Width (px) of the frames the phone sends for tracking: "track px" frame.
