@@ -301,20 +301,26 @@ Kept for reference. Not in the agreed design unless noted.
 *Added 2026-12-12. This section is the UI plan for `vision/client/index.html` (the only screen the
 child touches). The game design above does not change: this is how it is shown and taught.*
 
-### 15.1 The four rules of the screen
+### 15.1 The five rules of the screen
 
-1. **One instruction at a time.** The top ribbon never shows more than one short sentence, in
+1. **The screen is one card.** The game is a cream card with an outlined border and a stud in
+   each corner; the camera is a dark **window** cut into it, the ribbon sits on the band above
+   the window and the buttons on the band below, and Enruc leans on the window's bottom-right
+   corner. Nothing floats on bare video any more, which is what made the old screen read as
+   scattered pieces. On a wide screen the card keeps its phone shape and is centred
+   (`--appw`, `--ax`, `--top`, `--bot`, `--vh`), so a laptop shows what the phone shows.
+2. **One instruction at a time.** The top ribbon never shows more than one short sentence, in
    Catalan, next to a drawn icon: *(map) Encaixa el mapa vermell amb el dibuix*. The button that
    answers that instruction **pulses** until it is pressed, so a non-reader can play by following
    the glow.
-2. **Only the child's buttons are on the screen.** The bottom bar holds at most one big action
+3. **Only the child's buttons are on the screen.** The bottom bar holds at most one big action
    (+ one small way back). Everything for grown-ups and for the demo (bases/finger source,
    debug overlay, calibration, re-align) lives in the **grown-ups panel** (§15.4), which a child
    cannot open by accident.
-3. **Every control is a sticker.** White or coloured card, thick ink outline, hard shadow,
+4. **Every control is a sticker.** White or coloured card, thick ink outline, hard shadow,
    rounded corners, Fredoka, minimum 56 px tall (the big action is 72 px) — the same look as the
    login page (`web/style.css`), so the two screens feel like one game.
-4. **No emoji, anywhere** (§15.6). Every picture on the screen is either one of our own line
+5. **No emoji, anywhere** (§15.6). Every picture on the screen is either one of our own line
    icons or the mascot's own art. Emoji are drawn by the phone, so they change from device to
    device, they clash with the pixel-art mascot, and some of them (the crying face) carry a
    feeling we deliberately do not want.
@@ -373,9 +379,11 @@ question as **three coloured answer cards** (A sky, B sun, C grape) plus a soft 
 A right answer pops the card green and throws confetti; a wrong one marks the card tapped and the
 right one, and he encourages.
 
-Above him there is **no mood face**: his own drawing is how he feels, and the chips show only
-what he would like — a book (a story), a die (a question), a picture (a photo) — each with a bar
-of how satisfied it is, the neglected one pulsing. **He never cries** (§3.2): no tear, no grey
+Above him there is **no mood face**: his own drawing is how he feels. What he would like is
+three **badges**, each big enough to read across a table: a sky one with a book (a story), a
+purple one with a die (a question), a yellow one with a photo — solid two-tone icons, not thin
+lines — and under each a chunky bar of how satisfied that need is. The one he wants most (80 % or
+more) turns **coral and bounces**, so a child sees at once what Enruc is asking for. **He never cries** (§3.2): no tear, no grey
 filter; droopy ears and a sigh are how he asks for attention. His form (Ruquet → Ruc casteller /
 gegant / del llibre → savi) is the art itself, so growing up is something the child *sees*.
 

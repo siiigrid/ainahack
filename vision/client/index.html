@@ -92,12 +92,44 @@
     --pop: 4px 4px 0 var(--ink);
     --round: 18px;
     --ruc: min(46vw, 230px);
+    /* The frame (USERXP.md §15.1, rule 1). The game is one cream card with a dark window cut into it:
+       the camera lives in the window, the ribbon on the band above, the buttons on the band
+       below, and Enruc leans on the window's bottom-right corner. On a wide screen the card
+       stays phone-shaped and is centred, so the laptop shows what the phone shows. */
+    --appw: min(100vw, 560px);                       /* width of the card */
+    --ax: calc((100vw - var(--appw)) / 2);           /* its left edge */
+    --pad: 9px;                                      /* card edge -> window */
+    --L: calc(var(--ax) + var(--pad));               /* inside edge, from the left */
+    --R: calc(var(--ax) + var(--pad));               /* inside edge, from the right */
+    --top: 76px;                                     /* top band: the ribbon */
+    --bot: 106px;                                    /* bottom band: the buttons */
+    --vh: 100dvh;                                    /* card height (the preview overrides it) */
     --kidfont: "Fredoka", "Nunito", "Comic Neue", "Trebuchet MS", -apple-system, system-ui, sans-serif;
   }
-  html, body { margin: 0; height: 100%; background: #000; color: #fff;
+  /* Borders are part of the size everywhere, like on the login page: every number below (the
+     window, the badges, the buttons) is the box the child sees. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #e5d9bd; color: var(--ink);
                font-family: var(--kidfont); overflow: hidden;
                touch-action: none; -webkit-user-select: none; user-select: none; }
-  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; }
+  /* The card: cream, outlined, with a stud in each corner, like the lid of the board game. */
+  #frame { position: fixed; top: 0; bottom: 0; left: var(--ax); width: var(--appw); z-index: 0;
+           background: var(--cream); pointer-events: none; }
+  #frame::after { content: ""; position: absolute; inset: 4px; border: 3px solid var(--ink);
+                  border-radius: 26px;
+                  background:
+                    radial-gradient(circle at 15px 15px, var(--ink) 2.6px, transparent 3.1px) no-repeat,
+                    radial-gradient(circle at calc(100% - 15px) 15px, var(--ink) 2.6px, transparent 3.1px) no-repeat,
+                    radial-gradient(circle at 15px calc(100% - 15px), var(--ink) 2.6px, transparent 3.1px) no-repeat,
+                    radial-gradient(circle at calc(100% - 15px) calc(100% - 15px), var(--ink) 2.6px, transparent 3.1px) no-repeat; }
+  /* The window the camera looks through. object-fit keeps the frame letterboxed inside it, and
+     every screen -> image conversion goes through view.getBoundingClientRect(), so insetting
+     the canvas does not touch the tracking maths. */
+  #view { position: fixed; z-index: 1; left: var(--L); top: var(--top);
+          width: calc(var(--appw) - var(--pad) * 2);
+          height: calc(var(--vh) - var(--top) - var(--bot));
+          object-fit: contain; background: #17140f;
+          border: var(--line); border-radius: 20px; box-shadow: var(--pop); }
   #video { display: none; }
 
   /* Sticker: the one card shape everything on this screen is made of. */
@@ -107,13 +139,15 @@
   .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.22em;
          fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
   .ico .f { fill: currentColor; stroke: none; }
+  .ico .w { fill: var(--card); stroke: none; }
+  .ico .ws { fill: none; stroke: var(--card); }
   .ico.big { width: 1.7em; height: 1.7em; }
   .catmap { fill: var(--cream); stroke: var(--coral); stroke-width: 14; stroke-linejoin: round; }
   /* The mascot: pixel art, so never smooth it when it is scaled. */
   .mascot { object-fit: contain; image-rendering: pixelated; }
 
   /* ---- The one instruction at a time (ribbon at the top) ---- */
-  #banner { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 6;
+  #banner { position: fixed; top: 14px; left: calc(var(--L) + 4px); right: calc(var(--R) + 4px); z-index: 6;
             display: flex; align-items: center; gap: 10px;
             padding: 11px 14px; font-size: 19px; font-weight: 600; line-height: 1.25;
             background: var(--card); color: var(--ink); border: var(--line);
@@ -122,7 +156,8 @@
   #banner .ico { width: 28px; height: 28px; stroke-width: 2.2; }
 
   /* ---- "Figurine · vegueria", the pill under the ribbon ---- */
-  #name { position: fixed; top: 118px; left: 66px; right: 78px; z-index: 4; text-align: center;
+  #name { position: fixed; top: calc(var(--top) + 10px); left: calc(var(--L) + 70px);
+          right: calc(var(--R) + 70px); z-index: 4; text-align: center;
           padding: 7px 12px; font-size: 21px; font-weight: 700;
           background: var(--card); color: var(--ink); border: var(--line);
           border-radius: 999px; box-shadow: var(--pop); }
@@ -131,8 +166,8 @@
   #name .mascot { width: 30px; height: 30px; vertical-align: -0.5em; margin-right: 5px; }
 
   /* ---- Bottom bar: one big action (+ a small way back) ---- */
-  #bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 6;
-         display: flex; align-items: flex-end; gap: 9px; padding: 8px 10px 12px; }
+  #bar { position: fixed; bottom: 0; left: calc(var(--L) + 4px); right: calc(var(--R) + 4px); z-index: 6;
+         display: flex; align-items: flex-end; gap: 9px; padding: 9px 0 16px; }
   #bar button { flex: 1; min-height: 60px; padding: 10px 8px; font-family: var(--kidfont);
                 display: flex; align-items: center; justify-content: center; gap: 8px;
                 font-size: 20px; font-weight: 700; color: var(--ink); background: var(--sun);
@@ -155,37 +190,40 @@
           font-size: 25px; font-weight: 700; font-family: var(--kidfont); padding: 0; box-shadow: var(--pop); }
   .tool .ico { width: 27px; height: 27px; stroke-width: 2.2; }
   .tool:active { transform: translate(3px, 3px); box-shadow: none; }
-  #help { left: 10px; top: 118px; background: var(--sun); font-weight: 700; }
-  #mic  { right: 10px; top: 118px; }
+  #help { left: calc(var(--L) + 8px); top: calc(var(--top) + 10px); background: var(--sun); font-weight: 700; }
+  #mic  { right: calc(var(--R) + 8px); top: calc(var(--top) + 10px); }
   #mic.listening, #mic.speaking { background: var(--coral); color: #fff; }
   #mic.listening .ico { animation: want .9s ease-in-out infinite alternate; }
   #mic.held { background: #d9d3c8; }      /* muted while Enruc / a story talks */
-  #photo { right: 10px; top: 182px; background: var(--sky); display: none; }
+  #photo { right: calc(var(--R) + 8px); top: calc(var(--top) + 74px); background: var(--sky); display: none; }
   #photo:disabled { opacity: .5; }
 
   /* ---- Live mic captions (mic.js), under the name pill ---- */
-  #caption { position: fixed; z-index: 5; top: 182px; left: 70px; right: 74px; display: none;
+  #caption { position: fixed; z-index: 5; top: calc(var(--top) + 74px); left: calc(var(--L) + 70px);
+             right: calc(var(--R) + 70px); display: none;
              padding: 8px 12px; font-size: 18px; font-weight: 600; line-height: 1.3;
              background: var(--card); color: var(--ink); border: var(--line);
              border-radius: var(--round); box-shadow: var(--pop); }
   #caption .interim { opacity: .55; font-style: italic; }
 
   /* ---- Warnings and plain-mode story caption ---- */
-  #multi { position: fixed; top: 38%; left: 7%; right: 7%; z-index: 7; padding: 18px 16px;
+  #multi { position: fixed; top: 36%; left: calc(var(--L) + 18px); right: calc(var(--R) + 18px);
+           z-index: 7; padding: 18px 16px;
            display: none; align-items: center; justify-content: center; gap: 12px;
            text-align: left; font-size: 24px; font-weight: 700; line-height: 1.25;
            background: var(--coral); color: #fff; border: var(--line);
            border-radius: 22px; box-shadow: 6px 6px 0 var(--ink); }
-  #story { position: fixed; bottom: 150px; left: 12px; right: 12px; z-index: 5; display: none;
+  #story { position: fixed; bottom: calc(var(--bot) + 54px); left: calc(var(--L) + 6px);
+           right: calc(var(--R) + 6px); z-index: 5; display: none;
            text-align: center; padding: 10px 12px; font-size: 18px; font-weight: 600; line-height: 1.35;
            background: var(--card); color: var(--ink); border: var(--line);
            border-radius: var(--round); box-shadow: var(--pop); }
 
   /* ---- Figurine chips (finger mode) ---- */
-  #chips { position: fixed; bottom: 104px; left: 10px; right: 10px; z-index: 6;
-           display: none; gap: 8px; }
+  #chips { position: fixed; bottom: calc(var(--bot) + 6px); left: calc(var(--L) + 6px);
+           right: calc(var(--R) + 6px); z-index: 6; display: none; gap: 8px; }
   /* Finger mode shows the chips over the bar, so Enruc's bubble moves up out of their way. */
-  body.finger #enruc-left { bottom: 166px; }
+  body.finger #enruc-left { bottom: calc(var(--bot) + 72px); }
   #chips button { flex: 1; min-height: 56px; font-family: var(--kidfont); font-size: 15px;
                   display: flex; align-items: center; justify-content: center; gap: 5px;
                   font-weight: 700; color: var(--ink); background: var(--card);
@@ -194,17 +232,21 @@
   #chips button.on { background: var(--sun); }
 
   /* ---- Debug / calibration leftovers, small and out of the way ---- */
-  #status { position: fixed; left: 10px; bottom: 100px; z-index: 4; max-width: 60vw;
-            font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000; }
-  #mini { position: fixed; top: 118px; right: 74px; width: 120px; height: 118px; z-index: 4;
+  #status { position: fixed; left: calc(var(--L) + 8px); bottom: calc(var(--bot) + 6px); z-index: 4;
+            max-width: 56vw; font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000; }
+  #mini { position: fixed; top: calc(var(--top) + 10px); right: calc(var(--R) + 70px);
+          width: 120px; height: 118px; z-index: 4;
           background: rgba(255,255,255,.9); border: var(--line); border-radius: 10px; display: none; }
 
   /* ----------------------------------------------------------------------------------------
      Tutorial (USERXP.md §15.3): five full-screen cards, one sentence each, Enruc reads them.
      ---------------------------------------------------------------------------------------- */
-  #tut { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center;
-         justify-content: center; padding: 14px; background: linear-gradient(160deg, #fff8e1, #ffdf87); }
+  #tut { position: fixed; top: 0; bottom: 0; left: var(--ax); width: var(--appw); z-index: 20;
+         display: flex; align-items: center; justify-content: center; padding: 14px;
+         background: linear-gradient(160deg, #fff8e1, #ffdf87); }
   #tut[hidden] { display: none; }
+  #tut::before { content: ""; position: absolute; inset: 4px; border: 3px solid var(--ink);
+                 border-radius: 26px; pointer-events: none; }
   #tut-card { width: min(100%, 420px); max-height: 94vh; overflow: auto; padding: 16px 16px 14px;
               text-align: center; background: var(--card); color: var(--ink); border: 4px solid var(--ink);
               border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); }
@@ -246,7 +288,8 @@
   #tut-skip { border-style: dashed; }
 
   /* ---- Grown-ups panel (§15.4): long-press the ?, or ?adults=1 ---- */
-  #grown { position: fixed; left: 10px; top: 182px; z-index: 9; width: min(84vw, 340px);
+  #grown { position: fixed; left: calc(var(--L) + 8px); top: calc(var(--top) + 74px); z-index: 9;
+           width: min(calc(var(--appw) - 40px), 340px);
            max-height: 60vh; overflow: auto; display: none; padding: 12px;
            background: var(--card); color: var(--ink); border: var(--line);
            border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
@@ -259,7 +302,8 @@
   #grown p { margin: 6px 2px 0; font-size: 12px; line-height: 1.35; opacity: .7; }
 
   /* ---- Confetti for a right answer and for growing up ---- */
-  #confetti { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+  #confetti { position: fixed; top: 0; bottom: 0; left: var(--ax); width: var(--appw); z-index: 8;
+              pointer-events: none; overflow: hidden; }
   #confetti i { position: absolute; top: -24px; width: 11px; height: 15px; border-radius: 3px;
                 animation: fall 1.9s linear forwards; }
   @keyframes fall { to { transform: translateY(102vh) rotate(540deg); opacity: .2; } }
@@ -268,7 +312,8 @@
      Enruc: the donkey peeking from the bottom-right corner, his chips above him, his bubble and
      answer cards on the left. Art from vision/assets/ (enrucArt()): the mascot, never an emoji.
      ---------------------------------------------------------------------------------------- */
-  #enruc { position: fixed; right: 0; bottom: 56px; width: var(--ruc); height: var(--ruc);
+  #enruc { position: fixed; right: calc(var(--R) - 4px); bottom: calc(var(--bot) - 20px);
+           width: var(--ruc); height: var(--ruc);
            display: none; pointer-events: none; z-index: 2; }
   #enruc-body { position: absolute; inset: 0; transform: translate(18%, 14%); transform-origin: 70% 100%;
                 transition: transform .8s; }
@@ -282,18 +327,30 @@
   #enruc.talking #enruc-body { animation: bob .35s ease-in-out infinite alternate; }
   @keyframes idle { from { translate: 0 0 } to { translate: 0 -4px } }
   @keyframes bob { from { translate: 0 0 } to { translate: 0 -9px } }
-  /* Mood face + one chip per need with a "how full" bar; a need he wants pulses. */
-  #enruc-needs { position: absolute; right: 6px; bottom: 100%; margin-bottom: 4px; display: flex; gap: 5px; }
-  #enruc-needs div { display: flex; flex-direction: column; align-items: center; padding: 5px 6px;
-                     background: var(--card); color: var(--ink); border: 2px solid var(--ink);
-                     border-radius: 12px; line-height: 1; }
-  #enruc-needs .ico { width: 21px; height: 21px; }
-  #enruc-needs i { display: block; width: 26px; height: 6px; margin-top: 3px; border-radius: 3px;
-                   background: rgba(43,33,24,.18); overflow: hidden; }
-  #enruc-needs b { display: block; height: 100%; }
-  #enruc-needs div.want { animation: want .9s ease-in-out infinite alternate; }
+  /*
+   * What Enruc would like: one big badge per need, each with its own colour and a solid icon
+   * (a story, a question, a photo), and a chunky bar of how satisfied it is. The one he wants
+   * most turns coral and bounces: that is the thing a child is meant to notice first.
+   */
+  #enruc-needs { position: absolute; right: 4px; bottom: 100%; margin-bottom: 6px; display: flex; gap: 7px; }
+  #enruc-needs div { display: flex; flex-direction: column; align-items: center; gap: 4px;
+                     width: 50px; padding: 6px 4px 5px; color: var(--ink);
+                     background: var(--card); border: var(--line); border-radius: 15px;
+                     box-shadow: var(--pop); line-height: 1; }
+  #enruc-needs div.historia { background: var(--sky); }
+  #enruc-needs div.joc      { background: var(--grape); }
+  #enruc-needs div.foto     { background: var(--sun); }
+  #enruc-needs .ico { width: 30px; height: 30px; }
+  #enruc-needs i { display: block; width: 34px; height: 8px; border-radius: 4px;
+                   border: 2px solid var(--ink); background: var(--card); overflow: hidden; }
+  #enruc-needs b { display: block; height: 100%; background: var(--ink); }
+  #enruc-needs div.want { background: var(--coral); color: #fff;
+                          animation: want .8s ease-in-out infinite alternate; }
+  #enruc-needs div.want i { border-color: #fff; }
+  #enruc-needs div.want b { background: #fff; }
   @keyframes want { from { transform: scale(1) } to { transform: scale(1.18) } }
-  #enruc-left { position: fixed; left: 10px; right: max(118px, calc(var(--ruc) * .58)); bottom: 100px;
+  #enruc-left { position: fixed; left: calc(var(--L) + 6px);
+                right: calc(var(--R) + max(112px, var(--ruc) * .56)); bottom: calc(var(--bot) + 8px);
                 z-index: 3; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
   #enruc-bubble { pointer-events: auto; position: relative; padding: 11px 13px; font-size: 18px;
                   font-weight: 500; line-height: 1.35; max-height: 32vh; overflow: auto; display: none;
@@ -316,7 +373,7 @@
   /* Evolution badge + size per phase; the XP chip above the needs. */
   #enruc-art { position: absolute; inset: 0; transform-origin: 70% 100%; }
   #enruc.ph0 #enruc-art { scale: .78; } #enruc.ph2 #enruc-art { scale: 1.08; }
-  #enruc-xp { position: absolute; right: 6px; bottom: calc(100% + 52px); padding: 3px 9px;
+  #enruc-xp { position: absolute; right: 6px; bottom: calc(100% + 72px); padding: 3px 9px;
               background: var(--card); color: var(--ink); border: 2px solid var(--ink);
               border-radius: 999px; font-size: 12px; font-weight: 700; max-width: 140px; text-align: right; }
   #enruc-xp i { display: inline-block; vertical-align: middle; width: 44px; height: 6px; margin-left: 5px;
@@ -353,10 +410,12 @@
   #enruc.sleep #enruc-art { scale: 1 .94; translate: 0 5%; }
   @keyframes zzz { 50% { translate: 0 -12px; opacity: .5 } }
   /* Developer panel (&dev=1): unchanged, and separate from the grown-ups panel. */
-  #devbtn { position: fixed; left: 10px; top: 246px; z-index: 6; font-size: 14px; font-weight: 700;
+  #devbtn { position: fixed; left: calc(var(--L) + 8px); top: calc(var(--top) + 140px); z-index: 6;
+           font-size: 14px; font-weight: 700;
            font-family: var(--kidfont); border: var(--line);
             border-radius: 12px; background: var(--card); padding: 5px 9px; display: none; }
-  #devpanel { position: fixed; left: 8px; top: 290px; z-index: 6; width: min(78vw, 330px); max-height: 52vh;
+  #devpanel { position: fixed; left: calc(var(--L) + 8px); top: calc(var(--top) + 184px); z-index: 6;
+             width: min(calc(var(--appw) - 40px), 330px); max-height: 52vh;
               overflow: auto; background: rgba(20,20,20,.94); border-radius: 12px; padding: 8px; font-size: 13px;
               display: none; }
   #devpanel h4 { margin: 6px 0 3px; font-size: 12px; opacity: .7; }
@@ -368,6 +427,7 @@
 </style>
 </head>
 <body>
+<div id="frame"></div>
 <video id="video" playsinline muted autoplay></video>
 <canvas id="view"></canvas>
 <canvas id="mini" width="240" height="236"></canvas>
@@ -546,6 +606,24 @@ const ICON = {
   skip:     '<path class="f" d="M5 5.4 14 12l-9 6.6z"/><path d="M18.4 5.4v13.2"/>',
   gear:     '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2 5.4 5.4"/>',
   arrow:    '<path d="M4 12h14"/><path d="M12.6 6.6 18 12l-5.4 5.4"/>',
+  /*
+   * Solid two-tone icons, for the badges above Enruc only (what he would like: a story, a
+   * question, a photo). Filled shapes on a coloured sticker read from across a table; the thin
+   * line icons above are for sentences and buttons. `.f` takes the text colour, `.w` the card
+   * colour (the white details), `.ws` strokes in the card colour.
+   */
+  bookSolid: '<path class="f" d="M3.6 5.2A2.2 2.2 0 0 1 5.8 3H11v17.8H5.8a2.2 2.2 0 0 1-2.2-2.2z"/>' +
+             '<path class="f" d="M20.4 5.2A2.2 2.2 0 0 0 18.2 3H13v17.8h5.2a2.2 2.2 0 0 0 2.2-2.2z"/>' +
+             '<path class="ws" d="M6.4 6.8h2.8M6.4 9.6h2.8M14.8 6.8h2.8M14.8 9.6h2.8" stroke-width="1.6"/>',
+  dieSolid:  '<rect class="f" x="3.2" y="3.2" width="17.6" height="17.6" rx="4.6"/>' +
+             '<circle class="w" cx="8.4" cy="8.4" r="1.75"/><circle class="w" cx="15.6" cy="8.4" r="1.75"/>' +
+             '<circle class="w" cx="12" cy="12" r="1.75"/>' +
+             '<circle class="w" cx="8.4" cy="15.6" r="1.75"/><circle class="w" cx="15.6" cy="15.6" r="1.75"/>',
+  photoSolid:'<rect class="f" x="2.6" y="4.4" width="18.8" height="15.2" rx="3.2"/>' +
+             '<rect class="w" x="5" y="6.8" width="14" height="8.4" rx="1.8"/>' +
+             '<circle class="f" cx="8.6" cy="9.8" r="1.35"/>' +
+             '<path class="f" d="M5.6 15.2 9.4 11.1l2.7 2.7 2.4-2.1 3.3 3.5z"/>' +
+             '<rect class="w" x="9.4" y="17" width="5.2" height="1.5" rx=".75"/>',
 };
 /*
  * The shape of Catalonia, the same outline the guide draws on the camera (map_geometry.json,
@@ -924,7 +1002,7 @@ function confetti(n = 18) {
   const host = document.getElementById("confetti");
   for (let i = 0; i < n; i++) {
     const c = document.createElement("i");
-    c.style.left = (Math.random() * 100).toFixed(1) + "vw";
+    c.style.left = (Math.random() * 100).toFixed(1) + "%";   // % of the card, not of the screen
     c.style.background = CONF_COLORS[i % CONF_COLORS.length];
     c.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
     c.style.animationDuration = (1.5 + Math.random()).toFixed(2) + "s";
@@ -1296,7 +1374,8 @@ const enrucEl = document.getElementById("enruc"), enrucAv = enrucEl;   // .talki
 const enrucNeeds = document.getElementById("enruc-needs"), enrucImg = document.getElementById("enruc-img");
 // No mood face chip: the mascot's own drawing says how he feels (USERXP.md §3.2), and a crying
 // emoji is exactly what we do not want. The chips show only what he would like.
-const NEED_ICON = { historia: "book", joc: "dice", foto: "picture" };   // listen to him, play, photos
+const NEED_ICON = { historia: "bookSolid", joc: "dieSolid", foto: "photoSolid" };   // listen, play, photos
+const NEED_TITLE = { historia: "Una història", joc: "Una pregunta", foto: "Una foto" };
 const ENRUC_POLL_MS = 20000;      // redraw the needs (they grow with time on the server)
 if (ENRUC) document.body.classList.add("enruc");
 const enrucBubble = document.getElementById("enruc-bubble"), enrucQuizEl = document.getElementById("enruc-quiz");
@@ -1414,10 +1493,12 @@ function enrucRender(st) {
   enrucMood = st.mood;
   if (!enrucSaidMood) enrucSaidMood = st.mood;                   // first render: nothing to react to
   enrucMoodCheck();
-  // Bars show how FULL he is (100 - need): green >= 50, amber >= 20, red below.
+  // One badge per need: its own colour, a solid icon, and a bar of how FULL he is (100 - need).
+  // The need he wants most (>= 80) turns coral and bounces, so it is the first thing seen.
   enrucNeeds.innerHTML = Object.entries(st.needs).map(([k, v]) => {
-    const full = 100 - v, col = full >= 50 ? "#4caf50" : full >= 20 ? "#ffb300" : "#e53935";
-    return `<div class="${v >= 80 ? "want" : ""}">${svg(NEED_ICON[k] || "star")}<i><b style="width:${full}%;background:${col}"></b></i></div>`;
+    const full = 100 - v;
+    return `<div class="${esc(k)}${v >= 80 ? " want" : ""}" title="${esc(NEED_TITLE[k] || k)}">` +
+           `${svg(NEED_ICON[k] || "star")}<i><b style="width:${full}%"></b></i></div>`;
   }).join("");
 }
 

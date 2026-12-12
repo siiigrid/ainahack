@@ -281,6 +281,14 @@ face: his drawing is the mood).
 - **Tutorial** (`#tut`, `TUT` in the page): five cards, one pictogram and one sentence each, read
   aloud by Enruc through `/assistant/speak`. First run per phone (`localStorage enruc_tut_v1`),
   replayed from the **?** button or the grown-ups panel; `?tut=1` forces it, `?tut=0` hides it.
+- **One framed card** (`USERXP.md` §15.1): the page is a cream card with an outlined border and
+  corner studs, and the camera is a dark window cut into it (`#frame`, `#view`), with the ribbon
+  on the band above and the buttons on the band below; Enruc leans on the window's bottom-right
+  corner. The geometry is five tokens (`--appw`, `--ax`, `--top`, `--bot`, `--vh`), so the card
+  stays phone-shaped and centred on a laptop. Every screen → image conversion already went
+  through `view.getBoundingClientRect()`, so insetting the canvas left the tracking maths alone.
+- **What Enruc needs** is three colour-coded badges (story / question / photo) with solid
+  two-tone icons and a bar each; the most neglected one turns coral and bounces.
 - **Look:** the sticker design system of the login page (`web/style.css`) — Fredoka, cream and
   sun yellow, 3 px ink outlines, hard shadows, ≥ 46 px targets, three coloured answer cards,
   confetti on a right answer and on growing up (all motion off under
@@ -291,8 +299,9 @@ face: his drawing is the mood).
   `catMap()`). The three figurines of the board ARE the three mascot styles, so the chips, the
   "Gegant · Penedès" pill and the tutorial all show the same characters.
 - Checked by `vision/tests/test_client_ui.py` (static: no emoji anywhere, every icon drawn,
-  every mascot file present, copy, ids, tutorial, no tear), since there is no browser in the
-  tests. `vision/make_ui_preview.py` rebuilds a static picture of the screens from the page
+  every mascot file present, copy, ids, tutorial, no tear) and `test_client_js.py`, which
+  compiles the page's 2000-line module in V8 through mini-racer (the same engine `test_mic.py`
+  uses) so a stray bracket cannot reach a demo. `vision/make_ui_preview.py` rebuilds a static picture of the screens from the page
   itself (its real stylesheet, icons and mascot) into `vision/ui_preview.html`, so a UI change
   can be looked at without a camera; the real check is still a phone in front of the board.
 

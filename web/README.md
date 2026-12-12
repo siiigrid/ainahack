@@ -26,24 +26,13 @@ The camera + map page (align, tracking, fingertip -> vegueria, photos of the veg
 
 ## Trying the child's screen
 
-The whole game needs the camera, so it is tried on a phone (step 6). What each piece needs:
+Setting everything up, the phone, the flags (`?tut=1`, `&adults=1`, `&dev=1`) and the cheats are in
+the root `README.md`. Two shortcuts while working on the UI:
 
-| What you want to see | What has to run |
-|---|---|
-| Look of every screen, tutorial included | nothing: `python3 vision/make_ui_preview.py`, then open `vision/ui_preview.html` in any browser |
-| Tutorial, instructions, align, tracking, figurine detection | step 3 only (vision server) |
-| Enruc: greeting, stories, questions, photos | steps 1-3, with the database seeded |
-| Enruc's voice | `api/.env` with the AINA key (without it: text only, which is a supported mode) |
-
-Query flags on the phone page, all of them for testing:
-
-| Flag | What it does |
-|---|---|
-| `?tut=1` / `?tut=0` | force the tutorial / never show it (by default it shows once per phone) |
-| `?adults=1` | open the grown-ups panel at once (otherwise: press and hold the **?** for a second) |
-| `?user=<name>` | who is playing; the name must exist in the data API, else Enruc stays quiet |
-| `?enruc=0` | no Enruc: the plain story narration of the earlier iteration |
-| `&dev=1` | Enruc's developer panel (time travel, needs, XP); the data API must run with `ENRUC_DEV=1` |
+- `python3 vision/make_ui_preview.py` writes `vision/ui_preview.html`, a static picture of every
+  screen built from the page's own stylesheet, icons and mascot. No camera, no servers.
+- `cd vision && ../.venv/bin/python server.py` alone (no database) is enough to try the tutorial,
+  the instructions, the align step and the figurine detection; Enruc needs the API and MongoDB.
 
 A laptop works for everything but the board: open `https://localhost:8443/?tut=1` in the browser
 on the machine that has the webcam and point it at a printed (or on-screen) map.

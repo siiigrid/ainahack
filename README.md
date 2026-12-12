@@ -94,14 +94,28 @@ Check it on the laptop: <http://localhost:8000/health> must say `"status":"ok"`.
    `https://<laptop-ip>:8443/?user=Laia%20Vilaseca`
 
 5. Accept the certificate warning (we make our own certificate) and allow the camera.
-6. Fit the red outline on the map and tap **Align**. Put a figurine on the map, tap **OK** and
-   listen. **Nova figura** continues with the next one.
+6. The first time, Enruc explains the game in five cards: **Som-hi!** goes on, **Salta** skips it.
+7. Then just follow the screen. There is one instruction at the top and the button that answers it
+   glows: fit the red outline on the map and tap **Encaixa!**, put a figurine on the map and tap
+   the green **Som-hi!**, listen, answer the question, and **Una altra figura** starts again.
 
 `?user=` is any name in `data/mongo/users.json`. Without it Enruc does not know who is playing and
 tells no stories.
 
-Figurine colours: casteller = cyan, llibre = royal blue, gegant = magenta. No figurines? Switch to
-**Mode: Finger**, choose a figurine and point at the map.
+Figurine colours: casteller = cyan, llibre = royal blue, gegant = magenta. No figurines? Open the
+grown-ups panel (**press and hold the `?` for a second**, or add `&adults=1`), switch the detection
+to **dit**, then choose a figurine at the bottom and point at the map. That panel also has the
+test layers, "re-align" and the calibration: none of it is on the child's screen any more.
+
+| Flag on the link | What it does |
+|---|---|
+| `?tut=1` / `?tut=0` | always show the tutorial / never (by default it shows once per phone) |
+| `&adults=1` | open the grown-ups panel straight away |
+| `&enruc=0` | no Enruc: the plain story narration |
+| `&dev=1` | the cheats below |
+
+Want to look at the screens without a camera? `python3 vision/make_ui_preview.py` writes
+`vision/ui_preview.html` (the real stylesheet, icons and mascot) — open it in any browser.
 
 ### Windows + WSL: port forwarding
 
@@ -120,7 +134,7 @@ The WSL address changes when Windows restarts: run the first command again with 
 
 ## Cheats
 
-Add **`&dev=1`** to the link and tap the **🛠** button on the left. The API must run with
+Add **`&dev=1`** to the link and tap the small **dev** button on the left. The API must run with
 `ENRUC_DEV=1`, otherwise the buttons answer 403.
 
 `https://<laptop-ip>:8443/?user=Laia%20Vilaseca&dev=1`
@@ -145,6 +159,7 @@ Cheats write to your database, on that user.
 | It still can't, and the laptop can | Some public WiFis block devices from seeing each other: use a phone hotspot |
 | "No camera API" | You opened `http://`, not `https://` |
 | The map works but Enruc says nothing | `?user=` missing or misspelt, the API (8000) is off, or the database is empty (step 3) |
+| Enruc is drawn as nothing, or the icons are missing | The page is not being served by `vision/server.py` (it serves `/assets/`), or the art was deleted |
 | Text but no voice | No AINA key, or no internet |
 | The cheats answer 403 | The API was started without `ENRUC_DEV=1` |
 | `git pull` hangs | Some networks block port 22: `GIT_SSH_COMMAND="ssh -p 443 -o HostName=ssh.github.com -o HostKeyAlias=github.com" git pull` |
