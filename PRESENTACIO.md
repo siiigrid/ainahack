@@ -139,11 +139,6 @@ revisa una persona. La IA no és la font de veritat cultural.
 12. Amb aquests +100 XP l'**Enruc evoluciona** (si no arriba, un toc a `+50 gegants` del panell dev).
 13. **El pas del temps**: panell dev → `+1 dia` unes quantes vegades → l'Enruc es posa **trist**
     → jugar una història → torna a estar content.
-14. **Un insult** en veu alta (p. ex. *"ets molt tonto"* o *"ets pesat"*) → l'Enruc es posa trist i s'adorm.
-    Un toc el desperta.
-15. **Web app** `/app/` → **Pregunta a l'Enruc** des de la pantalla d'inici.
-16. (Opcional) **Panell d'adults** (mantenir premut *Com es juga* 1 s) → mode **dit**: assenyalar
-    una vegueria amb el dit en lloc de posar-hi una figura.
 
 Si el mapa no es troba en 6 s, surt l'encaix manual (mapa vermell + **Encaixa!**): no talleu la
 presa, és el pla B. El mapa s'ha de veure sencer i sense el braç a sobre mentre es busca.
