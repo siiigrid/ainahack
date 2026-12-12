@@ -217,7 +217,13 @@
   #mic.listening .ico { animation: want .9s ease-in-out infinite alternate; }
   #mic.held { background: #d9d3c8; }      /* muted while Enruc / a story talks */
   #mic.pulse { animation: pulsering 1.3s ease-out infinite; }   /* he is waiting for a question */
-  body:not([data-screen="play"]) #mic { display: none !important; }   /* the mic is a play-screen tool */
+  /* The child can talk to Enruc on every screen where he is (2026-12-12): Home, the camera, the
+     story and the travel map. Not while a grown-up fits the map, nor before we know who plays. */
+  body[data-screen="setup"] #mic, body[data-screen="home"]:has(#home-me[hidden]) #mic { display: none !important; }
+  body[data-screen="home"] #mic, body.nocam #mic { top: 16px; right: calc(100vw - var(--ax) - var(--appw) + 16px); z-index: 8; }
+  /* Room for it next to what those screens have at the top. */
+  body.nocam #tale-head { align-self: flex-start; max-width: calc(100% - 66px); box-sizing: border-box; }
+  body.nocam #trips-ruc-row { padding-right: 64px; }
 
   /* ----------------------------------------------------------------------------------------
      The three screens (USERXP.md §15.1): Home (who plays, Enruc, his needs, Juguem!), Map setup
@@ -342,8 +348,8 @@
                   border-radius: 26px; pointer-events: none; }
   /* Everything that floats over the camera stays off the screens without camera (body.nocam:
      the story screen and the travel map). */
-  body.nocam #banner, body.nocam #name, body.nocam #enruc, body.nocam #enruc-left, body.nocam #mic,
-  body.nocam #status, body.nocam #chips, body.nocam #multi, body.nocam #caption,
+  body.nocam #banner, body.nocam #name, body.nocam #enruc, body.nocam #enruc-left,
+  body.nocam #status, body.nocam #chips, body.nocam #multi,
   body.nocam #story { display: none !important; }
   /* "Gegant · Penedès": the figurine drawing and the place, as a pill. */
   #tale-head { display: flex; align-items: center; gap: 10px; align-self: center; max-width: 100%;
@@ -467,6 +473,11 @@
              padding: 8px 12px; font-size: 18px; font-weight: 600; line-height: 1.3;
              background: var(--card); color: var(--ink); border: var(--line);
              border-radius: var(--round); box-shadow: var(--pop); }
+  /* Off the camera his line is at the top, so what the child says goes above the bottom bar. */
+  body[data-screen="home"] #caption, body.nocam #caption { top: auto; bottom: calc(var(--bot) + 8px);
+             left: calc(var(--ax) + 18px); right: calc(100vw - var(--ax) - var(--appw) + 18px);
+             z-index: 8; pointer-events: none; }
+  body[data-screen="home"] #caption { bottom: 18px; }   /* over "Com es juga", not over the two modes */
   #caption .interim { opacity: .55; font-style: italic; }
 
   /* ---- Warnings and plain-mode story caption ---- */
@@ -1651,8 +1662,13 @@ async function missionOpen(v, m) {
   enrucSay(esc(m.done ? "Hi tornem? T'explico la seva història." : "Escolta, que t'explico una història d'aquest lloc!"));
   taleStory({ title: m.name, content: m.story }, "speaker");
   await enrucSpeak(m.story, seq);
-  if (seq !== narrSeq) return;
-  // Ready: what to photograph, and the green button that opens the photo picker.
+  if (seq === narrSeq) missionReady(m, seq);
+}
+/**
+ * The mission's ready card: what to photograph, and the green button that opens the photo picker.
+ * Reached when the story ends, or after Enruc answers a child who interrupted it (askSetup).
+ */
+function missionReady(m, seq) {
   tripStage = "ready"; taleCtrl.hidden = true; enrucTo("waiting");
   document.getElementById("tale-ready-q").textContent = "Preparat per pujar la foto?";
   const hint = document.getElementById("tale-hint");
@@ -2327,6 +2343,7 @@ function enrucTo(act) {
 function enrucSay(html) {
   if (screen === "tale") { taleSayEl.innerHTML = html; return; }   // the story screen has his line at the top
   if (screen === "trips") { tripsSayEl.innerHTML = html; return; }  // so has the travel map
+  if (screen === "home") { homeSay.innerHTML = html || esc(homeGreeting); return; }   // and Home
   enrucEl.style.display = "block";
   enrucBubble.innerHTML = html; enrucBubble.style.display = html ? "block" : "none";
 }
@@ -2560,6 +2577,7 @@ async function enrucPlace(vegName, fig) {
  * own question is kept in `enrucQuizWaiting`: if they do ask, the voice loop answers them first
  * and asks his question afterwards (see the `state` handler of askSetup).
  */
+let enrucQuizAsked = null;         // the last quiz he asked, to repeat it after a child's question
 let enrucQuizWaiting = null;       // his question, kept while the child asks theirs first
 function enrucInvite(h) {
   if (!ASK || !h.invite || micBtn.style.display === "none") return false;
@@ -2576,6 +2594,7 @@ function enrucInviteEnd() {
 
 /** His own question about the story: tapped answers only, so nothing has to interpret a voice. */
 async function enrucAskQuiz(h, seq) {
+  enrucQuizAsked = h;
   taleStage = "quiz"; storyBar();
   enrucTo("asking");
   enrucQuizButtons(h.quiz);
@@ -3221,6 +3240,7 @@ const ASK = ENRUC && MIC && QS.get("ask") !== "0";
 // page's own — his activities, his art, the vegueria under the finger — is a callback here.
 let askSeq = 0;                        // narrSeq when the turn started: if it moves, abandon it
 let asker = null;
+let askThen = null;                    // his own quiz, to ask (again) once the child is answered
 const askMod = ASK ? import("/client/ask.js").catch(e => { console.warn("ask.js", e); return null; })
                    : Promise.resolve(null);
 async function askSetup() {
@@ -3231,23 +3251,33 @@ async function askSetup() {
     user: () => meId,
     voice: () => enrucVoice,
     // What he is pointing at: confirmed figurine first, else what the map shows now.
-    vegueria: () => (confirmed && confirmed.hit.veg) || (shown && shown.veg) || narrVeg || null,
+    // (On Viatges, the region whose sheet or mission is open; on Home, nowhere in particular.)
+    vegueria: () => screen === "home" ? null : screen === "trips" || tripMission ? tripSel : (confirmed && confirmed.hit.veg) || (shown && shown.veg) || narrVeg || null,
     say: text => enrucSay(text ? esc(text) : ""),
     caption: (seg, text) => { if (mic) mic.captions.update({ seg, text, final: true }); },
     state: s => {
       if (s === "thinking") enrucTo("thinking");
       else if (s === "answering") enrucTo("telling");
-      else if (s === "error") hintAdult("No he pogut preguntar-ho.");
+      else if (s === "error") {
+        hintAdult("No he pogut preguntar-ho.");
+        enrucSay("Ui, ara no t'he pogut escoltar. M'ho tornes a dir?");   // the banner is camera-only
+      }
       else if (s === "idle" && askSeq === narrSeq) {
-        const pending = enrucQuizWaiting;      // his own question, deferred for the child's
-        enrucQuizWaiting = null;
+        const pending = askThen;               // his own question, deferred for the child's
+        askThen = null; enrucQuizWaiting = null;
         micBtn.classList.remove("pulse");
         if (pending) enrucAskQuiz(pending, askSeq);
+        else if (tripMission && tripStage === "story") missionReady(tripMission, askSeq);
         else enrucTo("waiting");
       }
     },
     mute: on => { if (mic) mic.hold(on); },
-    play: blob => playBlob(blob, askSeq),
+    play: async blob => {
+      const home = screen === "home";           // his Home picture has its own talking look
+      if (home) { homeRuc.classList.add("talking"); homeRucForm(homeForm()); }
+      try { return await playBlob(blob, askSeq); }
+      finally { if (home) { homeRuc.classList.remove("talking"); homeRucForm(homeForm()); } }
+    },
     alive: () => askSeq === narrSeq,
     action: a => { if (a === "add_image") hint("photo"); },   // the photo button is next
   });
@@ -3258,6 +3288,9 @@ async function askSetup() {
 async function askEnruc(wav, seg) {
   const a = asker || await askSetup();
   if (!a || !meId) return;             // no module or no kid: mic.js captions it instead
+  if (tripMission && tripStage === "sending") return;   // a photo is being checked: don't drop it
+  // Keep his quiz before the round is stopped: the ready card gives up then and clears enrucQuizWaiting.
+  askThen = enrucQuizWaiting || (enrucQuiz ? enrucQuizAsked : null);
   enrucActive();                       // he is awake: the kid just talked to him
   stopStory();                         // the kid interrupts: narrSeq moves, old flows give up
   enrucQuizButtons(null);
@@ -3298,7 +3331,8 @@ micBtn.addEventListener("click", async () => {
                           } });
   askSetup();                      // loads client/ask.js and preloads his filler lines
   try { await mic.start(); }
-  catch (e) { mic.stop(); mic = null; hintAdult("No puc obrir el micròfon (" + e.message + "): cal donar-hi permís."); }
+  catch (e) { mic.stop(); mic = null; hintAdult("No puc obrir el micròfon (" + e.message + "): cal donar-hi permís.");
+              enrucSay("No et sento! Demana a un adult que em deixi fer servir el micròfon."); }
 });
 // The mic keeps listening while Enruc tells a story (decided 2026-12-11: the kid must be able to
 // talk at any time) — the browser's echo cancellation keeps the app's own voice out of the

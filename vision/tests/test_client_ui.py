@@ -387,7 +387,7 @@ def test_rejected_photo_offers_a_retry_and_keeps_the_mission_open():
 def test_mission_photo_can_be_changed():
     """A done mission offers Canvia la foto (ready card when reopened, a button under the photo
     after uploading); both open the picker straight from the tap."""
-    assert '"Canvia la foto"' in _fn("missionOpen")
+    assert '"Canvia la foto"' in _fn("missionReady")
     btns = _fn("missionPhotoButtons")
     assert "Canvia la foto" in btns and "missionPick()" in btns
     assert "await" not in btns[btns.index("Canvia la foto"):].split("\n")[0]   # picker inside the tap
@@ -476,3 +476,19 @@ def test_the_mic_is_on_again_now_that_the_loop_is_committed():
     """It was behind &mic=1 only while client/ask.js was missing; &mic=0 still turns it off."""
     assert (CLIENT / "ask.js").exists()
     assert 'const MIC = QS.get("mic") !== "0";' in HTML
+
+
+def test_the_mic_is_on_every_screen_where_enruc_is():
+    """The menus had left it on the camera only, so he asked for doubts nobody could answer."""
+    assert 'body:not([data-screen="play"]) #mic' not in HTML
+    hidden = re.search(r"body\.nocam #banner,(.*?)\{ display: none", HTML, re.S).group(1)
+    assert "#mic" not in hidden and "#caption" not in hidden
+
+
+def test_talking_to_him_never_strands_the_round():
+    """A spoken question interrupts: his quiz is kept, and a mission still gets its photo button."""
+    ask = re.search(r"async function askEnruc\(wav, seg\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert ask.index("askThen = ") < ask.index("stopStory()"), "stopping the round clears his quiz"
+    assert 'tripStage === "sending") return' in ask, "a photo being checked is not dropped"
+    state = re.search(r"state: s => \{(.*?)\n    \},", HTML, re.S).group(1)
+    assert "missionReady(tripMission, askSeq)" in state
