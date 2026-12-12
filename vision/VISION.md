@@ -137,6 +137,12 @@ and laid on a brown/white board. Iteration 1 skips automatic detection:
   independent of replies; a small closing (`SIL_CLOSE_FRAC`) for the freshly inked black
   vegueria lines. Replay: frames with no arm over the map pass (IoU 0.85–0.91); with an arm
   across the map the fit drops to 0.69–0.84 and is rejected (correct: aim before placing).
+  Second real test (sessions `100151`, `100220`): server.py was STILL the 05:16 process, so
+  auto-align never ran (replay with the new code: `100151` locks on its first frame, IoU 0.91).
+  Now `/health` returns `"autoalign": true` and the phone checks it first: an old or
+  `--no-autoalign` server gets the manual Align at once, and the grown-ups panel says
+  "reinicia server.py". The startup banner prints `Auto-align: ON/OFF`. **After every pull,
+  restart server.py.**
 - *Tap 8 landmarks* (`POST /api/calibration`, iteration 1) is still in the code but hidden:
   too fiddly in practice.
 - Next if needed: gyro as a predictor between server replies; a second keyframe when the view

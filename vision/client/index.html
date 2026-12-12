@@ -903,6 +903,7 @@ const AUTO_GIVEUP_MS = 6000;    // aiming time before the manual Align is offere
 const AUTO_PERIOD_MS = 100;     // pause between "A" frames after a failed attempt
 let autoState = "idle";         // idle | running (sending "A" frames) | failed (manual Align)
 let autoT0 = 0;                 // when the current auto-align started
+let serverNoAuto = false;       // /health said this server.py has no auto-align (grown-ups panel)
 
 // Photos (data API through the /api proxy): mine in a column, other users orbiting the finger
 const QS = new URLSearchParams(location.search);
@@ -1347,7 +1348,7 @@ function setMode(m) {
                ["A mà", () => { autoState = "failed"; setMode("guide"); },
                 { secondary: true, icon: "map", aria: "Encaixa el mapa a mà" }]]);
       pulse(null);
-      startTracking(true);
+      autoStart();
       grownRender();
       return;
     }
@@ -1987,6 +1988,7 @@ function grownRender() {
   if (screen !== "home") add("home", "Torna a l'inici", () => { grownOn = false; goHome(); });
   add("close", "Tanca", () => { grownOn = false; grownRender(); });
   grownEl.insertAdjacentHTML("beforeend",
+    (serverNoAuto ? `<p><b>Servidor sense auto-align: reinicia server.py.</b></p>` : "") +
     `<p>Pantalla: ${esc(screen)} · mode: ${esc(mode)} · nen: ${esc(meId || "—")} · Enruc: ${ENRUC ? esc(enrucAct) : "off"}<br>` +
     `A l'inici, prem i aguanta <b>Com es juga</b> un segon per tornar a obrir aquest panell.</p>`);
 }
@@ -2078,6 +2080,22 @@ function startTracking(auto = false) {
     pump();        // refill: at most IN_FLIGHT frames waiting, latest frame wins, no queue
   };
   ws.onclose = () => { statusEl.textContent = "tracking: disconnected"; };
+}
+/**
+ * Ask the server whether it does auto-align (/health "autoalign": true) before sending "A"
+ * frames. An old server.py (not restarted after a pull) answers without the key: then the
+ * manual Align comes at once instead of after AUTO_GIVEUP_MS of silence, and the grown-ups
+ * panel says why.
+ */
+async function autoStart() {
+  let yes = false;
+  try { yes = (await (await fetch("/health", { cache: "no-store" })).json()).autoalign === true; }
+  catch (e) { /* no answer: same as no auto-align */ }
+  if (mode !== "guide" || autoState !== "running") return;       // the child moved on meanwhile
+  if (yes) { serverNoAuto = false; startTracking(true); return; }
+  serverNoAuto = true;
+  console.warn("server.py without auto-align (old process?): manual Align");
+  autoState = "failed"; setMode("guide");
 }
 /** Send one auto-align candidate ("A" + current frame), only while auto-aligning on Setup. */
 async function autoSend() {

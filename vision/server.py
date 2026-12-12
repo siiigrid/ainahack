@@ -211,8 +211,10 @@ def client_file(name: str):
 
 @app.get("/health")
 def health():
-    """Liveness check."""
-    return {"ok": True}
+    """Liveness check. "autoalign" tells the phone this server understands "A" frames: an
+    older server.py (not restarted after a pull) lacks the key, and the phone then goes straight
+    to the manual Align instead of waiting for replies that never come."""
+    return {"ok": True, "autoalign": AUTOALIGN_ENABLED}
 
 
 def fit_calibration(taps: list[dict]) -> dict:
@@ -620,5 +622,6 @@ if __name__ == "__main__":
     key, crt = ensure_cert(ip)
     print(f"\n  Phone URL:  https://{ip}:{args.port}   (accept the certificate warning once)")
     print(f"  Test page:  https://{ip}:{args.port}/test   (figurine detection only)")
-    print(f"  Events:     wss://{ip}:{args.port}/ws/events" + ("   [MOCK MODE]" if MOCK else "") + "\n")
+    print(f"  Events:     wss://{ip}:{args.port}/ws/events" + ("   [MOCK MODE]" if MOCK else ""))
+    print(f"  Auto-align: {'ON' if AUTOALIGN_ENABLED else 'OFF (--no-autoalign)'}\n")
     uvicorn.run(app, host="0.0.0.0", port=args.port, ssl_keyfile=str(key), ssl_certfile=str(crt))

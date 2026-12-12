@@ -160,3 +160,17 @@ def test_ws_autoalign_disabled(tmp_path, monkeypatch):
             ws.send_bytes(b"A" + enc(frame))
             j = json.loads(ws.receive_text())
             assert not j["ok"] and j["reason"] == "autoalign disabled"
+
+
+def test_health_says_whether_autoalign_is_on(monkeypatch):
+    """/health carries "autoalign": the phone skips auto-align on an old/disabled server."""
+    c = TestClient(server.app)
+    assert c.get("/health").json()["autoalign"] is True
+    monkeypatch.setattr(server, "AUTOALIGN_ENABLED", False)
+    assert c.get("/health").json()["autoalign"] is False
+
+
+def test_client_checks_health_before_auto_align():
+    """The page asks /health first, so an old server.py never leaves the child waiting."""
+    html = (server.CLIENT / "index.html").read_text()
+    assert 'fetch("/health"' in html and "autoStart()" in html
