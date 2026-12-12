@@ -77,6 +77,15 @@ Ara no t'he fet cap pregunta. Posa una figura al mapa i t'explico una història!
 [evolve]   # one line
 Ui, ui, ui... Què em passa? Estic creixent! Ara sóc un {label}!
 
+# After a story, before his own question: he invites the kid to ask whatever they want out loud
+# (the mic turns their sentence into a question, PROJECT.md 6.1). Short, and never a yes/no he
+# would have to answer himself. Only said when asking out loud is possible at all.
+[invite]
+Tens algun dubte o alguna curiositat? Pregunta-m'ho!
+Vols saber res més d'això? Pregunta-m'ho!
+Si tens cap curiositat, digue-m'ho i t'ho explico!
+Alguna cosa que no hagis entès? Pregunta-m'ho!
+
 # What he says the instant the child stops talking, while the answer is being prepared. These
 # are played from a pre-synthesised cache, so they must stay SHORT (about a second of speech):
 # they exist to fill the ~3 s the models need, not to say anything. No question in them, so the

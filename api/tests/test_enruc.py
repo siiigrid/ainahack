@@ -445,3 +445,27 @@ def test_the_thinking_route_is_declared_before_the_user_route():
     """Otherwise /assistant/enruc/thinking is read as a kid called "thinking"."""
     src = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     assert src.index('/assistant/enruc/thinking"') < src.index('/assistant/enruc/{user}"')
+
+
+# --------------------------------------------------------------------------- #
+# "Tens algun dubte?": the invitation to ask out loud, after a story
+# --------------------------------------------------------------------------- #
+def test_invite_picks_a_real_line_deterministically():
+    assert E.invite("laia:1") in E.INVITE_LINES
+    assert E.invite("laia:1") == E.invite("laia:1")
+    assert len({E.invite(f"k{i}") for i in range(40)}) > 1
+
+
+def test_invite_lines_invite_a_question_and_nothing_else():
+    """
+    Short, spoken, and each one ASKS: the kid is meant to answer with their own question, not to
+    be told something. No placeholder, because it is said as it is.
+    """
+    assert len(E.INVITE_LINES) >= 3
+    for line in E.INVITE_LINES:
+        assert 0 < len(line) <= 60, line
+        assert "{" not in line
+        # Each line hands the turn to the kid: either it asks them something, or it tells them
+        # to speak ("pregunta-m'ho", "digue-m'ho").
+        invites = "?" in line or "pregunta" in line.lower() or "digue" in line.lower()
+        assert invites, line

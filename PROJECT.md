@@ -266,7 +266,16 @@ used: he leans in while the child speaks — only from `waiting`, so a story is 
 [thinking] line the moment they stop, and the answer waits for that line to end. **The mic is
 muted while he answers** (the one exception to "the mic keeps listening"): otherwise his own
 filler and answer would be heard as the next question. `action: add_image` ends with the ribbon
-pointing at the photo button. **The same loop runs in the web app** (`web/voice.js`, done 2026-12-12): the home screen has a
+pointing at the photo button. **He invites the question himself** (`USERXP.md` §8): when a story ends, `/assistant/enruc/heard`
+also returns `invite` (a line from `api/enruc_lines.txt` `[invite]`), and the page says it before
+his own quiz question — *"Tens algun dubte o alguna curiositat?"* — then waits `INVITE_MS` (7 s)
+with the mic button pulsing, longer while the child is mid-sentence. If they ask, the answer
+happens first and **his quiz question is deferred, not dropped** (it is asked when the voice turn
+goes idle). If they stay quiet, he asks it as before. He only invites where asking out loud works
+(the mic and the shared loop are there, `&ask=0` is not set): otherwise he would be offering what
+the screen cannot do.
+
+**The same loop runs in the web app** (`web/voice.js`, done 2026-12-12): the home screen has a
 "Pregunta a l'Enruc" button, his bubble and what the child said. The loop is not copied — it
 lives in `vision/client/ask.js` and both pages pass it callbacks (their own art, activities, the
 vegueria under the finger), because the parts that are easy to get wrong are the same on both:

@@ -201,6 +201,7 @@
   #mic.listening, #mic.speaking { background: var(--coral); color: #fff; }
   #mic.listening .ico { animation: want .9s ease-in-out infinite alternate; }
   #mic.held { background: #d9d3c8; }      /* muted while Enruc / a story talks */
+  #mic.pulse { animation: pulsering 1.3s ease-out infinite; }   /* he is waiting for a question */
   #photo { right: calc(var(--R) + 8px); top: calc(var(--top) + 74px); background: var(--sky); display: none; }
   #photo:disabled { opacity: .5; }
 
@@ -428,7 +429,7 @@
   #devpanel button { margin: 2px; padding: 6px 8px; font-size: 13px; border: 0; border-radius: 7px; background: #eee; color: #111; }
   #devpanel pre { white-space: pre-wrap; font-size: 11px; margin: 6px 0 0; opacity: .85; }
   @media (prefers-reduced-motion: reduce) {
-    #bar button.pulse, #enruc-needs div.want, #enruc.content #enruc-body { animation: none; }
+    #bar button.pulse, #mic.pulse, #enruc-needs div.want, #enruc.content #enruc-body { animation: none; }
   }
 </style>
 </head>
@@ -1623,12 +1624,13 @@ async function enrucPlace(vegName, fig) {
     enrucRender(h.state);
     if (h.evolved) await enrucEvolve(h.evolved, seq);                // he grows, then asks
     if (seq !== narrSeq) return;
+    // The story is over: first HE asks whether the kid has a doubt (only where the kid can answer
+    // out loud), then comes his own question. If the kid does ask something, his question waits
+    // until that is answered (enrucQuizWaiting, asked from the ask flow's "idle").
+    if (await enrucInvite(h, seq)) return;   // the kid is talking to him: that flow takes over
+    if (seq !== narrSeq) return;
     if (h.kind === "question") {
-      enrucTo("asking");
-      enrucQuizButtons(h.quiz);
-      enrucSay(`Ara una pregunta!<br><b>${esc(h.quiz.sentence)}</b>`);
-      await enrucSpeak(h.say, seq);
-      if (seq === narrSeq && enrucAct === "asking") enrucLastAct = Date.now();   // time to think starts now
+      await enrucAskQuiz(h, seq);
     } else {
       enrucSay(esc(h.say));
       await enrucSpeak(h.say, seq);
@@ -1638,6 +1640,49 @@ async function enrucPlace(vegName, fig) {
     console.warn("enruc place", vegName, fig, e);
     if (seq === narrSeq) enrucTo("waiting");   // server unreachable: placing it again retries
   }
+}
+
+/**
+ * After a story: "tens algun dubte o alguna curiositat?" (`USERXP.md` §8 asked for exactly this,
+ * and §6.1 made it possible). Returns true when the kid started talking to him, in which case
+ * the ask flow owns what happens next and his own question is left pending.
+ *
+ * He only says it where asking out loud can work (ASK and the shared loop loaded): offering it
+ * with no microphone would be a promise the screen cannot keep. The mic button glows while he
+ * waits, so a kid who has not switched it on knows what to press, and the wait is extended while
+ * they are mid-sentence (mic.js reports a sentence only once 700 ms of silence ends it).
+ */
+const INVITE_MS = 7000;            // how long he waits for a doubt before his own question
+let enrucQuizWaiting = null;       // his question, kept while the kid asks theirs first
+async function enrucInvite(h, seq) {
+  // The mic may still be switched off: that is the main reason to invite at all, so he invites
+  // and the button glows. What he must not do is offer it where there is no mic button (mic.js
+  // failed to load, so the page hid it) or where asking is off (&ask=0).
+  if (!ASK || !h.invite || micBtn.style.display === "none") return false;
+  enrucQuizWaiting = h.kind === "question" ? h : null;
+  enrucSay(esc(h.invite));
+  enrucTo("listening");
+  micBtn.classList.add("pulse");
+  await enrucSpeak(h.invite, seq);
+  const opened = Date.now();
+  let until = opened + INVITE_MS;
+  while (seq === narrSeq && (Date.now() < until || micSpeaking)) {
+    // Switched the mic on because he asked: that deserves the full window from that moment.
+    if (micStartedAt > opened) until = Math.max(until, micStartedAt + INVITE_MS);
+    await new Promise(r => setTimeout(r, 150));
+  }
+  micBtn.classList.remove("pulse");
+  if (seq === narrSeq) { enrucQuizWaiting = null; return false; }   // nobody asked: his turn now
+  return true;                                                      // the kid talked
+}
+
+/** His own question about the story (taps, never voice: nothing has to interpret the answer). */
+async function enrucAskQuiz(h, seq) {
+  enrucTo("asking");
+  enrucQuizButtons(h.quiz);
+  enrucSay(`Ara una pregunta!<br><b>${esc(h.quiz.sentence)}</b>`);
+  await enrucSpeak(h.say, seq);
+  if (seq === narrSeq && enrucAct === "asking") enrucLastAct = Date.now();   // time to think starts now
 }
 
 /** The kid tapped an answer: 0..2 = A..C, -1 = "No me'n recordo". */
@@ -2077,7 +2122,12 @@ async function askSetup() {
       if (s === "thinking") enrucTo("thinking");
       else if (s === "answering") enrucTo("telling");
       else if (s === "error") hintAdult("No he pogut preguntar-ho.");
-      else if (s === "idle" && askSeq === narrSeq) enrucTo("waiting");
+      else if (s === "idle" && askSeq === narrSeq) {
+        const pending = enrucQuizWaiting;      // his own question, deferred for the kid's
+        enrucQuizWaiting = null;
+        if (pending) enrucAskQuiz(pending, askSeq);
+        else enrucTo("waiting");
+      }
     },
     mute: on => { if (mic) mic.hold(on); },
     play: blob => playBlob(blob, askSeq),
@@ -2101,8 +2151,10 @@ async function askEnruc(wav, seg) {
 const micBtn = document.getElementById("mic");
 const micMod = import("/client/mic.js").catch(e => { console.warn("mic.js", e); micBtn.style.display = "none"; return null; });
 let mic = null;
+let micSpeaking = false;           // the VAD is in the middle of a sentence right now
+let micStartedAt = 0;              // when the mic was last switched on
 micBtn.addEventListener("click", async () => {
-  if (mic) { mic.stop(); mic = null; return; }
+  if (mic) { mic.stop(); mic = null; micSpeaking = false; return; }
   // AudioContext created synchronously inside the tap: iOS only unlocks audio in a user gesture.
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   const mod = await micMod;
@@ -2117,9 +2169,11 @@ micBtn.addEventListener("click", async () => {
                             micBtn.innerHTML = svg(s === "held" ? "micoff" : "mic");   // muted while the app talks
                             // He leans in while the kid speaks (USERXP.md §3.1 "listening"),
                             // and only from waiting: never cut a story or a question short.
+                            micSpeaking = s === "speaking";
                             if (!ASK) return;
                             if (s === "speaking" && enrucAct === "waiting") enrucTo("listening");
-                            else if (s !== "speaking" && enrucAct === "listening") enrucTo("waiting");
+                            // While he waits for a doubt he stays "listening" on purpose.
+                            else if (!micSpeaking && enrucAct === "listening" && !enrucQuizWaiting) enrucTo("waiting");
                           },
                           // Level ring: grows with the input level from -60 dBFS (0 px) to -20 (14 px),
                           // so you see the mic hears you even before a caption arrives.
@@ -2128,6 +2182,7 @@ micBtn.addEventListener("click", async () => {
                             micBtn.style.boxShadow = mic && !mic.held ? `0 0 0 ${px.toFixed(1)}px rgba(255,255,255,.55)` : "";
                           } });
   askSetup();                      // loads client/ask.js and preloads his filler lines
+  micStartedAt = Date.now();       // a kid switching it on mid-invitation gets more time
   try { await mic.start(); }
   catch (e) { mic.stop(); mic = null; hintAdult("No puc obrir el micròfon (" + e.message + "): cal donar-hi permís."); }
 });

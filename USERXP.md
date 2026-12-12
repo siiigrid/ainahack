@@ -212,11 +212,17 @@ view, so the child can see the long-term goal.
 
 ## 8. Voice interaction
 
-- **MVP: only the ruc asks.** One question per story, 2–3 picture answers, answered by voice
-  (Whisper) or by tapping a picture. Tapping always works, so a failed transcription never blocks.
-- **Later:** the child can ask the ruc ("Pregunta al ruc"), reusing the `ask` action of
-  `api/assistant.py` (answers limited to our stories). Whisper has not been measured on
-  children's voices yet.
+- **The ruc asks:** one question per story, 2–3 picture answers, answered **by tapping** — a tap
+  always works, so a failed transcription never blocks the game.
+- **And the child asks** (built 2026-12-12): when a story ends the ruc invites a question out
+  loud — *"Tens algun dubte o alguna curiositat?"* — and waits ~7 s with the mic button glowing.
+  A question is transcribed (Whisper) and answered **only from our stories** (`ask` action of
+  `api/assistant.py`); if the child says nothing, the ruc asks his own question as before. If the
+  child does ask, his question waits until their doubt is answered: it is deferred, never
+  dropped. Where there is no microphone (or `&ask=0`) he does not offer it at all.
+- The whole spoken turn measures ≈3–4.5 s from the child's last word, of which they hear the ruc
+  after a few hundred ms because his "deixa'm pensar" line is pre-recorded (`PROJECT.md` §6.1).
+  **Whisper has still not been measured on a child's voice**, only on a synthetic one.
 - The ruc has a single Matxa voice, which is what makes it a character.
 
 ## 9. Art

@@ -167,3 +167,33 @@ def test_the_voice_activities_say_what_he_is_doing():
     assert 'act === "listening" ? "listen"' in HTML and 'act === "thinking" ? "think"' in HTML
     for key in ("listen", "think", "photo"):
         assert re.search(rf"\n  {key}: *\{{ ico:", HTML), f"no ribbon line for {key}"
+
+
+# --------------------------------------------------------------------------- #
+# After a story he asks whether the kid has a doubt (and his own question waits)
+# --------------------------------------------------------------------------- #
+def test_he_invites_a_question_after_the_story():
+    inv = re.search(r"async function enrucInvite\(h, seq\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert "h.invite" in inv, "the line comes from the server (api/enruc_lines.txt [invite])"
+    assert 'enrucTo("listening")' in inv
+    assert 'micBtn.classList.add("pulse")' in inv, "the mic glows: a non-reader sees what to press"
+    assert "INVITE_MS" in HTML and "micSpeaking" in inv, "the wait holds while the kid is talking"
+
+
+def test_he_only_invites_where_the_kid_can_actually_answer():
+    inv = re.search(r"async function enrucInvite\(h, seq\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert 'if (!ASK || !h.invite || micBtn.style.display === "none") return false;' in inv, \
+        "&ask=0 or no mic button at all: he must not offer what the screen cannot do"
+    assert "micStartedAt > opened" in inv, \
+        "a kid who switches the mic on because he asked gets the full window from then"
+
+
+def test_his_own_question_is_deferred_not_dropped():
+    """The kid's doubt is answered first; his quiz comes after, asked from the ask flow."""
+    assert "let enrucQuizWaiting = null;" in HTML
+    assert "async function enrucAskQuiz(h, seq)" in HTML
+    state = re.search(r"state: s => \{(.*?)\n    \},", HTML, re.S).group(1)
+    assert "enrucAskQuiz(pending, askSeq)" in state
+    place = re.search(r"async function enrucPlace\(vegName, fig\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert "if (await enrucInvite(h, seq)) return;" in place
+    assert place.index("enrucInvite") < place.index("enrucAskQuiz"), "the doubt comes first"

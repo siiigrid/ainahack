@@ -130,6 +130,8 @@ WRONG = _L["answer.wrong"]
 DONT_KNOW_LINES = _L["answer.dont_know"]
 # Said at once while an answer is being prepared (see thinking()).
 THINKING_LINES = _L["thinking"]
+# Said after a story, to invite a spoken question (see invite()).
+INVITE_LINES = _L["invite"]
 NO_QUIZ = _L["answer.no_question"][0]
 LETTERS = "ABC"
 
@@ -287,6 +289,15 @@ def evolution_state(evo: dict) -> dict:
     return {"form": form, "label": form_label(form), "phase": ph, "style": evo.get("style"),
             "xp": evo["xp"], "xp_total": total,
             "next_xp": PHASE_XP[ph + 1] if ph + 1 < len(PHASE_XP) else None}
+
+
+def invite(key: str) -> str:
+    """
+    One line inviting the kid to ask whatever they want, said when a story has just ended. The
+    page only says it when asking out loud is possible (the mic exists and `&ask=0` is not set):
+    he must not offer something the screen cannot do. `key` picks the variant deterministically.
+    """
+    return pick_line(INVITE_LINES, key)
 
 
 def thinking(key: str) -> str:
