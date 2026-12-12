@@ -22,7 +22,7 @@
   4. OK -> STORY: once "figurine · vegueria" is shown (stable), the child presses OK (green).
              The CV pauses (no frames to /ws/track, no hand model, no obs; the socket stays
              open, so the keyframe is kept and the server emits nothing: no `removed`), the live
-             camera keeps showing, and the story plays. "📷 Nova figura" resumes the CV for the
+             camera keeps showing, and the story plays. "Una altra figura" resumes the CV for the
              next (vegueria, figurine) without re-aligning (frames are matched to the keyframe).
              Why: `placed` also fires while the figurine is still in the hand (session
              20261211-234725); the child's OK is the confirmation. Phone-only: /ws/events unchanged.
@@ -31,7 +31,7 @@
              is read aloud (Matxa TTS, cached on the data API): /api/users/{me}/story?vegueria_id=..
              then /api/stories/{id}/audio. "Nova figura" stops it. Tap the caption to stop.
              Display/audio only: never touches the /ws/events contract.
-  6. MIC:     the 🎤 button shows live captions of what is said; a white ring around it follows
+  6. MIC:     the mic button shows live captions of what is said; a white ring around it follows
              the input level; it keeps listening while the app talks (client/mic.js: browser VAD ->
              /api/assistant/transcribe -> Whisper). Captions only, never touches /ws/events.
   7. ENRUC:   (default; ?enruc=0 falls back to plain story narration) the kid's donkey, home loop
@@ -43,19 +43,19 @@
              /api/assistant/speak. State per kid in Mongo (api/main.py `enruc`).
              Slice 2: he is a big donkey peeking from the bottom-right corner (art: vision/assets/
              enruc_<form>[_<mood>].png, animated enruc_<form>_<look>.webp/.gif while he talks,
-             dozes or sulks, else the 🫏 placeholder), with state icons above him:
-             mood face + 📖 listen to him / 🎲 play / 📷 photos. Ignored needs grow with time and
+             dozes or sulks, else the little ruquet), with state chips above him:
+             one line icon per need (story / game / photo). Ignored needs grow with time and
              make him sad (grey, slumped, a tear). The state comes with every Enruc reply + a poll.
              Slice 3: he evolves (XP per figurine: Ruquet -> Ruc gegant -> Ruc gegant savi, ...),
              and he has a life of his own: after ~40-70 s with nothing happening he does something
              (hop, look around, a remark, asks for his worst need) via /enruc/idle, reacts when
-             his mood changes, and dozes (💤) after 3 unanswered remarks. &dev=1 shows a 🛠
+             his mood changes, and dozes (Zzz) after 3 unanswered remarks. &dev=1 shows a dev
              developer panel (time travel, feed/starve, XP, reset, behave now; the data API must
              run with ENRUC_DEV=1).
              States (USERXP.md §3.1): he does ONE thing at a time, enrucAct = waiting / greeting /
              announcing / telling / asking / reacting / evolving / dozing. Only enrucTo() changes it.
              Display/audio only: never touches the /ws/events contract.
-  7. PHOTO:   tap 📷 -> pick a photo from the phone -> /enruc/photo feeds his `foto` need.
+  7. PHOTO:   tap the camera button -> pick a photo from the phone -> /enruc/photo feeds `foto`.
              It is saved under the vegueria + figurine now on the map; other children never see it.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
@@ -66,105 +66,262 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
 <title>Enruca't — visió</title>
+<!-- Same font as the login page (web/). It may not load at the venue: the stack below falls back. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ----------------------------------------------------------------------------------------
+     Look and feel (USERXP.md §15). Same "sticker" language as the login page (web/style.css):
+     cream + sun yellow, thick ink outlines, hard shadows, Fredoka, big rounded targets. Over a
+     live camera everything the child must read sits on a solid white card, never on the video.
+     Sizes: the one big action is 72 px tall, every other target at least 46 px.
+     ---------------------------------------------------------------------------------------- */
+  :root {
+    --ink: #2b2118;            /* outlines and text */
+    --cream: #fff8e1;
+    --sun: #ffd23f;            /* primary (align, "another figurine") */
+    --leaf: #46c17c;           /* the big green OK */
+    --sky: #37bbe4;            /* answer A */
+    --grape: #a06cd5;          /* answer C */
+    --coral: #ff6b57;          /* warnings */
+    --card: #fff;
+    --line: 3px solid var(--ink);
+    --pop: 4px 4px 0 var(--ink);
+    --round: 18px;
+    --ruc: min(46vw, 230px);
+    --kidfont: "Fredoka", "Nunito", "Comic Neue", "Trebuchet MS", -apple-system, system-ui, sans-serif;
+  }
   html, body { margin: 0; height: 100%; background: #000; color: #fff;
-               font-family: -apple-system, system-ui, sans-serif; overflow: hidden;
+               font-family: var(--kidfont); overflow: hidden;
                touch-action: none; -webkit-user-select: none; user-select: none; }
   #view { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; }
   #video { display: none; }
-  #banner { position: fixed; top: 0; left: 0; right: 0; padding: 10px 12px;
-            background: rgba(0,0,0,.6); font-size: 15px; }
-  #status { position: fixed; top: 44px; left: 8px; font-size: 12px; opacity: .8;
-            text-shadow: 0 1px 3px #000; }
-  #name { position: fixed; bottom: 112px; left: 0; right: 0; text-align: center;
-          font-size: 34px; font-weight: 700; text-shadow: 0 2px 8px #000; }
-  #sub { display: block; font-size: 18px; font-weight: 400; opacity: .9; }
-  #bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 6px;
-         padding: 10px; background: rgba(0,0,0,.6); }
-  #bar button { flex: 1; padding: 12px 4px; font-size: 15px; border: 0;
-                background: #c0392b; color: #fff; }
-  #bar button:disabled { opacity: .35; }
-  #bar button.secondary { background: #555; }
-  #bar button.ok { flex: 2; background: #27ae60; font-size: 18px; font-weight: 700; }
-  #chips { position: fixed; bottom: 64px; left: 0; right: 0; display: none; gap: 6px;
-           padding: 6px 10px; }
-  #chips button { flex: 1; padding: 8px 4px; font-size: 14px; border: 2px solid transparent;
-                  border-radius: 16px; background: rgba(0,0,0,.55); color: #fff; }
-  #chips button.on { border-color: #fff; background: rgba(255,255,255,.25); font-weight: 700; }
-  #multi { position: fixed; top: 40%; left: 6%; right: 6%; padding: 18px 14px; display: none;
-           text-align: center; font-size: 26px; font-weight: 700; border-radius: 14px;
-           background: rgba(230, 120, 0, .92); color: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.5); }
-  #story { position: fixed; bottom: 150px; left: 12px; right: 12px; text-align: center;
-           font-size: 17px; padding: 8px 10px; background: rgba(0,0,0,.65);
-           display: none; }
-  #mini { position: fixed; top: 48px; right: 8px; width: 120px; height: 118px;
-          background: rgba(255,255,255,.85); display: none; }
-  /* Photo for Enruc: under the mic. Long-press only (adult step); the ring fills while held. */
-  #photo { position: fixed; top: 122px; right: 10px; width: 56px; height: 56px; border-radius: 50%; z-index: 5;
-           border: 0; background: #2d6cdf; color: #fff; font-size: 26px; display: none;
-           touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+  /* Sticker: the one card shape everything on this screen is made of. */
+  .sticker { background: var(--card); color: var(--ink); border: var(--line);
+             border-radius: var(--round); box-shadow: var(--pop); }
+  /* Line icons (ICON in the script): they take the colour of the text around them. No emoji. */
+  .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.22em;
+         fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .ico .f { fill: currentColor; stroke: none; }
+  .ico.big { width: 1.7em; height: 1.7em; }
+  .catmap { fill: var(--cream); stroke: var(--coral); stroke-width: 14; stroke-linejoin: round; }
+  /* The mascot: pixel art, so never smooth it when it is scaled. */
+  .mascot { object-fit: contain; image-rendering: pixelated; }
+
+  /* ---- The one instruction at a time (ribbon at the top) ---- */
+  #banner { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 6;
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 14px; font-size: 19px; font-weight: 600; line-height: 1.25;
+            background: var(--card); color: var(--ink); border: var(--line);
+            border-radius: var(--round); box-shadow: var(--pop); }
+  #banner.warn { background: var(--coral); color: #fff; }
+  #banner .ico { width: 28px; height: 28px; stroke-width: 2.2; }
+
+  /* ---- "Figurine · vegueria", the pill under the ribbon ---- */
+  #name { position: fixed; top: 118px; left: 66px; right: 78px; z-index: 4; text-align: center;
+          padding: 7px 12px; font-size: 21px; font-weight: 700;
+          background: var(--card); color: var(--ink); border: var(--line);
+          border-radius: 999px; box-shadow: var(--pop); }
+  #name:empty { display: none; }
+  #sub { display: block; font-size: 14px; font-weight: 600; opacity: .7; }
+  #name .mascot { width: 30px; height: 30px; vertical-align: -0.5em; margin-right: 5px; }
+
+  /* ---- Bottom bar: one big action (+ a small way back) ---- */
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 6;
+         display: flex; align-items: flex-end; gap: 9px; padding: 8px 10px 12px; }
+  #bar button { flex: 1; min-height: 60px; padding: 10px 8px; font-family: var(--kidfont);
+                display: flex; align-items: center; justify-content: center; gap: 8px;
+                font-size: 20px; font-weight: 700; color: var(--ink); background: var(--sun);
+                border: var(--line); border-radius: var(--round); box-shadow: var(--pop);
+                touch-action: manipulation; }
+  #bar button:active { transform: translate(4px, 4px); box-shadow: none; }
+  #bar button:disabled { opacity: .45; box-shadow: none; transform: none; }
+  #bar button.ok { flex: 2; min-height: 72px; font-size: 25px; background: var(--leaf); color: #10361f; }
+  #bar button.secondary { flex: 0 0 auto; min-width: 58px; min-height: 52px; font-size: 15px;
+                          background: var(--card); }
+  /* The button that answers the ribbon glows until it is pressed: a non-reader follows the glow. */
+  @keyframes pulsering { from { box-shadow: var(--pop), 0 0 0 0 rgba(255,210,63,.85); }
+                         to   { box-shadow: var(--pop), 0 0 0 16px rgba(255,210,63,0); } }
+  #bar button.pulse { animation: pulsering 1.3s ease-out infinite; }
+
+  /* ---- Round tool buttons (help, mic, photo), right column + the ? on the left ---- */
+  .tool { position: fixed; z-index: 6; width: 54px; height: 54px; border-radius: 50%;
+          display: flex; align-items: center; justify-content: center;
+          border: var(--line); background: var(--card); color: var(--ink);
+          font-size: 25px; font-weight: 700; font-family: var(--kidfont); padding: 0; box-shadow: var(--pop); }
+  .tool .ico { width: 27px; height: 27px; stroke-width: 2.2; }
+  .tool:active { transform: translate(3px, 3px); box-shadow: none; }
+  #help { left: 10px; top: 118px; background: var(--sun); font-weight: 700; }
+  #mic  { right: 10px; top: 118px; }
+  #mic.listening, #mic.speaking { background: var(--coral); color: #fff; }
+  #mic.listening .ico { animation: want .9s ease-in-out infinite alternate; }
+  #mic.held { background: #d9d3c8; }      /* muted while Enruc / a story talks */
+  #photo { right: 10px; top: 182px; background: var(--sky); display: none; }
   #photo:disabled { opacity: .5; }
-  /* Live mic captions (mic.js). Button top-right, captions under the banner. */
-  #mic { position: fixed; top: 56px; right: 10px; width: 56px; height: 56px; border-radius: 50%;
-         border: 2px solid #fff; background: rgba(0,0,0,.55); color: #fff; font-size: 26px; padding: 0; }
-  #mic.listening { background: #c0392b; }
-  #mic.speaking  { background: #e74c3c; }
-  #mic.held { background: #555; opacity: .7; }   /* muted while Enruc / a story talks */
-  #caption { position: fixed; z-index: 5; top: 70px; left: 12px; right: 78px; font-size: 20px; line-height: 1.3;
-             padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.65); display: none; }
-  #caption .interim { opacity: .6; font-style: italic; }
-  /* Enruc: a big donkey peeking from the bottom-right corner, his need icons above him, and on
-     the left his speech bubble with the answer buttons under it. Art from vision/assets/, picked
-     by enrucArt(): an animation for what he is doing, else a still, else the 🫏 emoji. */
-  :root { --ruc: min(42vw, 210px); }
+
+  /* ---- Live mic captions (mic.js), under the name pill ---- */
+  #caption { position: fixed; z-index: 5; top: 182px; left: 70px; right: 74px; display: none;
+             padding: 8px 12px; font-size: 18px; font-weight: 600; line-height: 1.3;
+             background: var(--card); color: var(--ink); border: var(--line);
+             border-radius: var(--round); box-shadow: var(--pop); }
+  #caption .interim { opacity: .55; font-style: italic; }
+
+  /* ---- Warnings and plain-mode story caption ---- */
+  #multi { position: fixed; top: 38%; left: 7%; right: 7%; z-index: 7; padding: 18px 16px;
+           display: none; align-items: center; justify-content: center; gap: 12px;
+           text-align: left; font-size: 24px; font-weight: 700; line-height: 1.25;
+           background: var(--coral); color: #fff; border: var(--line);
+           border-radius: 22px; box-shadow: 6px 6px 0 var(--ink); }
+  #story { position: fixed; bottom: 150px; left: 12px; right: 12px; z-index: 5; display: none;
+           text-align: center; padding: 10px 12px; font-size: 18px; font-weight: 600; line-height: 1.35;
+           background: var(--card); color: var(--ink); border: var(--line);
+           border-radius: var(--round); box-shadow: var(--pop); }
+
+  /* ---- Figurine chips (finger mode) ---- */
+  #chips { position: fixed; bottom: 104px; left: 10px; right: 10px; z-index: 6;
+           display: none; gap: 8px; }
+  /* Finger mode shows the chips over the bar, so Enruc's bubble moves up out of their way. */
+  body.finger #enruc-left { bottom: 166px; }
+  #chips button { flex: 1; min-height: 56px; font-family: var(--kidfont); font-size: 15px;
+                  display: flex; align-items: center; justify-content: center; gap: 5px;
+                  font-weight: 700; color: var(--ink); background: var(--card);
+                  border: var(--line); border-radius: 999px; box-shadow: var(--pop); }
+  #chips .mascot { width: 34px; height: 34px; }
+  #chips button.on { background: var(--sun); }
+
+  /* ---- Debug / calibration leftovers, small and out of the way ---- */
+  #status { position: fixed; left: 10px; bottom: 100px; z-index: 4; max-width: 60vw;
+            font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000; }
+  #mini { position: fixed; top: 118px; right: 74px; width: 120px; height: 118px; z-index: 4;
+          background: rgba(255,255,255,.9); border: var(--line); border-radius: 10px; display: none; }
+
+  /* ----------------------------------------------------------------------------------------
+     Tutorial (USERXP.md §15.3): five full-screen cards, one sentence each, Enruc reads them.
+     ---------------------------------------------------------------------------------------- */
+  #tut { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center;
+         justify-content: center; padding: 14px; background: linear-gradient(160deg, #fff8e1, #ffdf87); }
+  #tut[hidden] { display: none; }
+  #tut-card { width: min(100%, 420px); max-height: 94vh; overflow: auto; padding: 16px 16px 14px;
+              text-align: center; background: var(--card); color: var(--ink); border: 4px solid var(--ink);
+              border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); }
+  #tut-scene { display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+               gap: 10px; min-height: 104px; }
+  #tut-scene:empty { display: none; }
+  #tut-scene .mascot { width: 88px; height: 88px; }
+  #tut-scene .ico { width: 42px; height: 42px; stroke-width: 2; color: var(--ink); }
+  #tut-scene .phonebox { position: relative; width: 74px; height: 116px; border: var(--line);
+                         border-radius: 14px; background: var(--cream); display: flex;
+                         align-items: center; justify-content: center; }
+  #tut-scene .phonebox .ico { width: 44px; height: 44px; color: var(--coral); }
+  /* Miniatures of the real controls, so the card shows the very button the child must press. */
+  #tut-scene .mockbtn { display: flex; align-items: center; gap: 7px; padding: 10px 16px;
+                        font-size: 18px; font-weight: 700; color: #10361f; background: var(--leaf);
+                        border: var(--line); border-radius: var(--round); box-shadow: var(--pop); }
+  #tut-scene .mockcards { display: flex; flex-direction: column; gap: 5px; width: 160px; }
+  #tut-scene .mockcards span { padding: 7px 10px; font-size: 14px; font-weight: 700; text-align: left;
+                               color: var(--ink); border: 2px solid var(--ink); border-radius: 11px; }
+  #tut-scene .mockcards span:nth-child(1) { background: var(--sky); }
+  #tut-scene .mockcards span:nth-child(2) { background: var(--sun); }
+  #tut-scene .mockcards span:nth-child(3) { background: var(--grape); }
+  #tut-scene .catmap { width: 104px; height: 102px; }
+  #tut-ruc { display: block; margin: 2px auto 0; width: 52%; max-width: 180px; image-rendering: pixelated; }
+  #tut-ruc[hidden] { display: none; }   /* [hidden] loses to the rule above without this */
+  #tut-text { margin: 10px 4px 14px; font-size: 23px; font-weight: 600; line-height: 1.3; }
+  #tut-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+  #tut-dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); }
+  #tut-dots i.on { background: var(--ink); }
+  #tut-bar { display: flex; align-items: center; gap: 9px; }
+  #tut-bar button { display: flex; align-items: center; justify-content: center; gap: 8px;
+                    font-family: var(--kidfont); font-weight: 700; color: var(--ink);
+                    border: var(--line); border-radius: var(--round); box-shadow: var(--pop);
+                    background: var(--card); touch-action: manipulation; }
+  #tut-bar .ico { width: 24px; height: 24px; }
+  #tut-bar button:active { transform: translate(4px, 4px); box-shadow: none; }
+  #tut-next { flex: 1; min-height: 64px; font-size: 23px; background: var(--leaf); color: #10361f; }
+  #tut-again, #tut-skip { min-height: 52px; padding: 0 12px; font-size: 15px; }
+  #tut-skip { border-style: dashed; }
+
+  /* ---- Grown-ups panel (§15.4): long-press the ?, or ?adults=1 ---- */
+  #grown { position: fixed; left: 10px; top: 182px; z-index: 9; width: min(84vw, 340px);
+           max-height: 60vh; overflow: auto; display: none; padding: 12px;
+           background: var(--card); color: var(--ink); border: var(--line);
+           border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
+  #grown h4 { margin: 0 0 8px; font-size: 17px; }
+  #grown h4 .ico { width: 20px; height: 20px; vertical-align: -0.2em; }
+  #grown button { display: flex; align-items: center; gap: 9px; width: 100%; margin-bottom: 7px;
+                  min-height: 46px; padding: 6px 10px; text-align: left;
+                  font-family: var(--kidfont); font-size: 16px; font-weight: 600; color: var(--ink);
+                  background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; }
+  #grown p { margin: 6px 2px 0; font-size: 12px; line-height: 1.35; opacity: .7; }
+
+  /* ---- Confetti for a right answer and for growing up ---- */
+  #confetti { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+  #confetti i { position: absolute; top: -24px; width: 11px; height: 15px; border-radius: 3px;
+                animation: fall 1.9s linear forwards; }
+  @keyframes fall { to { transform: translateY(102vh) rotate(540deg); opacity: .2; } }
+
+  /* ----------------------------------------------------------------------------------------
+     Enruc: the donkey peeking from the bottom-right corner, his chips above him, his bubble and
+     answer cards on the left. Art from vision/assets/ (enrucArt()): the mascot, never an emoji.
+     ---------------------------------------------------------------------------------------- */
   #enruc { position: fixed; right: 0; bottom: 56px; width: var(--ruc); height: var(--ruc);
            display: none; pointer-events: none; z-index: 2; }
   #enruc-body { position: absolute; inset: 0; transform: translate(18%, 14%); transform-origin: 70% 100%;
-                transition: filter .8s, transform .8s; }
-  #enruc-img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom; display: none; }
-  #enruc-emoji { display: block; font-size: calc(var(--ruc) * .9); line-height: 1; text-align: center;
-                 filter: drop-shadow(0 4px 10px rgba(0,0,0,.55)); }
-  #enruc-tear { position: absolute; left: 28%; top: 40%; font-size: calc(var(--ruc) * .14); display: none; }
+                transition: transform .8s; }
+  #enruc-img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom;
+               display: none; image-rendering: pixelated;
+               filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
   #enruc.content #enruc-body { animation: idle 2.4s ease-in-out infinite alternate; }
-  #enruc.trist #enruc-body { filter: grayscale(.75) brightness(.8); transform: translate(18%, 24%) rotate(7deg); }
-  #enruc.trist #enruc-tear { display: block; }
+  /* "trist" = he misses the child (USERXP.md §3.2): droopy and slower. No tear, no grey: a
+     6-year-old must never read him as crying because of them. */
+  #enruc.trist #enruc-body { transform: translate(18%, 21%) rotate(4deg); }
   #enruc.talking #enruc-body { animation: bob .35s ease-in-out infinite alternate; }
   @keyframes idle { from { translate: 0 0 } to { translate: 0 -4px } }
   @keyframes bob { from { translate: 0 0 } to { translate: 0 -9px } }
-  /* State icons: mood face + one icon per need with a "how full" bar; a need he wants pulses. */
-  #enruc-needs { position: absolute; right: 6px; bottom: 100%; margin-bottom: 4px; display: flex; gap: 4px; }
-  #enruc-needs div { display: flex; flex-direction: column; align-items: center; padding: 3px 5px;
-                     border-radius: 10px; background: rgba(0,0,0,.6); font-size: 20px; line-height: 1.1; }
-  #enruc-needs i { display: block; width: 26px; height: 5px; margin-top: 2px; border-radius: 3px;
-                   background: rgba(255,255,255,.25); overflow: hidden; }
+  /* Mood face + one chip per need with a "how full" bar; a need he wants pulses. */
+  #enruc-needs { position: absolute; right: 6px; bottom: 100%; margin-bottom: 4px; display: flex; gap: 5px; }
+  #enruc-needs div { display: flex; flex-direction: column; align-items: center; padding: 5px 6px;
+                     background: var(--card); color: var(--ink); border: 2px solid var(--ink);
+                     border-radius: 12px; line-height: 1; }
+  #enruc-needs .ico { width: 21px; height: 21px; }
+  #enruc-needs i { display: block; width: 26px; height: 6px; margin-top: 3px; border-radius: 3px;
+                   background: rgba(43,33,24,.18); overflow: hidden; }
   #enruc-needs b { display: block; height: 100%; }
   #enruc-needs div.want { animation: want .9s ease-in-out infinite alternate; }
   @keyframes want { from { transform: scale(1) } to { transform: scale(1.18) } }
-  #enruc-left { position: fixed; left: 10px; right: max(156px, calc(var(--ruc) - 10px)); bottom: 112px; z-index: 3;
-                display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-  #enruc-bubble { pointer-events: auto; background: #fff; color: #222; border-radius: 14px 14px 4px 14px;
-                  padding: 8px 11px; font-size: 16px; line-height: 1.3; max-height: 34vh; overflow: auto;
-                  display: none; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
-  #enruc-quiz { pointer-events: auto; display: none; gap: 6px; flex-wrap: wrap; }
-  #enruc-quiz button { flex: 1 1 45%; padding: 12px 4px; font-size: 16px; border: 0; border-radius: 10px;
-                       background: #fff; color: #222; font-weight: 600; }
-  #enruc-quiz button.right { background: #4caf50; color: #fff; }
-  #enruc-quiz button.wrong { background: #e53935; color: #fff; }
-  body.enruc #name { bottom: auto; top: 118px; font-size: 26px; }   /* the bottom belongs to Enruc */
-  /* Slice 3. Evolution: placeholder badge per form (until its PNG exists) + size per phase; the
-     XP chip under the need icons. Spontaneous animations go on the art (#enruc-art), not on
-     #enruc-body, so they don't fight the mood transform. */
+  #enruc-left { position: fixed; left: 10px; right: max(118px, calc(var(--ruc) * .58)); bottom: 100px;
+                z-index: 3; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  #enruc-bubble { pointer-events: auto; position: relative; padding: 11px 13px; font-size: 18px;
+                  font-weight: 500; line-height: 1.35; max-height: 32vh; overflow: auto; display: none;
+                  background: var(--card); color: var(--ink); border: var(--line);
+                  border-radius: 20px 20px 4px 20px; box-shadow: var(--pop); }
+  #enruc-quiz { pointer-events: auto; display: none; gap: 8px; flex-wrap: wrap; }
+  #enruc-quiz button { flex: 1 1 100%; min-height: 56px; padding: 10px 12px; text-align: left;
+                       display: flex; align-items: center; gap: 8px;
+                       font-family: var(--kidfont); font-size: 18px; font-weight: 700; color: var(--ink);
+                       background: var(--card); border: var(--line); border-radius: 16px;
+                       box-shadow: var(--pop); touch-action: manipulation; }
+  #enruc-quiz button:active { transform: translate(4px, 4px); box-shadow: none; }
+  #enruc-quiz button[data-choice="0"] { background: var(--sky); }
+  #enruc-quiz button[data-choice="1"] { background: var(--sun); }
+  #enruc-quiz button[data-choice="2"] { background: var(--grape); }
+  #enruc-quiz button[data-choice="-1"] { background: var(--cream); font-size: 16px; min-height: 48px; }
+  #enruc-quiz button.right { background: var(--leaf); color: #10361f; animation: pop .45s ease-out; }
+  #enruc-quiz button.wrong { background: #ef9a9a; }
+  @keyframes pop { 40% { transform: scale(1.07) } }
+  /* Evolution badge + size per phase; the XP chip above the needs. */
   #enruc-art { position: absolute; inset: 0; transform-origin: 70% 100%; }
-  #enruc-badge { position: absolute; left: 18%; top: 2%; font-size: calc(var(--ruc) * .26);
-                 filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
   #enruc.ph0 #enruc-art { scale: .78; } #enruc.ph2 #enruc-art { scale: 1.08; }
-  #enruc-xp { position: absolute; right: 6px; bottom: calc(100% + 50px); padding: 2px 7px; border-radius: 9px;
-              background: rgba(0,0,0,.6); font-size: 12px; max-width: 118px; text-align: right; }
-  #enruc-xp i { display: inline-block; vertical-align: middle; width: 46px; height: 5px; margin-left: 5px;
-                border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
-  #enruc-xp b { display: block; height: 100%; background: #ffd54f; }
+  #enruc-xp { position: absolute; right: 6px; bottom: calc(100% + 52px); padding: 3px 9px;
+              background: var(--card); color: var(--ink); border: 2px solid var(--ink);
+              border-radius: 999px; font-size: 12px; font-weight: 700; max-width: 140px; text-align: right; }
+  #enruc-xp i { display: inline-block; vertical-align: middle; width: 44px; height: 6px; margin-left: 5px;
+                border-radius: 3px; background: rgba(43,33,24,.18); overflow: hidden; }
+  #enruc-xp b { display: block; height: 100%; background: var(--sun); }
   #enruc.anim-hop #enruc-art { animation: hop .45s ease-out 2; }
   #enruc.anim-look #enruc-art { animation: look 1.6s ease-in-out; }
   #enruc.anim-wiggle #enruc-art { animation: wiggle .25s ease-in-out 5 alternate; }
@@ -178,46 +335,75 @@
   @keyframes yawn { 50% { scale: 1.06 1.12 } }
   @keyframes evolve { 0% { filter: brightness(1) } 40% { filter: brightness(3) drop-shadow(0 0 30px #fff); rotate: 360deg }
                       100% { filter: brightness(1) } }
-  #enruc-zzz { position: absolute; left: 10%; top: 0; font-size: calc(var(--ruc) * .2); display: none;
+  /* "Zzz" in the game's own letters: an emoji would not match the pixel art. */
+  #enruc-zzz { position: absolute; left: 8%; top: 0; display: none; font-size: calc(var(--ruc) * .17);
+               font-weight: 700; color: var(--card); -webkit-text-stroke: 2px var(--ink);
+               text-shadow: 0 2px 6px rgba(0,0,0,.85);
                animation: zzz 2s ease-in-out infinite; }
   #enruc.sleep #enruc-zzz { display: block; }
   /* Activity cue by his head (USERXP.md §3.1), from data-act, set only by enrucTo(). */
-  #enruc-cue { position: absolute; left: 6%; top: 4%; font-size: calc(var(--ruc) * .2); display: none;
+  #enruc-cue { position: absolute; left: 4%; top: 2%; display: none; padding: 6px;
+               background: var(--card); color: var(--ink); border: 2px solid var(--ink);
+               border-radius: 50%; box-shadow: var(--pop);
                animation: want .9s ease-in-out infinite alternate; }
+  #enruc-cue .ico { width: calc(var(--ruc) * .17); height: calc(var(--ruc) * .17); stroke-width: 2.3; }
   #enruc[data-act="telling"] #enruc-cue, #enruc[data-act="asking"] #enruc-cue,
   #enruc[data-act="listening"] #enruc-cue, #enruc[data-act="thinking"] #enruc-cue { display: block; }
   #enruc[data-act="asking"] #enruc-art { rotate: -7deg; }   /* head tilted: waiting for the answer */
   #enruc.sleep #enruc-art { scale: 1 .94; translate: 0 5%; }
   @keyframes zzz { 50% { translate: 0 -12px; opacity: .5 } }
-  /* Developer panel (&dev=1). */
-  #devbtn { position: fixed; left: 8px; top: 160px; z-index: 6; font-size: 20px; border: 0; border-radius: 10px;
-            background: rgba(0,0,0,.6); padding: 4px 8px; display: none; }
-  #devpanel { position: fixed; left: 8px; top: 196px; z-index: 6; width: min(78vw, 330px); max-height: 52vh;
-              overflow: auto; background: rgba(20,20,20,.92); border-radius: 10px; padding: 8px; font-size: 13px;
+  /* Developer panel (&dev=1): unchanged, and separate from the grown-ups panel. */
+  #devbtn { position: fixed; left: 10px; top: 246px; z-index: 6; font-size: 14px; font-weight: 700;
+           font-family: var(--kidfont); border: var(--line);
+            border-radius: 12px; background: var(--card); padding: 5px 9px; display: none; }
+  #devpanel { position: fixed; left: 8px; top: 290px; z-index: 6; width: min(78vw, 330px); max-height: 52vh;
+              overflow: auto; background: rgba(20,20,20,.94); border-radius: 12px; padding: 8px; font-size: 13px;
               display: none; }
   #devpanel h4 { margin: 6px 0 3px; font-size: 12px; opacity: .7; }
   #devpanel button { margin: 2px; padding: 6px 8px; font-size: 13px; border: 0; border-radius: 7px; background: #eee; color: #111; }
   #devpanel pre { white-space: pre-wrap; font-size: 11px; margin: 6px 0 0; opacity: .85; }
+  @media (prefers-reduced-motion: reduce) {
+    #bar button.pulse, #enruc-needs div.want, #enruc.content #enruc-body { animation: none; }
+  }
 </style>
 </head>
 <body>
 <video id="video" playsinline muted autoplay></video>
 <canvas id="view"></canvas>
 <canvas id="mini" width="240" height="236"></canvas>
-<div id="banner">Starting camera…</div>
+<div id="banner"></div>
 <div id="status"></div>
 <div id="name"></div>
 <div id="chips"></div>
-<div id="multi">Posa només una figura al mapa</div>
+<div id="multi"></div>
 <div id="story"></div>
 <div id="bar"></div>
-<button id="mic" aria-label="Micròfon">🎤</button>
-<button id="photo" aria-label="Puja una foto per a l'Enruc">📷</button>
+<button id="help" class="tool" aria-label="Com es juga">?</button>
+<button id="mic" class="tool" aria-label="Micròfon"></button>
+<button id="photo" class="tool" aria-label="Puja una foto per a l'Enruc"></button>
 <input id="photofile" type="file" accept="image/*" hidden>
 <div id="caption"></div>
-<div id="enruc"><div id="enruc-xp"></div><div id="enruc-needs"></div><div id="enruc-body"><div id="enruc-art"><img id="enruc-img" alt=""><span id="enruc-emoji">🫏</span><span id="enruc-badge"></span></div><span id="enruc-tear">💧</span><span id="enruc-zzz">💤</span><span id="enruc-cue"></span></div></div>
-<button id="devbtn">🛠</button><div id="devpanel"></div>
+<div id="enruc"><div id="enruc-xp"></div><div id="enruc-needs"></div><div id="enruc-body"><div id="enruc-art"><img id="enruc-img" alt=""></div><span id="enruc-zzz">Zzz</span><span id="enruc-cue"></span></div></div>
+<div id="grown"></div>
+<button id="devbtn" aria-label="Panell de desenvolupament">dev</button><div id="devpanel"></div>
 <div id="enruc-left"><div id="enruc-bubble"></div><div id="enruc-quiz"></div></div>
+<div id="confetti"></div>
+
+<!-- Tutorial (USERXP.md §15.3): one sentence and one picture per card, read aloud by Enruc. -->
+<div id="tut" hidden>
+  <div id="tut-card">
+    <div id="tut-scene"></div>
+    <img id="tut-ruc" class="mascot" src="/assets/enruc_ruquet_talk.webp" alt="" hidden
+           onerror="this.onerror=null; this.src='/assets/enruc_ruquet.png'">
+    <p id="tut-text"></p>
+    <div id="tut-dots"></div>
+    <div id="tut-bar">
+      <button id="tut-again" type="button" aria-label="Torna-ho a dir"></button>
+      <button id="tut-next" type="button"></button>
+      <button id="tut-skip" type="button">Salta</button>
+    </div>
+  </div>
+</div>
 
 <script>
   // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS server (port 8443).
@@ -278,6 +464,8 @@ let debug = false;              // show the map overlay / highlight / status aft
 const OBS_MS = 100;             // send at most 10 observations/s to the server (stability + events)
 let lastObs = 0;
 // Figurines: slug -> label and the colour of their base (server: pipeline.BASE_COLOURS).
+// color = the coloured base the server detects. The picture of each figurine is the mascot in
+// that style (MASCOT above), so the screen and the board show the same three characters.
 const FIGURES = { casteller: { label: "Casteller", color: "#00d0e0" },
                   gegant:    { label: "Gegant",    color: "#ff3cc8" },
                   llibre:    { label: "Llibre",    color: "#2050ff" } };
@@ -316,6 +504,76 @@ const storyEl = document.getElementById("story");
 let narrVeg = null;             // vegueria name whose story is playing (or being fetched)
 let narrSeq = 0;                // request counter: replies to an older request are dropped
 let narrUrl = null;             // blob: URL of the current story audio (revoked on stop)
+
+// ------------------------------------------------------------------------------------------
+// Pictures: line icons and the mascot (USERXP.md §15.1)
+// ------------------------------------------------------------------------------------------
+/*
+ * No emoji anywhere on this screen. Emoji are drawn by the phone, so they change from device to
+ * device, they do not match the pixel-art mascot, and several of them (the crying face above all)
+ * carry a feeling we do not want. Instead:
+ *   - small line icons, drawn here as SVG paths on a 24x24 grid, inheriting the text colour;
+ *   - the mascot himself (vision/assets/enruc_*.png, transparent pixel art) wherever a picture
+ *     should show WHO is talking or WHICH figurine the child is holding.
+ * ICON entries are our own constants, so they are safe to put in innerHTML; anything that comes
+ * from the server or from an error goes through esc() first.
+ */
+const ICON = {
+  map:      '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  pawn:     '<circle cx="12" cy="5.8" r="2.7"/><path d="M9.2 9.2c0 2-1.3 2.6-1.3 4.1 0 1.2 1 1.9 1 3.2L8.4 20h7.2l-.5-3.5c0-1.3 1-2 1-3.2 0-1.5-1.3-2.1-1.3-4.1"/><path d="M6.4 20h11.2"/>',
+  check:    '<path d="M4 12.6 9.6 18 20 6.4"/>',
+  camera:   '<path d="M3 8.6h3.6L8 6h8l1.4 2.6H21v10H3z"/><circle cx="12" cy="13.2" r="3.4"/>',
+  picture:  '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.4" cy="10" r="1.6"/><path d="M4.4 17.6 10 12l3.4 3.4L16 12.8l4 4.8"/>',
+  mic:      '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 12a6.5 6.5 0 0 0 13 0M12 18.5V21"/>',
+  micoff:   '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 12a6.5 6.5 0 0 0 13 0M12 18.5V21"/><path d="M4 4l16 16"/>',
+  speaker:  '<path d="M4 9.4h3.4L12 5.4v13.2L7.4 14.6H4z"/><path d="M15.4 9.2a4.4 4.4 0 0 1 0 5.6"/><path d="M18 6.6a8 8 0 0 1 0 10.8"/>',
+  book:     '<path d="M4 5.6C4 4.7 4.7 4 5.6 4H11v15.4H5.6c-.9 0-1.6-.7-1.6-1.6z"/><path d="M20 5.6c0-.9-.7-1.6-1.6-1.6H13v15.4h5.4c.9 0 1.6-.7 1.6-1.6z"/>',
+  dice:     '<rect x="4" y="4" width="16" height="16" rx="4.2"/><circle class="f" cx="9" cy="9" r="1.4"/><circle class="f" cx="12" cy="12" r="1.4"/><circle class="f" cx="15" cy="15" r="1.4"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.1 1-1.1 1.9v.4"/><circle class="f" cx="12.1" cy="17.4" r="1.2"/>',
+  star:     '<path d="M12 3.6 14.2 9l5.8.4-4.4 3.8 1.4 5.6-5-3.1-5 3.1 1.4-5.6L4 9.4 9.8 9z"/>',
+  sparkle:  '<path d="M12 4.2 13.7 9l4.8 1.7-4.8 1.7L12 17.2l-1.7-4.8L5.5 10.7 10.3 9z"/>',
+  hand:     '<path d="M10 13.4V5.9a1.7 1.7 0 1 1 3.4 0v4.2m0-1.1a1.6 1.6 0 1 1 3.2 0v1.3m0-.7a1.6 1.6 0 0 1 3.2 0V16c0 3-2.2 5-5.2 5h-1.5c-2 0-3-.7-4.1-2L5 15.4c-.6-.9-.3-2 .6-2.5.8-.4 1.8-.2 2.4.5l2 2.1"/>',
+  eyeoff:   '<path d="M3 12s3.6-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.6 6-9 6c-1.7 0-3.2-.6-4.4-1.4"/><path d="M4 4l16 16"/>',
+  sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>',
+  warn:     '<path d="M12 3.8 21.2 19.6H2.8z"/><path d="M12 9.6v4.2"/><circle class="f" cx="12" cy="16.6" r="1.2"/>',
+  undo:     '<path d="M3.6 5.4v5.2h5.2"/><path d="M4.6 10.6a8 8 0 1 1 .6 5.6"/>',
+  play:     '<path class="f" d="M8 5.4 19 12 8 18.6z"/>',
+  clock:    '<circle cx="12" cy="12" r="8.6"/><path d="M12 6.8v5.4l3.4 2"/>',
+  ear:      '<path d="M7 9.2a5 5 0 0 1 10 0c0 3-2.5 3.6-3.4 5.2-.6 1.1-.2 2.8-1.9 3.6-1.3.6-2.7 0-3.2-1"/><path d="M10.6 9.4a1.6 1.6 0 0 1 3 .8"/>',
+  bubble:   '<path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h10.8A2.6 2.6 0 0 1 20 6.6v7a2.6 2.6 0 0 1-2.6 2.6H10l-4.6 3.8v-3.8A1.4 1.4 0 0 1 4 14.6z"/>',
+  target:   '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 1.8v3.2M12 19v3.2M1.8 12H5M19 12h3.2"/>',
+  close:    '<path d="M6 6l12 12M18 6 6 18"/>',
+  skip:     '<path class="f" d="M5 5.4 14 12l-9 6.6z"/><path d="M18.4 5.4v13.2"/>',
+  gear:     '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2 5.4 5.4"/>',
+  arrow:    '<path d="M4 12h14"/><path d="M12.6 6.6 18 12l-5.4 5.4"/>',
+};
+/*
+ * The shape of Catalonia, the same outline the guide draws on the camera (map_geometry.json,
+ * simplified to ~1.8 kB with Douglas-Peucker, 3 map px). Drawn wherever the tutorial has to say
+ * "the map on the table" without a photo and without an emoji.
+ */
+const CAT_PATH = "M990 232L970 224L964 226L958 219L947 223L941 218L937 209L941 185L924 184L914 189L900 169L877 172L871 166L863 176L849 172L844 177L837 175L825 192L816 194L808 189L787 197L786 204L780 204L787 218L785 224L752 216L745 227L727 223L713 209L712 202L691 199L676 188L669 190L659 184L642 192L626 190L617 195L614 206L604 214L581 219L568 208L566 190L559 177L544 179L524 164L506 164L494 157L489 162L476 157L472 171L454 172L449 178L444 175L440 186L410 185L401 162L414 153L409 142L399 141L407 131L402 126L407 116L399 106L398 95L390 88L390 81L379 76L380 68L349 70L340 65L320 72L311 64L307 50L294 40L265 41L258 33L246 39L211 19L200 20L181 10L170 13L164 19L167 34L160 42L163 48L158 54L164 55L170 65L171 74L165 82L177 99L177 107L197 113L195 130L184 147L183 153L188 157L174 164L190 204L184 214L194 219L190 228L195 234L179 280L178 316L162 353L164 363L153 367L149 377L142 378L134 389L145 396L144 411L148 417L140 420L139 425L132 424L129 437L120 437L110 445L105 461L84 464L62 495L62 503L70 514L69 528L93 528L98 552L81 575L66 577L70 591L67 605L60 613L76 629L69 638L79 659L76 676L72 682L60 682L53 709L39 713L37 721L27 718L23 722L28 757L42 764L48 781L49 791L35 821L45 850L31 870L10 877L13 885L29 886L34 897L42 896L50 903L43 920L49 929L85 938L96 949L96 961L103 965L120 971L126 955L143 935L174 924L189 925L179 943L144 947L151 959L171 954L194 923L225 905L231 892L230 885L218 885L200 861L185 861L200 868L190 871L178 855L206 830L227 797L267 757L307 744L323 752L328 741L338 741L362 722L392 721L427 702L496 690L500 685L537 678L558 667L584 666L617 653L625 654L632 645L632 633L639 618L661 586L692 575L747 538L819 508L836 490L867 481L879 465L905 452L909 439L919 428L928 429L933 422L943 419L960 381L950 369L948 345L958 346L942 318L931 314L923 304L923 273L936 256L955 269L960 262L969 267L968 261L974 260L980 247L978 240L990 233Z";
+/** The map of Catalonia as a small drawing. `cls`: extra classes. */
+function catMap(cls = "") {
+  return `<svg class="catmap ${cls}" viewBox="0 0 1000 981" aria-hidden="true"><path d="${CAT_PATH}"/></svg>`;
+}
+/** One icon, as an SVG string ready for innerHTML. `cls` adds classes (e.g. "big"). */
+function svg(name, cls = "") {
+  return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ""}</svg>`;
+}
+
+/*
+ * The mascot. One drawing per form (vision/assets/enruc_<form>.png, pixel art with transparency):
+ * ruquet is the little one, and casteller / gegant / llibre are both Enruc's grown-up styles and
+ * the three figurines of the board, so the same picture names the figurine the child is holding.
+ * There is no emoji fallback any more: if an image is missing, nothing is drawn.
+ */
+const MASCOT = { ruquet: "/assets/enruc_ruquet.png", casteller: "/assets/enruc_casteller.png",
+                 gegant: "/assets/enruc_gegant.png", llibre: "/assets/enruc_llibre.png" };
+/** <img> of a mascot, as a string for innerHTML. form: a key of MASCOT. */
+function mascot(form, cls = "") {
+  return `<img class="mascot ${cls}" src="${MASCOT[form] || MASCOT.ruquet}" alt="">`;
+}
 
 // ------------------------------------------------------------------------------------------
 // Small geometry helpers (3x3 homographies as nested arrays)
@@ -489,12 +747,14 @@ function drawMini() {
 // ------------------------------------------------------------------------------------------
 // Modes and buttons
 // ------------------------------------------------------------------------------------------
-/** Replace the button bar: list of [label, handler, {disabled, secondary}]. */
+/** Replace the button bar: list of [label, handler, {icon, disabled, secondary, ok, aria}]. */
 function buttons(list) {
   bar.innerHTML = "";
   for (const [label, fn, opt = {}] of list) {
     const b = document.createElement("button");
-    b.textContent = label; b.onclick = fn; b.disabled = !!opt.disabled;
+    b.innerHTML = (opt.icon ? svg(opt.icon) : "") + (label ? "<span>" + esc(label) + "</span>" : "");
+    b.onclick = fn; b.disabled = !!opt.disabled;
+    if (opt.aria) b.setAttribute("aria-label", opt.aria);
     if (opt.secondary) b.className = "secondary";
     if (opt.ok) b.className = "ok";
     bar.appendChild(b);
@@ -503,10 +763,13 @@ function buttons(list) {
 /** Finger mode: chips to choose which figurine the finger events carry. */
 function chips() {
   chipsEl.innerHTML = "";
-  chipsEl.style.display = mode === "point" && source === "finger" ? "flex" : "none";
+  const on = mode === "point" && source === "finger";
+  chipsEl.style.display = on ? "flex" : "none";
+  document.body.classList.toggle("finger", on);   // moves Enruc's bubble above the chips
   for (const [slug, f] of Object.entries(FIGURES)) {
     const b = document.createElement("button");
-    b.textContent = f.label; b.style.color = f.color;
+    // The mascot in that style IS the figurine's picture (MASCOT keys = figurine slugs).
+    b.innerHTML = mascot(slug) + `<span>${f.label}</span>`;
     if (slug === chosenFig) b.className = "on";
     b.onclick = () => { chosenFig = slug; history = []; chips(); };
     chipsEl.appendChild(b);
@@ -517,15 +780,53 @@ function updateMulti(n) {
   const want = n >= 2;
   multiRun = want === multiOn ? 0 : multiRun + 1;          // replies in a row disagreeing with the state
   if (multiRun >= (want ? MULTI_ON : MULTI_OFF)) { multiOn = want; multiRun = 0; }
-  multiEl.style.display = multiOn && mode === "point" && source === "bases" ? "block" : "none";
+  multiEl.style.display = multiOn && mode === "point" && source === "bases" ? "flex" : "none";
 }
 /** Tell the server who produces the observations (VISION.md §6 bases / finger fallback). */
 function sendSource() {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "source", source }));
 }
-function pointBanner() {
-  return source === "bases" ? "Place a figurine on a vegueria." :
-    "Point at a vegueria with your finger (or tap the screen)." + (hands ? "" : " Loading hand model…");
+/*
+ * The ribbon at the top: ONE instruction at a time, in Catalan, for a 6-8 year old
+ * (USERXP.md §15.1). hint(key, extra) is the only way to write it, so pointStep() can tell
+ * which instruction is up (bannerKey) without matching strings. `warn` paints it orange.
+ */
+const HINTS = {
+  camera:   { ico: "camera",   text: "Encenent la càmera…" },
+  guide:    { ico: "map",      text: "Encaixa el mapa vermell amb el dibuix" },
+  place:    { ico: "pawn",     text: "Posa una figura al mapa!" },
+  point:    { ico: "hand",     text: "Assenyala un lloc del mapa amb el dit" },
+  ready:    { ico: "sparkle",  text: "Ja ho tens! Prem el botó verd" },
+  story:    { ico: "book",     text: "Escolta la història de l'Enruc!" },
+  question: { ico: "question", text: "Toca la resposta que creguis!" },
+  again:    { ico: "pawn",     text: "Prova amb una altra figura!" },
+  lost:     { ico: "eyeoff",   text: "No veig el mapa! Torna a apuntar-hi amb el mòbil" },
+  weak:     { ico: "sun",      text: "Aquí veig poc el mapa: prova amb més llum" },
+  calib:    { ico: "target",   text: "Toca els punts del mapa (calibratge)" },
+};
+let bannerKey = null;
+function hint(key, extra = "", warn = false) {
+  const h = HINTS[key] || { ico: "", text: key };
+  bannerKey = key;
+  banner.innerHTML = svg(h.ico) + "<span>" + esc(h.text + extra) + "</span>";
+  banner.classList.toggle("warn", !!warn);
+}
+/** An error nobody of 6 can fix: say it kindly, in orange, and call for help. */
+function hintAdult(text) {
+  bannerKey = "adult";
+  banner.innerHTML = svg("warn") + "<span>" + esc(text + " Crida un adult!") + "</span>";
+  banner.classList.add("warn");
+}
+/** Which instruction POINT mode shows: waiting for a figurine, or "press the green button". */
+function pointHint() {
+  if (shown) return hint("ready");
+  if (source === "bases") return hint("place");
+  hint("point", hands ? "" : " (un momentet…)");
+}
+/** Make one button glow until it is pressed (the child can play by following the glow). */
+function pulse(btn) {
+  for (const b of bar.querySelectorAll("button.pulse")) b.classList.remove("pulse");
+  if (btn) btn.classList.add("pulse");
 }
 function setMode(m) {
   mode = m; mini.style.display = m === "calib" ? "block" : "none";
@@ -533,36 +834,45 @@ function setMode(m) {
   if (m !== "story") nameEl.innerHTML = "";        // STORY keeps the confirmed name on screen
   history = []; shown = null; shownFig = null; okBtn = null;
   chips();
+  // The kid's bar holds one big action (+ one small way back). Everything for grown-ups and for
+  // the demo (source, debug, calibration) lives in the grown-ups panel (USERXP.md §15.4).
   if (m === "guide") {
     stopTracking();
     stopStory();
     if (ENRUC && enrucAct !== "asking" && enrucAct !== "dozing") enrucTo("waiting");
-    banner.textContent = "Fit the red map on the drawing: drag with 1 finger, pinch/rotate with 2. Then Align.";
-    buttons([["Align", align],
-             ["Reset guide", () => { guide = { dx: 0, dy: 0, s: 1, rot: 0 }; }, { secondary: true }]]);
+    hint("guide");
+    buttons([["Encaixa!", align, { ok: true, icon: "check" }],
+             ["", () => { guide = { dx: 0, dy: 0, s: 1, rot: 0 }; },
+              { secondary: true, icon: "undo", aria: "Torna a començar l'encaix" }]]);
+    pulse(bar.firstChild);                 // the only thing to press: it glows
   } else if (m === "calib") {
     calibUI();
   } else if (m === "story") {
-    banner.textContent = "Escolta la història! Després, 📷 Nova figura.";
-    buttons([["📷 Nova figura", resumeCV, { ok: true }],
-             ["Re-align", () => setMode("guide"), { secondary: true }]]);
+    hint("story");
+    buttons([["Una altra figura", resumeCV, { ok: true, icon: "pawn" }]]);
+    pulse(null);
   } else {
-    banner.textContent = pointBanner();
-    buttons([["✓ OK", confirmChoice, { ok: true, disabled: true }],
-             ["Re-align", () => setMode("guide"), { secondary: true }],
-             [source === "bases" ? "Mode: Bases" : "Mode: Finger",
-              () => { source = source === "bases" ? "finger" : "bases"; sendSource(); setMode("point"); }],
-             [debug ? "Debug: on" : "Debug: off", () => { debug = !debug; setMode("point"); }, { secondary: true }]]);
+    buttons([["Som-hi!", confirmChoice, { ok: true, disabled: true, icon: "play" }],
+             ["", () => setMode("guide"), { secondary: true, icon: "map", aria: "Torna a encaixar el mapa" }]]);
     okBtn = bar.firstChild;
+    pointHint();
+    pulse(null);
   }
+  grownRender();
 }
 
 /** The map is aligned and the child is playing (choosing a figurine, or listening after OK). */
 function playing() { return mode === "point" || mode === "story"; }
 
-/** Enable the OK button only while a stable "figurine · vegueria" is shown (POINT mode). */
+/**
+ * Enable the big green button only while a stable "figurine · vegueria" is shown (POINT mode),
+ * and make it glow with the matching instruction, so the child knows it is their turn.
+ */
 function updateOk() {
-  if (okBtn) okBtn.disabled = !shown;
+  if (!okBtn) return;
+  okBtn.disabled = !shown;
+  pulse(shown ? okBtn : null);
+  if (mode === "point" && bannerKey !== "lost" && bannerKey !== "weak") pointHint();
 }
 
 /**
@@ -602,6 +912,135 @@ function align() {
   startTracking();
   if (ENRUC) enrucHello();       // audio was just unlocked by this tap
 }
+
+// ------------------------------------------------------------------------------------------
+// Party, tutorial and grown-ups panel (USERXP.md §15.3, §15.4)
+// ------------------------------------------------------------------------------------------
+const CONF_COLORS = ["#ffd23f", "#46c17c", "#37bbe4", "#a06cd5", "#ff6b57"];
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Confetti for a right answer and for growing up. Pure CSS, removes itself. */
+function confetti(n = 18) {
+  if (REDUCED) return;
+  const host = document.getElementById("confetti");
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("i");
+    c.style.left = (Math.random() * 100).toFixed(1) + "vw";
+    c.style.background = CONF_COLORS[i % CONF_COLORS.length];
+    c.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
+    c.style.animationDuration = (1.5 + Math.random()).toFixed(2) + "s";
+    host.appendChild(c);
+    setTimeout(() => c.remove(), 3400);
+  }
+}
+
+/*
+ * Tutorial: five cards, one picture and one sentence each, read aloud by Enruc's own voice.
+ * Shown once per phone (localStorage), replayable with the ? button, ?tut=1 forces it, ?tut=0
+ * never shows it. The first tap unlocks the audio (iOS), so card 1 is silent until the child
+ * presses the speaker button or Som-hi!: the text is on screen anyway, which is the rule here.
+ */
+const TUT_KEY = "enruc_tut_v1";
+/*
+ * Each card: `art` is the picture (mascot art, the map of Catalonia, or a miniature of the very
+ * control the child must press), `text` is the one sentence he reads aloud. No emoji: the
+ * pictures are the mascot and the game's own icons, so the card looks like the game.
+ */
+const TUT = [
+  { ruc: true,
+    text: "Hola! Sóc l'Enruc, el teu ruc. Juguem amb el mapa de Catalunya!" },
+  { art: () => `<div class="phonebox">${svg("camera")}</div>${svg("arrow")}${catMap()}`,
+    text: "Mira el mapa de la taula amb el mòbil i encaixa el mapa vermell a sobre." },
+  { art: () => mascot("casteller") + mascot("gegant") + mascot("llibre"),
+    text: "Posa una figura al mapa, al lloc que vulguis. Només una!" },
+  { art: () => `<div class="mockbtn">${svg("play")} Som-hi!</div>`,
+    text: "Prem el botó verd i t'explicaré una història d'aquell lloc." },
+  { art: () => `<div class="mockcards"><span>A. …</span><span>B. …</span><span>C. …</span></div>` +
+               `<div class="phonebox">${svg("picture")}</div>`,
+    text: "Al final et faré una pregunta. I amb el botó de la càmera m'ensenyes una foto. Som-hi!" },
+];
+const tutEl = document.getElementById("tut"), tutText = document.getElementById("tut-text");
+const tutScene = document.getElementById("tut-scene"), tutRuc = document.getElementById("tut-ruc");
+const tutDots = document.getElementById("tut-dots"), tutNext = document.getElementById("tut-next");
+let tutIdx = 0, tutSpoke = false;     // tutSpoke: a tap has happened, so audio is unlocked
+function tutSay() {
+  if (!tutSpoke || typeof enrucSpeak !== "function") return;
+  stopStory();                        // bumps narrSeq: whatever he was saying gives up
+  enrucSpeak(TUT[tutIdx].text, narrSeq).catch(() => {});
+}
+function tutShow(i) {
+  tutIdx = i;
+  const c = TUT[i];
+  tutScene.innerHTML = c.art ? c.art() : "";     // art() returns our own constants only
+  tutRuc.hidden = !c.ruc;
+  tutText.textContent = c.text;
+  tutDots.innerHTML = TUT.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
+  tutNext.innerHTML = `<span>${i === TUT.length - 1 ? "Juguem!" : i === 0 ? "Som-hi!" : "Següent"}</span>` + svg("play");
+  tutSay();
+}
+function tutOpen() { tutEl.hidden = false; tutShow(0); }
+function tutClose() {
+  tutEl.hidden = true;
+  stopStory();                        // stop the narration of the last card
+  try { localStorage.setItem(TUT_KEY, "1"); } catch (e) { /* private mode: it shows again, fine */ }
+}
+/** First run on this phone (or ?tut=1): teach before playing. */
+function tutWanted() {
+  if (QS.get("tut") === "1") return true;
+  if (QS.get("tut") === "0") return false;
+  try { return !localStorage.getItem(TUT_KEY); } catch (e) { return true; }
+}
+tutNext.addEventListener("click", () => {
+  tutSpoke = true; unlockAudio();      // inside the tap: the only chance to unlock the audio
+  if (tutIdx + 1 < TUT.length) tutShow(tutIdx + 1); else tutClose();
+});
+const tutAgain = document.getElementById("tut-again");
+tutAgain.innerHTML = svg("speaker");
+tutAgain.addEventListener("click", () => {
+  tutSpoke = true; unlockAudio(); tutSay();
+});
+document.getElementById("tut-skip").addEventListener("click", tutClose);
+
+/*
+ * Grown-ups panel: everything the child's screen no longer shows (source, debug overlay,
+ * re-align, calibration), plus what state the app is in. A child cannot open it by accident:
+ * long-press the ? for GROWN_MS. ?adults=1 opens it from the start.
+ */
+const GROWN_MS = 1000;
+const grownEl = document.getElementById("grown");
+let grownOn = QS.has("adults");
+function grownRender() {
+  if (!grownEl) return;
+  grownEl.style.display = grownOn ? "block" : "none";
+  if (!grownOn) return;
+  grownEl.innerHTML = `<h4>${svg("gear")} Per a adults</h4>`;
+  const add = (ico, label, fn) => {
+    const b = document.createElement("button");
+    b.innerHTML = svg(ico) + "<span>" + esc(label) + "</span>";
+    b.onclick = fn;
+    grownEl.appendChild(b);
+  };
+  add("pawn", source === "bases" ? "Detecció: figures (base de color)" : "Detecció: dit (MediaPipe)",
+      () => { source = source === "bases" ? "finger" : "bases"; sendSource();
+              if (mode === "point") setMode("point"); else grownRender(); });
+  add("target", debug ? "Capes de proves: sí" : "Capes de proves: no", () => { debug = !debug; grownRender(); });
+  add("map", "Torna a encaixar el mapa", () => { grownOn = false; setMode("guide"); });
+  add("target", "Calibratge per punts", () => { grownOn = false; startCalib(); });
+  add("book", "Torna a explicar el joc al nen", () => { grownOn = false; grownRender(); tutOpen(); });
+  add("close", "Tanca", () => { grownOn = false; grownRender(); });
+  grownEl.insertAdjacentHTML("beforeend",
+    `<p>Pantalla: ${esc(mode)} · nen: ${esc(meId || "—")} · Enruc: ${ENRUC ? esc(enrucAct) : "off"}<br>` +
+    `Prem i aguanta el <b>?</b> un segon per tornar a obrir aquest panell.</p>`);
+}
+/** The ? button: a tap teaches the child, a long press opens the grown-ups panel. */
+const helpBtn = document.getElementById("help");
+let helpTimer = null, helpLong = false;
+helpBtn.addEventListener("pointerdown", () => {
+  helpLong = false;
+  helpTimer = setTimeout(() => { helpLong = true; grownOn = true; grownRender(); }, GROWN_MS);
+});
+for (const ev of ["pointerup", "pointercancel", "pointerleave"])
+  helpBtn.addEventListener(ev, () => { clearTimeout(helpTimer); });
+helpBtn.addEventListener("click", () => { if (!helpLong) tutOpen(); });
 
 // ------------------------------------------------------------------------------------------
 // Tracking (server /ws/track)
@@ -651,7 +1090,7 @@ function startTracking() {
         if (updateSmoothedH(mul3(Si, mul3(j.H, mul3(S, Hguide))))) lastOk = performance.now();
       }
     } else if (j.type === "keyframe" && j.keypoints < 100) {
-      banner.textContent = `Few features in this view (${j.keypoints}) — tracking may be weak.`;
+      hint("weak", "", true);   // few features: the kid can act on this (more light), so it is a hint
     }
     pump();        // refill: at most IN_FLIGHT frames waiting, latest frame wins, no queue
   };
@@ -709,12 +1148,14 @@ function startCalib() {
 }
 function calibUI() {
   const done = lmIndex >= G.landmarks.length;
-  banner.textContent = done ? `All landmarks done (${taps.length} tapped). Send it.`
-    : `Tap ${lmIndex + 1}/${G.landmarks.length}: ${G.landmarks[lmIndex].name}`;
-  buttons([["Undo", () => { lmIndex = Math.max(0, lmIndex - 1); taps = taps.filter(t => t.id !== G.landmarks[lmIndex].id); calibUI(); }, { secondary: true, disabled: lmIndex === 0 }],
-           ["Skip", () => { if (!done) { lmIndex++; calibUI(); } }, { secondary: true, disabled: done }],
-           ["Send", sendCalib, { disabled: taps.length < 4 }],
-           ["Cancel", () => setMode("guide"), { secondary: true }]]);
+  banner.textContent = done ? `Calibratge: tots els punts tocats (${taps.length}). Envia'l.`
+    : `Calibratge ${lmIndex + 1}/${G.landmarks.length}: toca ${G.landmarks[lmIndex].name}`;
+  buttons([["", () => { lmIndex = Math.max(0, lmIndex - 1); taps = taps.filter(t => t.id !== G.landmarks[lmIndex].id); calibUI(); },
+            { secondary: true, disabled: lmIndex === 0, icon: "undo", aria: "Desfés" }],
+           ["", () => { if (!done) { lmIndex++; calibUI(); } },
+            { secondary: true, disabled: done, icon: "skip", aria: "Salta aquest punt" }],
+           ["Envia", sendCalib, { disabled: taps.length < 4, icon: "target" }],
+           ["", () => setMode("guide"), { secondary: true, icon: "close", aria: "Cancel·la el calibratge" }]]);
   drawMini();
 }
 async function sendCalib() {
@@ -724,7 +1165,7 @@ async function sendCalib() {
   const fd = new FormData(); fd.append("image", blob, "frame.jpg"); fd.append("taps", JSON.stringify(taps));
   const res = await fetch("/api/calibration", { method: "POST", body: fd });
   const j = await res.json();
-  if (!res.ok) { banner.textContent = "Calibration failed: " + (j.detail || res.status); return; }
+  if (!res.ok) { banner.textContent = "Calibratge fallit: " + (j.detail || res.status); return; }
   H = j.H_map2img; Hinv = inv3(H); setMode("point");   // static: no tracking in this mode
 }
 window.startCalib = startCalib;   // reachable from the JS console for experiments
@@ -818,7 +1259,7 @@ async function onVegueriaChange(vegName, fig) {
   stopStory();
   const vid = vegIds[norm(vegName)];
   if (!meId) {                              // no kid identified: say so instead of staying silent
-    showStoryCaption("👤 No sé qui ets: obre la pàgina amb ?user=&lt;el teu nom&gt; per escoltar històries");
+    showStoryCaption(svg("warn") + " No sé qui ets: obre la pàgina amb ?user=&lt;el teu nom&gt; per escoltar històries");
     return;
   }
   if (!vid) return;                         // data API down: no stories
@@ -828,17 +1269,17 @@ async function onVegueriaChange(vegName, fig) {
     const j = await fetch(`${API}/users/${meId}/story?vegueria_id=${vid}&culture_type=${NARR_CULTURE}`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     if (seq !== narrSeq) return;
-    if (!j.conquered) { narrVeg = null; showStoryCaption(`🔒 Conquereix ${vegName} per escoltar una història`); return; }
+    if (!j.conquered) { narrVeg = null; showStoryCaption(svg("star") + ` Conquereix ${esc(vegName)} per escoltar una història`); return; }
     if (!j.story) {   // conquered, but no reviewed story for this pair yet: say so, don't stay silent
       narrVeg = null; showStoryCaption(`Encara no tinc cap història de castells de ${vegName}`); return;
     }
-    showStoryCaption(`⏳ ${j.story.title}`);
+    showStoryCaption(svg("clock") + ` ${esc(j.story.title)}`);
     const blob = await fetch(API + j.story.audio_url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
     if (seq !== narrSeq) return;
     narrUrl = URL.createObjectURL(blob);
     narr.src = narrUrl;
     await narr.play();
-    showStoryCaption(`🔊 ${j.story.title} <small>(toca per aturar)</small>`);
+    showStoryCaption(svg("speaker") + ` ${esc(j.story.title)} <small>(toca per aturar)</small>`);
   } catch (e) {
     console.warn("story", vegName, e);
     if (seq === narrSeq) { narrVeg = null; storyEl.style.display = "none"; }
@@ -853,9 +1294,9 @@ async function onVegueriaChange(vegName, fig) {
 const ENRUC = QS.get("enruc") !== "0";
 const enrucEl = document.getElementById("enruc"), enrucAv = enrucEl;   // .talking goes on #enruc
 const enrucNeeds = document.getElementById("enruc-needs"), enrucImg = document.getElementById("enruc-img");
-const enrucEmoji = document.getElementById("enruc-emoji");
-const MOOD_FACE = { content: "😄", normal: "🙂", trist: "😢" };
-const NEED_ICON = { historia: "📖", joc: "🎲", foto: "📷" };   // listen to him, play, photos
+// No mood face chip: the mascot's own drawing says how he feels (USERXP.md §3.2), and a crying
+// emoji is exactly what we do not want. The chips show only what he would like.
+const NEED_ICON = { historia: "book", joc: "dice", foto: "picture" };   // listen to him, play, photos
 const ENRUC_POLL_MS = 20000;      // redraw the needs (they grow with time on the server)
 if (ENRUC) document.body.classList.add("enruc");
 const enrucBubble = document.getElementById("enruc-bubble"), enrucQuizEl = document.getElementById("enruc-quiz");
@@ -879,7 +1320,7 @@ async function enrucPost(path, body) {
  * Rules: only the kid interrupts him (stopStory() bumps narrSeq, so the old flow gives up);
  * remarks and mood reactions happen only while "waiting", so he never cuts himself off.
  */
-const ENRUC_CUE = { telling: "📖", asking: "❓", listening: "👂", thinking: "💭" };
+const ENRUC_CUE = { telling: "book", asking: "question", listening: "ear", thinking: "bubble" };
 const ENRUC_ACTS = ["waiting", "greeting", "announcing", "telling", "asking", "reacting", "evolving",
                     "dozing", "listening", "thinking"];
 const ASK_DOZE_MS = 90000;        // a question left unanswered this long: he dozes, it stays open
@@ -892,8 +1333,11 @@ function enrucTo(act) {
   enrucEl.dataset.act = act;
   enrucEl.classList.toggle("sleep", act === "dozing");
   enrucArtRefresh();                              // dozing has an art of its own
-  document.getElementById("enruc-cue").textContent = ENRUC_CUE[act] || "";
+  document.getElementById("enruc-cue").innerHTML = ENRUC_CUE[act] ? svg(ENRUC_CUE[act]) : "";
   enrucLastAct = Date.now();      // idle time counts from the end of the last activity
+  // One instruction at a time (USERXP.md §15.1): after OK the ribbon says what he is doing.
+  if (mode === "story") hint(act === "telling" || act === "announcing" ? "story"
+                           : act === "asking" ? "question" : "again");
   if (act === "waiting" || act === "dozing") enrucPair = null;
   if (act === "waiting") setTimeout(enrucMoodCheck, 700);
 }
@@ -907,14 +1351,12 @@ function enrucSay(html) {
  * Art for a form + mood + look, first that exists in vision/assets/. The look comes from what he
  * is doing (enrucArtLook): talk while his voice plays, asleep while dozing, bored when trist; it
  * is an animation (`enruc_<form>_<look>.webp`, then `.gif`). Without one, or with no look, the
- * still art: enruc_<form>_<mood>.png, enruc_<form>.png, enruc_<mood>.png, enruc.png; else the 🫏
- * placeholder with a badge per form. form = ruquet | casteller | gegant | llibre | <style>_savi.
+ * still art: enruc_<form>_<mood>.png, enruc_<form>.png, enruc_<mood>.png, and finally the little
+ * ruquet. form = ruquet | casteller | gegant | llibre | <style>_savi.
  * Drop files in and reload: no code change.
  */
 let enrucArtMood = null;
 const enrucMissing = new Set();
-const FORM_BADGE = { ruquet: "", casteller: "🧣", gegant: "👑", llibre: "📚",
-                     casteller_savi: "🧣🎓", gegant_savi: "👑🎓", llibre_savi: "📚🎓" };
 /** Which animation suits what he is doing now; null = the still art for his mood. */
 function enrucArtLook() {
   if (enrucAv.classList.contains("talking")) return "talk";
@@ -931,15 +1373,14 @@ function enrucArt(mood, form = "ruquet") {
   const id = form + "|" + mood + "|" + look;
   if (id === enrucArtMood) return;
   enrucArtMood = id;
+  // Last resort is the little ruquet, never an emoji: every form is drawn in vision/assets/.
   const tries = [...(look ? [`/assets/enruc_${form}_${look}.webp`, `/assets/enruc_${form}_${look}.gif`] : []),
                  `/assets/enruc_${form}_${mood}.png`, `/assets/enruc_${form}.png`, `/assets/enruc_${mood}.png`,
-                 "/assets/enruc.png"].filter(u => !enrucMissing.has(u));
-  const badge = document.getElementById("enruc-badge");
+                 MASCOT.ruquet].filter(u => !enrucMissing.has(u));
   const next = () => {
     const u = tries.shift();
-    if (!u) { enrucImg.style.display = "none"; enrucEmoji.style.display = "block"; badge.textContent = FORM_BADGE[form] || ""; return; }
-    enrucImg.onload = () => { if (enrucArtMood === id) { enrucImg.style.display = "block"; enrucEmoji.style.display = "none";
-                                                         badge.textContent = u.includes(form) ? "" : FORM_BADGE[form] || ""; } };
+    if (!u) { enrucImg.style.display = "none"; return; }     // nothing left to draw: draw nothing
+    enrucImg.onload = () => { if (enrucArtMood === id) enrucImg.style.display = "block"; };
     enrucImg.onerror = () => { enrucMissing.add(u); next(); };
     enrucImg.src = u;
   };
@@ -974,9 +1415,9 @@ function enrucRender(st) {
   if (!enrucSaidMood) enrucSaidMood = st.mood;                   // first render: nothing to react to
   enrucMoodCheck();
   // Bars show how FULL he is (100 - need): green >= 50, amber >= 20, red below.
-  enrucNeeds.innerHTML = `<div>${MOOD_FACE[st.mood] || "🙂"}</div>` + Object.entries(st.needs).map(([k, v]) => {
+  enrucNeeds.innerHTML = Object.entries(st.needs).map(([k, v]) => {
     const full = 100 - v, col = full >= 50 ? "#4caf50" : full >= 20 ? "#ffb300" : "#e53935";
-    return `<div class="${v >= 80 ? "want" : ""}">${NEED_ICON[k] || k}<i><b style="width:${full}%;background:${col}"></b></i></div>`;
+    return `<div class="${v >= 80 ? "want" : ""}">${svg(NEED_ICON[k] || "star")}<i><b style="width:${full}%;background:${col}"></b></i></div>`;
   }).join("");
 }
 
@@ -1016,9 +1457,10 @@ function enrucQuizButtons(q) {
   enrucQuiz = q;
   enrucQuizEl.innerHTML = "";
   if (!q) { enrucQuizEl.style.display = "none"; return; }
-  [...q.options.map((o, i) => [`${"ABC"[i]}: ${o}`, i]), ["🤷 No me'n recordo", -1]].forEach(([label, i]) => {
+  [...q.options.map((o, i) => [`${"ABC"[i]}. ${o}`, i]), ["No me'n recordo", -1]].forEach(([label, i]) => {
     const b = document.createElement("button");
-    b.textContent = label; b.dataset.choice = i;
+    b.innerHTML = (i < 0 ? svg("question") : "") + "<span>" + esc(label) + "</span>";
+    b.dataset.choice = i;
     b.addEventListener("click", () => enrucAnswer(i));
     enrucQuizEl.appendChild(b);
   });
@@ -1074,14 +1516,14 @@ async function enrucPlace(vegName, fig) {
     if (seq !== narrSeq) return;
     if (!j.story) return enrucTo("waiting");
     enrucTo("telling");
-    const show = icon => enrucSay(`${icon} <b>${esc(j.story.title)}</b> <small>(toca per aturar)</small><br>${esc(j.story.content)}`);
-    show("⏳");
+    const show = ico => enrucSay(`${svg(ico)} <b>${esc(j.story.title)}</b> <small>(toca per aturar)</small><br>${esc(j.story.content)}`);
+    show("clock");
     const blob = await storyBlob;
     if (seq !== narrSeq) return;
-    show(blob ? "🔊" : "📖");
+    show(blob ? "speaker" : "book");
     let heard = blob ? await playBlob(blob, seq) : null;
     if (seq !== narrSeq) return;
-    if (heard === null) { show("📖"); heard = await enrucReadTime(j.story.content, seq); }
+    if (heard === null) { show("book"); heard = await enrucReadTime(j.story.content, seq); }
     if (seq !== narrSeq) return;
     if (!heard) return enrucTo("waiting");   // stopped early: no question, not counted as heard
     const h = await enrucPost("heard", { user: meId, story_id: j.story.id });
@@ -1125,7 +1567,7 @@ async function enrucAnswer(choice) {
       bs.find(b => +b.dataset.choice === j.answer)?.classList.add("right");
       if (j.kind === "wrong") bs.find(b => +b.dataset.choice === j.choice)?.classList.add("wrong");
     }
-    if (j.kind === "correct") enrucAnim("hop");
+    if (j.kind === "correct") { enrucAnim("hop"); confetti(); }
     setTimeout(() => { if (!enrucQuiz) enrucQuizButtons(null); }, 4000);
     await enrucSpeak(j.say, seq);
     if (seq === narrSeq && j.evolved) await enrucEvolve(j.evolved, seq);
@@ -1149,9 +1591,10 @@ if (ENRUC) setInterval(() => {
 /** He evolved ({form, label, say}): flash + spin, new look, he says it. Resolves like enrucSpeak. */
 async function enrucEvolve(ev, seq) {
   enrucTo("evolving");                // the caller decides what comes next
+  confetti(26);
   enrucEl.classList.add("evolving");
   setTimeout(() => enrucEl.classList.remove("evolving"), 2700);
-  enrucSay(`✨ <b>${esc(ev.label)}</b> ✨<br>${esc(ev.say)}`);
+  enrucSay(`${svg("star")} <b>${esc(ev.label)}</b> ${svg("star")}<br>${esc(ev.say)}`);
   return enrucSpeak(ev.say, seq);
 }
 
@@ -1159,7 +1602,7 @@ async function enrucEvolve(ev, seq) {
  * Autonomy. The phone decides WHEN, the server (/enruc/idle) decides WHAT from his state.
  * - Idle timer: no kid activity for a random 40-70 s and he is not busy -> one behaviour.
  * - Mood change -> he reacts as soon as he is free (enrucMoodCheck).
- * - After MAX_REMARKS (server) unanswered remarks he only dozes (💤, silent) until the kid acts.
+ * - After MAX_REMARKS (server) unanswered remarks he only dozes (Zzz, silent) until the kid acts.
  * - A question ignored for ASK_DOZE_MS -> he dozes too; its buttons stay and still work.
  * All of it only while he is "waiting" (enrucAct): never interrupt.
  */
@@ -1226,12 +1669,12 @@ if (ENRUC && DEV) {
   btn.addEventListener("click", () => { panel.style.display = panel.style.display === "block" ? "none" : "block"; devShow(); });
   const B = (label, fn) => `<button data-f="${fn}">${label}</button>`;
   panel.innerHTML = `
-    <h4>⏩ Temps</h4>${B("+10 min", "travel:600")}${B("+1 h", "travel:3600")}${B("+1 dia", "travel:86400")}
-    <h4>🍽 Necessitats</h4>${B("Alimenta tot", "feed:all")}${B("📖 0", "feed:historia")}${B("🎲 0", "feed:joc")}${B("📷 0", "feed:foto")}
-      ${B("📖 100", "starve:historia")}${B("🎲 100", "starve:joc")}${B("📷 100", "starve:foto")}${B("Tot 100", "starve:all")}
-    <h4>⭐ XP</h4>${B("+50 castellers", "xp:casteller:50")}${B("+50 gegants", "xp:gegant:50")}${B("+50 llibre", "xp:llibre:50")}
-      ${B("+150 gegants", "xp:gegant:150")}${B("−50 gegants", "xp:gegant:-50")}
-    <h4>🫏 Comportament</h4>${B("Fes alguna cosa", "idle:timer")}${B("Canvi d'humor", "idle:mood")}
+    <h4>Temps</h4>${B("+10 min", "travel:600")}${B("+1 h", "travel:3600")}${B("+1 dia", "travel:86400")}
+    <h4>Necessitats</h4>${B("Alimenta tot", "feed:all")}${B("historia 0", "feed:historia")}${B("joc 0", "feed:joc")}${B("foto 0", "feed:foto")}
+      ${B("historia 100", "starve:historia")}${B("joc 100", "starve:joc")}${B("foto 100", "starve:foto")}${B("Tot 100", "starve:all")}
+    <h4>XP</h4>${B("+50 castellers", "xp:casteller:50")}${B("+50 gegants", "xp:gegant:50")}${B("+50 llibre", "xp:llibre:50")}
+      ${B("+150 gegants", "xp:gegant:150")}${B("-50 gegants", "xp:gegant:-50")}
+    <h4>Comportament</h4>${B("Fes alguna cosa", "idle:timer")}${B("Canvi d'humor", "idle:mood")}
       ${B("Hola", "hello")}${B("Idle cada 8 s", "fast")}${B("Reset Enruc", "reset")}
     <pre id="devout"></pre>`;
   const out = () => document.getElementById("devout");
@@ -1290,8 +1733,8 @@ function pointStep() {
   if (ws) {
     if (now - rateT0 > 1000) { trackFps = nReplies * 1000 / (now - rateT0); nReplies = 0; rateT0 = now; }
     statusEl.textContent = debug ? `tracking ${trackFps.toFixed(1)} fps · ${lastInliers} inliers · server ${lastSrvMs.toFixed(0)} ms · round trip ${lastRtt.toFixed(0)} ms` + (lost ? " · LOST" : "") : "";
-    if (lost) banner.textContent = "Lost — point the camera back at the map, or Re-align.";
-    else if (banner.textContent.startsWith("Lost")) banner.textContent = pointBanner();
+    if (lost) hint("lost", "", true);
+    else if (bannerKey === "lost") pointHint();
   }
   if (source === "bases") { basesStep(now); return; }
   let fingerImg = null;
@@ -1322,7 +1765,8 @@ function pointStep() {
 
 /** HTML of the big name: "Figurine · Vegueria" + comarca underneath. hit = lookup() result. */
 function nameHtml(hit, fig) {
-  return `${FIGURES[fig] ? FIGURES[fig].label + " · " : ""}${hit.veg}<span id="sub">${hit.com}</span>`;
+  const f = FIGURES[fig];
+  return `${f ? mascot(fig) + f.label + " · " : ""}${esc(hit.veg)}<span id="sub">${esc(hit.com)}</span>`;
 }
 
 /**
@@ -1392,27 +1836,34 @@ async function main() {
     const r = await fetch("/assets/map_geometry.json");
     if (!r.ok) throw new Error(r.status);
     G = await r.json();
-  } catch (e) { banner.textContent = "Cannot load /assets/map_geometry.json (" + e.message + ")"; return; }
+  } catch (e) { hintAdult("No trobo el mapa del joc (/assets/map_geometry.json: " + e.message + ")."); return; }
   if (!navigator.mediaDevices) {
-    banner.textContent = "No camera API: this page needs HTTPS (or localhost). Now on " + location.protocol; return;
+    hintAdult("Aquesta pàgina necessita HTTPS per fer servir la càmera (ara és " + location.protocol + ")."); return;
   }
   loadApi();
+  // The pictures of the fixed controls (no emoji: ICON above draws them).
+  micBtn.innerHTML = svg("mic");
+  photoBtn.innerHTML = svg("camera");
+  multiEl.innerHTML = svg("warn", "big") + "<span>Posa només una figura al mapa</span>";
+  hint("camera");
   try {
     video.srcObject = await navigator.mediaDevices.getUserMedia({
       audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
   } catch (e) {
-    banner.textContent = "Camera error: " + e.message + " (needs HTTPS and permission)"; return;
+    hintAdult("No puc obrir la càmera (" + e.message + "): cal donar-hi permís."); return;
   }
   await video.play();
   view.width = video.videoWidth; view.height = video.videoHeight;   // canvas = img px
   setMode("guide");
+  if (tutWanted()) tutOpen();      // first run on this phone: teach the game before playing it
+  grownRender();
   loop();
-  loadHands().then(h => { hands = h; if (mode === "point") banner.textContent = pointBanner(); })
-             .catch(e => { console.warn(e); if (source === "finger") banner.textContent = "Hand model failed (" + e.message + "). Tap to test."; });
+  loadHands().then(h => { hands = h; if (mode === "point") pointHint(); })
+             .catch(e => { console.warn(e); if (source === "finger") hint("point", " (toca la pantalla)"); });
 }
 
 // ------------------------------------------------------------------------------------------
-// Photo for Enruc: tap 📷 -> pick a photo the family already has -> it is shrunk here (which also
+// Photo for Enruc: tap the camera -> pick a photo the family already has -> it is shrunk here (also
 // drops its EXIF data, GPS included) -> POST /enruc/photo with the figurine on the map: the vegueria
 // where it stands is the photo's place, the figurine its theme. No figurine -> he asks for one.
 // The phone's location is never used: it says nothing about where an old photo was taken.
@@ -1471,7 +1922,7 @@ async function photoResumeVideo() {
     if (!t || t.readyState === "ended") video.srcObject = await navigator.mediaDevices.getUserMedia({
       audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
     if (video.paused) await video.play();
-  } catch (e) { console.warn("resume video", e); banner.textContent = "Torna a carregar la pàgina per veure el mapa"; }
+  } catch (e) { console.warn("resume video", e); hintAdult("Torna a carregar la pàgina per veure el mapa."); }
 }
 photoFile.addEventListener("cancel", photoResumeVideo);
 photoFile.addEventListener("change", async () => {
@@ -1479,7 +1930,7 @@ photoFile.addEventListener("change", async () => {
   photoResumeVideo();
   if (!file) return;
   photoBtn.disabled = true;
-  photoBegin(); enrucSay("📷 A veure, a veure...");
+  photoBegin(); enrucSay(svg("picture") + " A veure, a veure...");
   const seq = narrSeq;
   let say = "Ui, no he pogut veure la foto. Ho tornem a provar?", j = null;
   try {
@@ -1511,8 +1962,8 @@ micBtn.addEventListener("click", async () => {
                           // &micprobe=1: upload what the mic heard when it is switched off (debug)
                           probeUrl: QS.has("micprobe") ? "/api/assistant/micprobe" : null,
                           onState: s => {
-                            micBtn.className = s === "off" ? "" : s;
-                            micBtn.textContent = s === "held" ? "🔇" : "🎤";   // muted while the app talks
+                            micBtn.className = "tool" + (s === "off" ? "" : " " + s);   // keep .tool: it is the sticker shape
+                            micBtn.innerHTML = svg(s === "held" ? "micoff" : "mic");   // muted while the app talks
                           },
                           // Level ring: grows with the input level from -60 dBFS (0 px) to -20 (14 px),
                           // so you see the mic hears you even before a caption arrives.
@@ -1521,7 +1972,7 @@ micBtn.addEventListener("click", async () => {
                             micBtn.style.boxShadow = mic && !mic.held ? `0 0 0 ${px.toFixed(1)}px rgba(255,255,255,.55)` : "";
                           } });
   try { await mic.start(); }
-  catch (e) { mic.stop(); mic = null; banner.textContent = "Mic error: " + e.message + " (needs HTTPS and permission)"; }
+  catch (e) { mic.stop(); mic = null; hintAdult("No puc obrir el micròfon (" + e.message + "): cal donar-hi permís."); }
 });
 // The mic keeps listening while Enruc / a story talks (decided 2026-12-11: the kid must be able to
 // talk at any time). The browser's echo cancellation (getUserMedia echoCancellation) is what keeps

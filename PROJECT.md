@@ -184,7 +184,7 @@ stable pointed vegueria is one the logged-in kid has conquered, it calls
 in `api/runs/tts_cache/`). Culture type is fixed to Castellers until the figurine picks it.
 Measured 2026-12-11: Matxa 6.4 s cold for a 68 s story (3 MB), 6 ms from the cache.
 
-**Live mic captions (phone page).** The 🎤 button on the map page (`vision/client/mic.js`)
+**Live mic captions (phone page).** The mic button on the map page (`vision/client/mic.js`)
 shows what the child says, live, and does nothing else. Browser-side energy VAD (20 ms frames,
 adaptive noise floor, 700 ms of silence ends a segment, 10 s max, interim captions every 1.5 s)
 → 16 kHz WAV → `/assistant/transcribe` → Whisper. The mic keeps listening while Enruc or a story talks (echo cancellation keeps the app's voice
@@ -200,7 +200,8 @@ right and the chatter is never captioned. Not yet tried on a real phone, mic or 
 ### 6.2 Enruc, the kid's donkey (the ruc of `USERXP.md`)
 
 Enruc is the companion of `USERXP.md`, built in slices. **Slice 1 (done): the home loop of
-`USERXP.md` §2.** Placeholder art on the phone page: 🫏 + a speech bubble. Each kid has their own
+`USERXP.md` §2.** First art on the phone page: a placeholder donkey + a speech bubble (now the
+real mascot, `USERXP.md` §15.6). Each kid has their own
 Enruc: one document per user in the Mongo collection `enruc` (stories heard, questions solved,
 the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints in `api/main.py`:
 
@@ -231,16 +232,18 @@ the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints 
 corner of the phone page. The art lives in `vision/assets/`: stills (`enruc_<form>.png` for
 content and normal, `enruc_<form>_trist.png` for the droopy look) and **animations** picked by
 what he is doing — `_talk` while his voice plays, `_asleep` while he dozes, `_bored` while he is
-trist (`enruc_<form>_<look>.webp`, `.gif` for browsers without animated WebP). The 🫏 emoji is
-only the fallback when a file is missing. Above him, state icons: a mood face and one icon
-per need with a bar showing how full he is.
+trist (`enruc_<form>_<look>.webp`, `.gif` for browsers without animated WebP). If a file is
+missing the page falls back to the little ruquet and finally draws nothing: there is no emoji
+placeholder any more. Above him, one chip per need with a bar showing how full he is (no mood
+face: his drawing is the mood).
 - Needs, 0 (just fed) → 100: 📖 `historia` (being listened to: fed by a story heard to the end),
   🎲 `joc` (playing: fed by an answer), 📷 `foto` (fed by the kid's latest photo or conquesta).
   Each grows linearly with the time since it was last fed: 10 minutes to 100 for the hackathon
   demo, one day for `foto` (`ENRUC_FILL_<NEED>_S`); for real families all would be a day or more.
   A need never fed counts from his `created_at`, so a new kid meets a content Enruc.
-- Mood follows the worst need: content (< 50), normal, trist (≥ 80: grey, slumped, a tear, and
-  his hello asks for that need). Levels are computed from timestamps already in Mongo when read,
+- Mood follows the worst need: content (< 50), normal, trist (≥ 80: droopy and slower, and his
+  hello asks for that need; **no tear and no grey filter**, see `USERXP.md` §3.2). Levels are
+  computed from timestamps already in Mongo when read,
   so nothing runs in the background. Every Enruc reply carries `state`; the page also polls.
 
 **Slice 3 (done): he evolves and has a life of his own.**
@@ -249,22 +252,49 @@ per need with a bar showing how full he is.
   with most XP) → at 500 XP *… savi*. He announces it with a flash. Art per form drops into
   `vision/assets/` (`enruc_<form>_<mood>.png`, `enruc_<form>.png`, e.g. `enruc_gegant_savi.png`):
   all seven forms are drawn (2026-12-12, from `mascot/` on the `sigrid` branch), each with a
-  `_trist` variant; a form with no file falls back to the 🫏 placeholder wearing a badge
-  (🧣 👑 📚, 🎓 for savi). XP chip above the needs.
+  `_trist` variant. XP chip above the needs.
 - Autonomy: after 40–70 s with nothing happening (and never while he talks, a story plays or a
   question is open) he does something on his own: a hop, looking around, a remark, or asks for his
   worst need (`POST /assistant/enruc/idle`, lines in `api/enruc.py`, never facts). He reacts when
-  his mood changes, and after 3 unanswered remarks he dozes (💤) until the kid acts. Tapping him
+  his mood changes, and after 3 unanswered remarks he dozes (asleep, "Zzz") until the kid acts. Tapping him
   makes him hop.
 - States (`USERXP.md` §3.1–3.3): the page keeps one explicit activity, `enrucAct`, changed only by
   `enrucTo()` (waiting, greeting, announcing, telling, asking, reacting, evolving, dozing;
   `listening` / `thinking` reserved for voice). Remarks and mood reactions run only while
   `waiting`. Without story audio the text stays on screen long enough to read, then he asks.
-- Developer mode: `&dev=1` on the phone page shows a 🛠 panel: time travel (+10 min / +1 h /
+- Developer mode: `&dev=1` on the phone page shows a `dev` panel: time travel (+10 min / +1 h /
   +1 day), feed or starve each need, ± XP per figurine (evolves like the real thing), reset his
   Enruc, trigger a behaviour or a mood reaction, idle every 8 s. It writes the database on
   purpose, through `POST /assistant/enruc/dev`, which answers 403 unless the data API runs with
   `ENRUC_DEV=1`. Never on at a public event.
+
+**Slice 4 (done, 2026-12-12): the screen a 6-year-old can use** (`USERXP.md` §15, all in
+`vision/client/index.html`).
+- **One instruction at a time.** The ribbon at the top is written only through `hint(key)` from
+  the `HINTS` table (Catalan, one short sentence with an icon), and the button that answers it
+  **pulses**, so a non-reader can play by following the glow. Errors a child cannot fix go
+  through `hintAdult()`, which ends in *"Crida un adult!"*.
+- **The kid's bar is one big action** (72 px, green `Som-hi!` / `Encaixa!`) plus one small way
+  back. The source toggle (bases / finger), the debug layers, re-align and the landmark
+  calibration moved to the **grown-ups panel** (`#grown`): long-press the **?** for 1 s, or
+  `?adults=1`. Nothing was removed; `&dev=1` is unchanged and separate.
+- **Tutorial** (`#tut`, `TUT` in the page): five cards, one pictogram and one sentence each, read
+  aloud by Enruc through `/assistant/speak`. First run per phone (`localStorage enruc_tut_v1`),
+  replayed from the **?** button or the grown-ups panel; `?tut=1` forces it, `?tut=0` hides it.
+- **Look:** the sticker design system of the login page (`web/style.css`) — Fredoka, cream and
+  sun yellow, 3 px ink outlines, hard shadows, ≥ 46 px targets, three coloured answer cards,
+  confetti on a right answer and on growing up (all motion off under
+  `prefers-reduced-motion`). Enruc is bigger (`--ruc`) and **never cries**.
+- **No emoji on the page** (`USERXP.md` §15.6). Pictures are either our own line icons (`ICON`,
+  one SVG path each, `svg("name")`) or the mascot art (`MASCOT`, `mascot("gegant")`), plus the
+  real outline of Catalonia (`CAT_PATH`, simplified from `map_geometry.json`, drawn by
+  `catMap()`). The three figurines of the board ARE the three mascot styles, so the chips, the
+  "Gegant · Penedès" pill and the tutorial all show the same characters.
+- Checked by `vision/tests/test_client_ui.py` (static: no emoji anywhere, every icon drawn,
+  every mascot file present, copy, ids, tutorial, no tear), since there is no browser in the
+  tests. `vision/make_ui_preview.py` rebuilds a static picture of the screens from the page
+  itself (its real stylesheet, icons and mascot) into `vision/ui_preview.html`, so a UI change
+  can be looked at without a camera; the real check is still a phone in front of the board.
 
 **Editable texts (no code).**
 - Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; aim for

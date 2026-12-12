@@ -50,6 +50,16 @@ body {
 .logo { font-weight: 700; font-size: 1.6rem; letter-spacing: .02em; }
 
 .stack { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 12vh; }
+#screen-login .stack { margin-top: 4vh; gap: .9rem; }
+
+/* The mascot (same pixel art as the game page: vision/assets/enruc_ruquet.png). */
+.hero {
+  display: block;
+  width: min(54vw, 200px);
+  height: auto;
+  margin: 0 auto -.2rem;
+  image-rendering: pixelated;
+}
 .screen#screen-config .stack { margin-top: 2rem; }
 
 h1 { font-size: 2.6rem; line-height: 1.05; margin: 0; font-weight: 700; color: var(--ink); }

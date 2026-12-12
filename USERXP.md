@@ -125,7 +125,7 @@ stateDiagram-v2
 | **Asking** | The story was heard to the end | One question and 3 answers, plus *"No me'n recordo"* | Tap an answer, even before he finishes speaking | An answer, or a new figurine (the question is dropped, no penalty) | ✅ |
 | **Reacting** | An answer is tapped | Right: *"Iii-haaa!"*. Wrong or don't know: encouragement. **Always** the right answer, highlighted | Listen | He finishes | ✅ |
 | **Evolving** | XP reaches a new phase, after a story (before the question) or after an answer (after the reaction) | Flash, new look, *"Estic creixent! Ara sóc un Ruc gegant!"* | Watch | He finishes, then the loop continues | ✅ |
-| **Dozing** | 3 remarks in a row ignored, or a question ignored for 90 s (it stays open) | 💤, silent | Tap him, answer, or place a figurine: he wakes at once | The child acts | ✅ |
+| **Dozing** | 3 remarks in a row ignored, or a question ignored for 90 s (it stays open) | asleep, with a "Zzz", silent | Tap him, answer, or place a figurine: he wakes at once | The child acts | ✅ |
 | **Receiving a photo** | A figurine is on the map and the family taps 📷 and uploads a photo they already have. It is saved at that vegueria (no figurine: he asks for one first) | He looks at it, hops and thanks them | Wait, or place a figurine | He finishes | ✅ |
 | **Listening / thinking** | The child talks to him (§8, later) | Visible sign that he is listening, then preparing a reply | Talk | He answers | 🔜 names reserved in the app |
 | **Hinting a trip** | After the reaction, if the cell is not conquered | *"Vine a veure'm a Solsona!"* (§2, §7) | Pick another figurine, or plan the trip | He finishes | 🔜 |
@@ -154,9 +154,9 @@ satisfied each one is, and a neglected need pulses.
 
 | Mood | When (most neglected need) | How he looks | How he behaves |
 |---|---|---|---|
-| 😄 **Content** | below 50 % | Lively | Cheerful remarks |
-| 🙂 **Normal** | 50–79 % | Calm | Looks around, sometimes asks for what he needs |
-| 😢 **Trist** | 80 % or more | Grey, slumped, a tear | Sighs and yawns, says he missed the child, asks for what he needs |
+| **Content** | below 50 % | Lively | Cheerful remarks |
+| **Normal** | 50–79 % | Calm | Looks around, sometimes asks for what he needs |
+| **Enyorat** (`trist` in the code) | 80 % or more | Droopy and slower, and he asks with his eyes. **No tear and no grey**: a 6-year-old reads a crying companion as their own fault, and the tone rule below forbids that | Sighs and yawns, says he missed the child, asks for what he needs |
 
 - When his mood changes he says so, once he is free. One round (story + answer) brings him back to
   *content*, unless he has been waiting for a photo for long.
@@ -293,3 +293,112 @@ Kept for reference. Not in the agreed design unless noted.
 3. Who writes and reviews the question for each story.
 4. XP thresholds, mood and regression timings: tune after a playtest with a child.
 5. The demo vegueria (hackathon venue) and the seeded demo user's state.
+
+---
+
+## 15. The phone screen: how it looks and how a 6-year-old learns it
+
+*Added 2026-12-12. This section is the UI plan for `vision/client/index.html` (the only screen the
+child touches). The game design above does not change: this is how it is shown and taught.*
+
+### 15.1 The four rules of the screen
+
+1. **One instruction at a time.** The top ribbon never shows more than one short sentence, in
+   Catalan, next to a drawn icon: *(map) Encaixa el mapa vermell amb el dibuix*. The button that
+   answers that instruction **pulses** until it is pressed, so a non-reader can play by following
+   the glow.
+2. **Only the child's buttons are on the screen.** The bottom bar holds at most one big action
+   (+ one small way back). Everything for grown-ups and for the demo (bases/finger source,
+   debug overlay, calibration, re-align) lives in the **grown-ups panel** (§15.4), which a child
+   cannot open by accident.
+3. **Every control is a sticker.** White or coloured card, thick ink outline, hard shadow,
+   rounded corners, Fredoka, minimum 56 px tall (the big action is 72 px) — the same look as the
+   login page (`web/style.css`), so the two screens feel like one game.
+4. **No emoji, anywhere** (§15.6). Every picture on the screen is either one of our own line
+   icons or the mascot's own art. Emoji are drawn by the phone, so they change from device to
+   device, they clash with the pixel-art mascot, and some of them (the crying face) carry a
+   feeling we deliberately do not want.
+
+### 15.2 The flow, as the child walks through it
+
+| Step | Ribbon says | What pulses | What the child does |
+|---|---|---|---|
+| Tutorial (first time) | — | *Som-hi!* | Watches 5 cards, listens to Enruc (§15.3) |
+| Guide | *(map)* Encaixa el mapa vermell amb el dibuix | **Encaixa!** | Drags and pinches, then presses Encaixa |
+| Point, nothing seen | *(figurine)* Posa una figura al mapa! | nothing (there is nothing to press yet) | Puts a figurine down |
+| Point, a pair is stable | *(sparkle)* Ja ho tens! Prem el botó verd | **Som-hi!** (green) | Presses it |
+| Story | *(book)* Escolta la història de l'Enruc! | nothing | Listens; may tap the bubble to stop |
+| Question | *(question)* Toca la resposta que creguis! | the three answer cards | Taps one |
+| Done | *(figurine)* Prova amb una altra figura! | **Una altra figura** | Starts again |
+| Lost tracking | *(crossed eye)* No veig el mapa! Torna a apuntar-hi | **the map button** (small) | Points the phone back |
+| Two figurines | *(warning)* Posa només una figura al mapa (big orange card) | nothing | Takes one away |
+
+Nothing in this flow is a dead end: every error line says what to do next, and the lines a child
+cannot act on (no camera, no HTTPS, geometry missing) end with *"Crida un adult!"*.
+
+### 15.3 The tutorial (`#tut`)
+
+Full-screen, on the first run only (`localStorage enruc_tut_v1`), replayable any time with the
+**?** button, forced with `?tut=1`, skipped with `?tut=0` or the *Salta* link. Five cards, each
+with a big picture, **one** short sentence, and Enruc's own voice reading it (`/assistant/speak`;
+if there is no TTS the text alone is enough, and the card waits for the child). The first tap
+unlocks the audio (iOS), so every card carries a speaker button that says its line again.
+
+| # | Picture | What he says |
+|---|---|---|
+| 1 | The ruquet himself, animated (`enruc_ruquet_talk.webp`) | *Hola! Sóc l'Enruc, el teu ruc. Juguem amb el mapa de Catalunya!* |
+| 2 | A phone looking at the real outline of Catalonia (`CAT_PATH`, §15.7) | *Mira el mapa de la taula amb el mòbil i encaixa el mapa vermell a sobre.* |
+| 3 | The three mascots: casteller, gegant, llibre | *Posa una figura al mapa, al lloc que vulguis. Només una!* |
+| 4 | A miniature of the real green button | *Prem el botó verd i t'explicaré una història d'aquell lloc.* |
+| 5 | Miniatures of the three answer cards and the camera button | *Al final et faré una pregunta. I amb el botó de la càmera m'ensenyes una foto. Som-hi!* |
+
+Card 4 and 5 show **the very controls** the child will have to press, in the same colours and
+shapes as the real ones, so recognising them needs no reading.
+
+Dots show how many cards are left. The tutorial is **never shown on top of a story**: it only
+opens from the **?** button or at start-up.
+
+### 15.4 The grown-ups panel (`#grown`)
+
+Opened with a **long press (1 s) on the ?** button, or with `?adults=1`. It is a plain list, in
+Catalan, of everything the child's screen no longer shows: *Mode: figures / dit*, *Quadrícula de
+proves* (the debug overlay and the fps status), *Torna a encaixar el mapa*, and the state of the
+camera and the server. The developer panel (`?dev=1`, Enruc's state and time travel) is unchanged
+and separate.
+
+### 15.5 Enruc on screen
+
+Bigger (`--ruc: min(46vw, 230px)`), his bubble in white with a tail and 18 px text, and the
+question as **three coloured answer cards** (A sky, B sun, C grape) plus a soft *No me'n recordo*.
+A right answer pops the card green and throws confetti; a wrong one marks the card tapped and the
+right one, and he encourages.
+
+Above him there is **no mood face**: his own drawing is how he feels, and the chips show only
+what he would like — a book (a story), a die (a question), a picture (a photo) — each with a bar
+of how satisfied it is, the neglected one pulsing. **He never cries** (§3.2): no tear, no grey
+filter; droopy ears and a sigh are how he asks for attention. His form (Ruquet → Ruc casteller /
+gegant / del llibre → savi) is the art itself, so growing up is something the child *sees*.
+
+### 15.6 Pictures: the icon set and the mascot
+
+- **Line icons** (`ICON` in the page): one SVG path each on a 24×24 grid, drawn with the current
+  text colour and a 2.1 px round stroke, so they sit inside buttons and sentences like letters.
+  About two dozen: map, figurine, camera, picture, mic, speaker, book, die, question, star,
+  sparkle, hand, crossed eye, sun, warning, undo, play, clock, ear, bubble, target, close, skip,
+  gear, arrow. `svg("name")` returns one, ready for `innerHTML`.
+- **The map of Catalonia** (`CAT_PATH`): the real outline from `assets/map_geometry.json`,
+  simplified to about 1.8 kB (Douglas-Peucker, 3 map px) and drawn with `catMap()`. The tutorial
+  uses it to say "the map on the table" without a photo.
+- **The mascot** (`MASCOT`, `mascot(form)`): `vision/assets/enruc_<form>.png`, transparent pixel
+  art. `ruquet` is Enruc himself; `casteller`, `gegant` and `llibre` are both his grown-up styles
+  and **the three figurines of the board**, so the same drawing names the figurine in the chips,
+  in the "Gegant · Penedès" pill and in the tutorial. Pixel art is never smoothed
+  (`image-rendering: pixelated`), and there is no emoji fallback left: if a file is missing,
+  nothing is drawn.
+
+### 15.7 What is kept
+
+Everything that worked before still works and is reachable: align/re-align, bases and finger
+sources with the figurine chips, the multi-figurine warning, the mic with its live captions, the
+photo upload (still a long press, still the adult's step), the debug overlay and fps status, the
+calibration page, and `?enruc=0` for the plain narration.
