@@ -208,7 +208,7 @@ async def run(args, out: Path, log):
         if args.video:
             # Real map frames as the camera: auto-align must lock on its own, no tap.
             await step("03_play", "document.body.dataset.screen === 'play'", timeout=15)
-            state = await p.js("autoState + ' Hguide=' + !!Hguide")
+            state = await p.js("document.getElementById('banner').textContent")   # module vars aren't global
             log(f"     auto-align: {state}")
         else:
             await click("#bar button.ok")                   # Encaixa!
