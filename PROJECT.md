@@ -9,129 +9,108 @@ fits together and what comes later. The computer vision methodology lives in `VI
 
 ## 1. Summary
 
-Enruca't is an educational game built around a **physical map of Catalonia** and
-**figurines**. A child places a figurine on a vegueria; a camera detects the map, the figurine
-and the vegueria automatically; and the system explains something about that figurine in that
-territory, **as text on screen and as Catalan voice**.
+Enruca't is a game for children of **6–8 years** to discover Catalan culture by playing, in
+Catalan. It has three pieces: a **hand-made physical map of Catalonia** with its 8 vegueries,
+three **figurines** (casteller, gegant, llibre) and **Enruc**, a little Catalan donkey who is the
+child's companion, like a tamagotchi. Everything runs in the phone's browser.
 
-The name plays on the verb *enrucar-se*, on **Enruc**, the little donkey who guides the child
-(`USERXP.md`), and on the "cat" of Catalunya.
+- **Històries (at home):** the child points the phone at the map (it finds the map by itself),
+  places a figurine on a vegueria, and Enruc tells a short story of that figurine in that place,
+  as text and with AINA's Catalan voice, then asks a question. The child can also ask him things
+  out loud; he answers only from our reviewed stories.
+- **Viatges (outside):** to conquer a vegueria the family visits its emblematic places and
+  photographs them; an AI vision model checks that the photo shows the place asked for. Getting
+  the child **out of the screen and into the places** is what makes the game last.
+- **Enruc grows** with play (Ruquet → Ruc → Ruc savi, styled by the favourite figurine), gets
+  sad if forgotten, and falls asleep if insulted.
 
-Value proposition:
-
-- Learn Catalan culture without it feeling like a lesson.
-- Discover the territory by playing, with a tangible object in your hand.
-- Listen to stories and information in Catalan.
-- Build an emotional connection with the traditions of each comarca.
-
-Three pillars: **discover** (territory and culture), **interact** (physical map, figurines,
-camera), **learn** (content and AI in Catalan).
+The name plays on the verb *enrucar-se*, on Enruc and on the "cat" of Catalunya. Three pillars:
+**discover** (territory and culture), **interact** (map, figurines, voice), **go out** (Viatges).
 
 ## 2. Motivation
 
 Many children know international fiction characters but not the giants of their own town, the
 colles castelleres, the legends of the Pyrenees or the festes populars of other comarques.
-Conventional educational formats (text, worksheets, videos) rarely build an emotional bond with
-this heritage. Our difference: **the child doesn't read about Catalonia, they discover it** —
-by moving a figurine across a map.
+Worksheets and videos rarely build an emotional bond with this heritage, and they add more
+screen time. Our difference: the child doesn't read about Catalonia, they **move a figurine
+across it, talk to a character who loves it, and then go and see it**.
 
 ## 3. How it works
 
-### The figurines
-
-| Figurine | What it explains in the chosen vegueria |
+| Figurine | Stories about, in the chosen vegueria |
 |---|---|
-| **Casteller** | The colles castelleres of the area: which ones exist, when they usually perform, how important they are |
-| **Gegant** | The giants of the local colla or town: who they are, when they can be seen, which festa popular they belong to |
-| **Llibre** | A story, tale or piece of folklore from the area |
+| **Casteller** | the local colles castelleres (name, shirt colour, where they perform) |
+| **Gegant** | the giants of the towns (who they are, which festa) |
+| **Llibre** | legends and folklore |
 
-### User flow
+User flow (full design and screens: **`USERXP.md`**):
 
-The full game design (companion, progression, conquests, demo, variants) is in **`USERXP.md`**.
-In short:
+1. Cover → first-run tutorial (read aloud) → *Qui juga?* → Home: Enruc greets the child by
+   name and shows his level and needs.
+2. **Històries:** point at the map → auto-align → place a figurine → *"Gegant · Penedès"* →
+   *Som-hi!* → the story on its own screen (text + voice) → *"Tens algun dubte?"* (the child may
+   ask out loud) → Enruc's question (tap an answer) → archive photos of the place.
+3. **Viatges:** the travel map, each vegueria painted by stage (locked → explored → on the way →
+   conquered, gold). A region has 3 photo missions; 3/3 = conquest, confetti, +100 XP.
+4. XP and mood drive Enruc's growth, sadness and regression (`USERXP.md` §3).
 
-1. The child places a figurine on a vegueria; the vision pipeline fires *(figurine, vegueria)*.
-2. A companion character, **the ruc** (a tamagotchi-like Catalan donkey), announces it, narrates
-   a story of that pair (text + AINA voice) and asks one question.
-3. Playing feeds the ruc: it evolves in 3 phases, styled by the child's dominant figurine. Mood
-   drops when the child doesn't play; after long absences it regresses, never below the floor
-   set by conquests.
-4. **Family trips** conquer cells (vegueria × figurine): a photo taken in the app with
-   geolocation inside the vegueria. Completing a vegueria gives the ruc an accessory, a narrated
-   easter egg and a badge.
+## 4. What we built (AinaHack, 24 h)
 
-## 4. MVP for AinaHack (24 h)
-
-**Goal: one complete experience over a small part of Catalonia, very well executed.**
-
-In scope:
-
-- A **hand-drawn physical map** (≤ 40 × 60 cm, no printing available) divided into
-  **vegueries**, with content for 3 of them.
-- **3 figurines** on flat coloured bases: casteller, gegant, llibre → **9 content cards**
-  (3 × 3), prepared and checked.
-- **Real-time computer vision** (server on a PC, phone as camera): map, figurine, vegueria.
-- **Text + voice**: summary/adaptation with Salamandra, narration with AINA synthetic voice,
-  text shown on screen.
-- Git repository and **explicit identification of the AINA resources used** (hackathon
-  requirements, together with a working prototype and a demo).
-
-Regions are **vegueries** (large, so a figurine never straddles two in normal use). Proposed
-(to validate): **Comarques Centrals** (gegants), **Camp de Tarragona** (castells),
-**Alt Pirineu i Aran** (legends).
-
-Game layer and demo must-haves (ruc narrates, live conquest, live evolution, time travel):
-`USERXP.md` §10, implemented as Enruc (§6.2). Out of the MVP: open questions from the child to
-the ruc, calendar (see add-ons).
+- A **hand-made map** (foam, plaster, paint, inked borders; ≈ 40 cm) and 3 painted figurines.
+- **Computer vision** on a laptop, the phone as camera: auto-align from the map's silhouette,
+  tracking, figurine by base colour, vegueria lookup (`vision/VISION.md`).
+- **48 stories** (2 per vegueria × figurine pair, ≤ 60 words, one true fact with its source,
+  reviewed), each with Enruc's question; **24 photo missions** (3 per vegueria).
+- **Enruc**: 3 phases × 3 styles, moods, animations, ~all his lines in `api/enruc_lines.txt`.
+- **Voice**: Enruc speaks every text (Matxa); the child asks out loud (Whisper → routing →
+  grounded answer with ALIA-40B); fixed, caring answers if a child says they are in danger.
+- **Viatges** with the AI photo check; a web app (`/app/`) to log in and ask Enruc anything.
+- Tests (vision, api, voice) and a headless-Chrome round (`vision/ui_smoke.py`).
 
 ## 5. Use of AI
 
-| Use | Resource | Role in the MVP |
-|---|---|---|
-| Data collection support | LLM (Salamandra or other) | Helps gather and draft content cards; **every card is reviewed by a person with sources** |
-| Summarisation and adaptation | **Salamandra (AINA)** | Turns the card into a short text adapted to the child's age |
-| Text-to-speech | **AINA Catalan synthetic voices** | Narrates the text; ideally one voice per figurine |
-| Computer vision | OpenCV (+ optional small classifier) | Detects map, figurine and vegueria |
-| Voice commands: routing | **CatDecide-1 (AINA)** | Decides what the user wants (add photo / see my data / problem / question) — §6.1 |
-| Speech recognition | **Whisper Large v3 català (AINA)** | Transcribes what the child says — §6.1 |
-| Answers to questions | **ALIA-40B (AINA)** + AINA `rerank` | Short answer grounded on the retrieved stories/photos — §6.1 |
-| Text-to-speech (assistant) | **Matxa TTS (AINA)** | Reads the assistant's answers aloud — §6.1 |
+| Model | AINA Kit | Where | Measured |
+|---|---|---|---|
+| **Matxa TTS** `matxa-tts-ca` | yes | Enruc's voice: stories, questions, reactions (fixed lines pre-recorded) | ~0.8 s per sentence |
+| **Whisper large v3 català** `whisper-large-v3-ca` | yes | transcribes the child's spoken questions | ~0.4–0.5 s |
+| **CatDecide-1** `catdecide-1` | yes | routes what the child wants (ask, see photos, add one, help) when the words are not enough | routing 36/38 dev, 13/14 held-out, 0 wrong actions |
+| **rerank** | yes | orders candidate stories when the pool is large (> 8) | — |
+| **ALIA-40B** `alia-40b` | yes | answers the child's questions **only** from the retrieved stories | ~1 s p50 to the text; 19/20 questions answered |
+| **Gemma 4** `gemma4` | no (served on the hackathon API) | is a mission photo the place asked for? | 95 % right photos accepted, 3 % other places |
+| OpenCV (classic CV) | no | map, tracking, figurine colour, vegueria | auto-align 55 ms; tracking 90–100 % of frames |
+| MediaPipe Hands | no | the "finger" fallback mode (point instead of placing) | — |
 
 Notes:
 
-- **Computer vision is not an AINA resource.** The visible AINA weight for the jury must be
-  Salamandra and the voice; vision is the enabler of the experience.
-- **AI is not the source of cultural truth.** Content cards are documented with sources; AI
-  transforms them into text and voice, it does not invent traditions or dates.
-- To cut latency and risk, adapted texts and audio for the 9 cards can be **pre-generated**
-  and cached; live generation is a bonus, not a dependency of the demo.
+- **AI is not the source of cultural truth.** Stories are written from sourced facts and
+  reviewed by a person; ALIA answers only from them, and says so when it doesn't know.
+- **Safety before AI:** messages about danger or sadness get fixed words (an adult they trust,
+  116 111, 112) before any model runs, and are not logged (`api/assistant.py`).
+- Every model call has an offline fallback (keywords, fixed lines, photo counted unchecked), so
+  the game never stops because the AINA server is slow or down.
 
 ## 6. Architecture
 
 ```
-Phone (browser camera) ──JPEG frames──▶ Vision server (PC: OpenCV, FastAPI, WebSocket)
-                                              │ event {figura, vegueria, confianza}
-                                              ▼
-                              Backend / content (cards JSON, Salamandra, AINA TTS)
-                                              │ text + audio
-                                              ▼
-                                 App screen: text + narration
+Phone browser ── HTTPS 8443 ──▶ vision/server.py (FastAPI)
+  client/index.html               auto-align, tracking, bases → events (/ws/events)
+  /app/ (web/)                     proxies /api/* ──HTTP 8000──▶ api/main.py (FastAPI)
+                                                                   │  Enruc, stories, missions,
+                                                                   │  assistant, photo check
+                                                       MongoDB ◀───┤
+                                       AINA hackathon API ◀────────┘  (Whisper, CatDecide,
+                                                                       rerank, ALIA, Matxa, gemma4)
 ```
 
-| Component | Responsibility | Owner |
+| Part | What | Main contributors |
 |---|---|---|
-| Vision server | Map, figurine and vegueria detection; emits events | `[name]` (me) |
-| App / frontend | Camera capture, screen, plays audio, shows text | `[name]` |
-| AI integration | Salamandra adaptation, AINA TTS | `[name]` |
-| Content and backend | Content cards, sources, serving text and audio | `[name]` |
+| Vision + game page | `vision/`: map detection, figurines, the phone page, Històries/Viatges menu | Iñaki |
+| Voice | `vision/client/ask.js`, `mic.js`, `voice/`: asking Enruc out loud, latency bench | Sigrid |
+| Stories, Enruc, API | `data/cultura/stories/`, `api/`: stories, Enruc's state and lines, safety | Adrià |
+| `[to fill]` | `[to fill]` | Aurora |
 
-Possible stack (alternatives, not obligations): web app or React Native/Flutter for the
-client; Python + FastAPI for the servers; JSON for content in the MVP.
-
-| Voice/text assistant | Routing, speech in/out, grounded answers (`api/assistant.py`) | `[name]` (me) |
-
-**Interface between vision and the rest:** a WebSocket event stream defined in `VISION.md`
-("Event contract"). A mock mode lets the rest of the team work without the camera.
+**Interface between vision and the rest:** the WebSocket event stream in `VISION.md` §11, with a
+mock mode (`server.py --mock`) for working without camera.
 
 ### 6.1 Voice/text assistant
 
@@ -536,80 +515,46 @@ no XP, and it is not a conquest.
 Next slices (`USERXP.md`), each on its own: accessories (§5); regression with a conquest floor
 (§3); conquest per cell with `figura` and celebration (§4); trip hints from the curated sites (§7).
 
-## 7. Content cards
+## 7. Content: stories and missions
 
-One card per *(vegueria, figurine)* pair. Proposed fields:
-
-- `vegueria` (slug, as in the vision events: `VISION.md` §11), `figura`
-- `titol`, `text_base` (documented, longer text)
-- `tipus_relat`: fet històric / tradició / llegenda (never present a legend as fact)
-- `fonts`: sources and entities that validate it
-- `text_adaptat` (per age band, generated and reviewed), `audio` (file path)
-- `curiositats` (optional)
+- **Stories:** one TXT per story in `data/cultura/stories/<vegueria>/<tema>/` (title, text,
+  Enruc's question with the right answer first, `# Font:` source). Recipe: a small mishap of
+  Enruc's (invented, first person) around **one true fact about today**, ≤ 60 words, no years.
+  `api/ingest_stories.py` loads them into MongoDB; `data/mongo/*.json` is the shared dump
+  (`export_db.py` / `restore_db.py`).
+- **Missions:** `data/missions.json`, 3 per vegueria: place, town, what to photograph, a short
+  story, the figurine that gets the XP. Draft, to review with the team (`reviewed: false`).
 
 ## 8. Safety and cultural quality
 
-- No personal data from children; no open chat: the assistant only answers from our stories
-  and photo captions (§6.1). Its decision log stores what children say: delete
-  `api/runs/` after the event.
-- Content limited to the reviewed cards; visible sources (family/school mode later).
-- Respect Catalan dialectal varieties; give visibility to small towns, not only big cities.
+- No open chat: Enruc answers only from our stories; danger or sadness gets fixed, caring words
+  first. The assistant's decision log (`api/runs/`) stores what children say: delete it after
+  the event.
+- The app does not read GPS. Mission photos are sent once to the AINA API for the check and
+  stay private in our database; other children's photos are never shown.
+- Respect dialectal varieties; give visibility to small towns, not only big cities.
 
-## 9. Add-ons
+## 9. Next steps
 
-### If we have time during the hackathon
-
-- ~~**Oral questions**~~ — done 2026-12-12: the mic button on the phone page is the ask button
-  (§6.1 "The kid asks out loud"). `&ask=0` goes back to captions only.
-- **Age adaptation:** choose 6 or 10 years and regenerate the text.
-- **Passport and badges** (simple version).
-- **Calendar of castells and festes** (simple list in JSON).
-- **Visible sources** / family mode.
-- **A second voice variety** (e.g. valencià or balear).
-- Vision: Option B (classifier recognises the figurine) on top of the coloured-base baseline.
-
-### Future / commercialisation
-
-- **Advanced 3D AR** over the physical map.
-- **More comarques** and more figurine types.
-- **GPS + photo** check-in at real places.
-- **Live calendar with alerts.**
-- **School mode** (teacher panel, activities) and **family mode** (history, limits).
-- **Portal for local entities** (colles, councils) to contribute verified content.
-- **Offline mode**, multilingual interface with Catalan content.
-- **Physical kit** (map + figurines + app) as the tangible product; channels: schools,
-  councils, cultural tourism.
+- Review the missions and add stories (more per pair, more pairs).
+- One accessory and an easter-egg fact per conquered vegueria (designed, not built).
+- Measure Whisper on real children's voices.
+- Run the vision on the phone so no laptop is needed; a printed kit (map + figurines) for
+  schools, families and cultural tourism; a portal for colles and councils to add verified
+  content; a teacher/family mode.
 
 ## 10. Risks
 
 | Risk | Mitigation |
 |---|---|
-| Vision fails live (light, angle, network) | Simple baseline (map cue + coloured bases), own router/hotspot, recorded demo video as backup, manual "confirm vegueria" fallback |
-| AI latency or outage | Pre-generated texts and audio for the 9 cards |
-| Wrong cultural content | Human-reviewed cards with sources |
-| Scope creep | Stick to 3 vegueries × 3 figurines |
-| AINA API unreachable (connection resets seen 2026-12-11) | Short connect timeout + retries; keyword routing, fixed messages and "best title" answers as fallbacks (§6.1) |
-| Browser camera blocked | HTTPS (self-signed cert or tunnel) tested beforehand |
+| Vision fails live (light, angle, arm over the map) | Manual Align after 6 s; finger mode in the grown-ups panel; recorded demo |
+| AINA API slow or unreachable | Short timeouts + retries; keyword routing, fixed lines, photos counted unchecked |
+| Wrong cultural content | Sourced, reviewed stories; ALIA grounded on them |
+| Old server after a pull | The phone checks `/health`; restart `vision/server.py` |
+| Browser camera/mic blocked | HTTPS with the self-signed certificate accepted beforehand |
 
-## 11. Open decisions
+## 11. Deliverables
 
-1. Final 3 vegueries and the content of the 9 cards.
-2. Map: hand-drawn, ≤ 40 × 60 cm, no printing. Still open: who draws it, and the **map cue**
-   (none / colour dots / drawn ArUco), decided by the vision spike (`VISION.md` §5.1). Vision
-   gives the illustrators a drawing spec.
-3. Figurines: source (craft, buy) and size. Base design decided: a flat coloured disc of
-   3–4 cm per figurine: cyan = casteller, royal blue = llibre, magenta/pink = gegant
-   (`VISION.md` §3, §6). The map must not use these colours.
-4. Client: web page vs native app.
-5. ~~Interactive or narrative only~~ — decided: the ruc asks one question per story; the child
-   asking freely comes later (`USERXP.md` §8). Remaining game-design questions: `USERXP.md` §14.
-6. Check AinaHack rules on what can be prepared before the event (map, markers, content).
-7. ~~Event contract field name~~ — decided: `vegueria` (`VISION.md` §11). Events stream on
-   `/ws/events`; mock mode for development.
-
-## 12. Deliverables
-
-- Working prototype and live demo (≈ 3 min: place figurine → text + voice, twice or three times).
-- Code in a Git repository.
-- Explicit list of AINA resources used and where.
-- Short explanation of the architecture.
+- Working prototype and demo (script and shot list: `PRESENTACIO.md`).
+- Code in Git; AINA resources and where they are used: §5.
+- Architecture: §6.
