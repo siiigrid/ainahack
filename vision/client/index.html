@@ -1402,7 +1402,7 @@ async function enrucPost(path, body) {
 const ENRUC_CUE = { telling: "book", asking: "question", listening: "ear", thinking: "bubble" };
 const ENRUC_ACTS = ["waiting", "greeting", "announcing", "telling", "asking", "reacting", "evolving",
                     "dozing", "listening", "thinking"];
-const ASK_DOZE_MS = 90000;        // a question left unanswered this long: he dozes, it stays open
+const ASK_DOZE_MS = 10000;        // a question left unanswered this long: he dozes, it stays open
 let enrucAct = "waiting";
 let enrucPair = null;             // "vegueria|figura" being announced / told / asked, or null
 /** Change activity: cue, doze look, idle clock. Back to waiting -> a pending mood reaction. */
@@ -1732,7 +1732,7 @@ if (ENRUC) setInterval(() => {
   const idle = Date.now() - enrucLastAct;
   if (enrucAct === "waiting" && idle > enrucNextIdle) enrucIdle("timer");
   if (enrucAct === "asking" && narr.paused && idle > ASK_DOZE_MS) enrucTo("dozing");
-}, 3000);
+}, 1000);   // 1 s, so the short ASK_DOZE_MS means what it says
 document.getElementById("enruc-body").style.pointerEvents = "auto";
 document.getElementById("enruc-body").addEventListener("click", () => {   // tap him: he reacts
   enrucActive(); enrucAnim("hop");
