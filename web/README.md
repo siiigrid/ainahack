@@ -8,7 +8,8 @@ The camera + map page (align, tracking, fingertip -> vegueria, photos of the veg
 
 ## Run everything
 
-1. MongoDB: `docker compose up -d` (repo root), then seed it with `api/ingest.py` (needs the raw data files, which are not in git).
+1. MongoDB: `docker compose up -d` (repo root), then fill it with `cd api && ../.venv/bin/python restore_db.py` (from `data/mongo/*.json`).
+   `api/ingest.py` built that data from the raw files, which are not in git. Full guide: `/README.md`.
 2. Data API: `cd api && ../.venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000`
    The voice/text assistant (`/assistant*`) needs `api/.env` (git-ignored) with
    `AINA_BASE_URL=...` and `AINA_API_KEY=...`; without it it runs in keyword-only mock mode.

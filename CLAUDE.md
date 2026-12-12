@@ -26,6 +26,7 @@ Project context lives in these files, never in this one. Do not duplicate conten
 
 | File | What's in it | When to read |
 |---|---|---|
+| **`README.md`** | Setting up and running everything: MongoDB from the JSON files, servers, phone on the same WiFi, port forwarding, cheats (`&dev=1`) | **First session on a machine** — and follow its "Note for Claude": remind the person what the app needs |
 | **`PROJECT.md`** | Product, user flow, MVP scope, AINA resources, architecture, team, add-ons, risks, open decisions | **Always** — read it before proposing or implementing anything |
 | **`USERXP.md`** | Game design: the ruc companion (tamagotchi, phases, mood, regression), home and outdoor loops, conquests, rewards, demo must-haves, variants considered | When designing or implementing anything the child sees or plays |
 | **`VISION.md`** | Vision methodology: physical setup, coordinate frames, map detection, current method (Align guide + keyframe tracking + fingertip), figurine options, vegueria lookup, temporal stability, real-time server, event contract, evaluation, work plan, backlog | When designing, implementing or evaluating anything in the vision pipeline |
