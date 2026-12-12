@@ -820,6 +820,7 @@ def assistant_speak(body: SpeakIn):
 #   POST /assistant/enruc/place    {user, vegueria, figura}  a figurine stood still on a vegueria
 #                                  -> {kind: story|nothing|no_user, say, story?}
 #   POST /assistant/enruc/heard    {user, story_id}  story listened to the end -> the question
+#                                  (+ `invite`: "any doubts?", for pages that can listen)
 #   POST /assistant/enruc/answer   {user, choice}    tapped answer: 0..2, or -1 = "no me'n recordo"
 #
 # Under /assistant so the phone reaches them through the vision server's /api/assistant* proxy.
@@ -1037,7 +1038,9 @@ def enruc_heard(body: EnrucHeardIn):
         "$set": {"pending": pending}, "$inc": {"stats.stories": 1}})
     evolved = enruc_gain(doc, story.get("culture_type"), enruc.XP_STORY)
     out = {"voice": enruc.VOICE, "state": enruc_state(db.enruc.find_one({"_id": doc["_id"]})),
-           "evolved": evolved}
+           "evolved": evolved,
+           # Said before his own question, if the page can listen: "tens algun dubte?" (§6.1).
+           "invite": enruc.invite(f"{u['_id']}:{body.story_id}")}
     if q:
         out.update(kind="question", say=enruc.question_speech(q), quiz=q.public())
     else:

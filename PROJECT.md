@@ -192,12 +192,15 @@ The local router is also scored by `api/eval_assistant.py` on the team's labelle
 the 38 dev utterances and 6 of the 14 held-out ones, **none wrong**, and deferred the rest to
 CatDecide. `api/tests/test_assistant.py` keeps that property (offline) as a test.
 
-**Whole spoken turn, measured** (`voice/runs/20261212-0322_e2e`, Matxa speaking the questions as
-a stand-in for a child, 20 turns through the browser's own WAV path): p50 **3.0–3.7 s** over two
-runs from the end of the sentence to the answer's audio, p95 4.6–5.5 s. Stage p50: gate 0.2 ms,
-Whisper 0.7–0.8 s, routing 0.1 ms, retrieval 0.3 ms, ALIA 1.1–1.4 s, Matxa 1.2–1.3 s. The
-decision making is out of the budget; what is left is generation and speech, and the spread
-between the two runs is the BSC server's own weather.
+**Whole spoken turn, measured** (`voice/runs/*_e2e`, Matxa speaking the questions as a stand-in
+for a child, 20 turns through the browser's own WAV path, three runs on 2026-12-12): from the WAV
+leaving the phone to the answer's audio, p50 **2.3–3.7 s**, p95 3.6–5.5 s. Stage p50 of the
+fastest run: gate 0.3 ms, Whisper 0.4 s, routing 0.1 ms, retrieval 0.3 ms, ALIA 1.1 s,
+Matxa 0.8 s. Add the browser's own 0.7 s of silence before a sentence counts as finished
+(`vision/client/mic.js` `VAD.END_MS`), so from the child's last word it is **≈3–4.5 s** — of
+which they hear Enruc from about a second in, because his filler line is on disk (ready in 6 ms).
+The decision making is out of the budget; what is left is generation and speech, and the spread
+between runs is the BSC server's own weather.
 
 **Enruc fills the wait (done).** The moment the child stops talking he says a short line from
 `api/enruc_lines.txt` `[thinking]` ("Mmm... deixa'm pensar!", 5 variants, 1.4-2.7 s each) while
@@ -231,20 +234,19 @@ again); keyword fallback alone 64 % on held-out. CatDecide p50 0.35 s / p95 0.5 
 p50 1.6 s (max 3.8 s); TTS 0.7 s; Whisper 0.5 s. The sets are small and written by us, not by
 children: re-run the eval on real utterances from `api/runs/*_assistant/decisions.jsonl`.
 
-**Stories read aloud (conquered vegueries).** Stories come from sigrid's archive facts
-(`sigrid` branch, `data/cultura/<vegueria>/<tema>/curiositats.json`), written by ALIA-40B, and
-**only stories that pass a review against their own facts reach Mongo**:
-1. `api/generate_stories.py` (sigrid's prompt rules + checker): ALIA retells 4–6 facts of a
-   random, theme-filtered sample; free-form stories invented details in every pilot.
-2. `api/review_stories.py`: every story (sigrid's 24 + variants) is read against its facts by an
-   independent reviewer (Claude, offline QA); it may only *delete* unsupported sentences, never
-   rewrite. 2026-12-11: 137 reviewed → 59 kept (12 ok, 47 after deletions; 78 rejected, incl.
-   most of sigrid's 24). Main errors: facts mixed (colla/place/year of another fact), facts
-   without a subject credited to a nearby colla, invented "Sabies que…" lines.
-3. `api/ingest_stories.py --reset --warm all` loads `data/cultura/histories_revisades.json`
-   (folklore → `Histories`) and pre-synthesises the audio. Castellers: 1–5 stories per vegueria
-   (Terres de l'Ebre has 1: its castellers data is thin). Gaps: Alt Pirineu gegants, Barcelona
-   and Ponent folklore have none yet. On the phone page, when the
+**Stories read aloud.** Since 2026-12-12 the stories are short, hand-edited texts about
+today, not history. Each is a small mishap of Enruc's (invented, first person) around one true
+fact (the local colla's shirt, the giant's name), with a dry last line; no sound effects. The first ones (ALIA-40B retelling archive facts) were too much about dates for children.
+- 48 TXT files in `data/cultura/stories/<vegueria>/<tema>/`: 2 for each of the 24 pairs, at most 60
+  words, each with one written question for Enruc and the web page its facts come from. The
+  format is at the top of `api/ingest_stories.py`; `api/tests/test_stories.py` checks length, no
+  years, a source, and that the answer is said in the story.
+- `api/ingest_stories.py --warm all` loads them (folklore → `Histories`), deletes our stories
+  that no longer have a file, and pre-synthesises the audio.
+- The archive pipeline (`generate_stories.py`, `review_stories.py`) still exists but nothing it
+  wrote is in the app now.
+
+On the phone page, when the
 stable pointed vegueria is one the logged-in kid has conquered, it calls
 `GET /users/{id}/story?vegueria_id=..&culture_type=Castellers` (random story of the pair, or
 `story: null` if not conquered) and plays `GET /stories/{id}/audio` (Matxa WAV, cached on disk
@@ -264,9 +266,32 @@ used: he leans in while the child speaks — only from `waiting`, so a story is 
 [thinking] line the moment they stop, and the answer waits for that line to end. **The mic is
 muted while he answers** (the one exception to "the mic keeps listening"): otherwise his own
 filler and answer would be heard as the next question. `action: add_image` ends with the ribbon
-pointing at the photo button. Checked by `vision/tests/test_mic.py` (the hook, in V8) and
-`vision/tests/test_client_ui.py` (the wiring, statically); **not yet tried on a phone**: a real
-mic, a child's voice and whether the muting is enough against the phone's own speaker are open.
+pointing at the photo button. **He invites the question himself** (`USERXP.md` §8): when a story ends, `/assistant/enruc/heard`
+also returns `invite` (a line from `api/enruc_lines.txt` `[invite]`), and the page says it
+together with `READY_LINE` on the ready card — *"Tens algun dubte o alguna curiositat?
+Pregunta-m'ho! Estàs preparat per a la pregunta?"* — with the mic button pulsing. **That card is
+the wait**, so there is no timer of our own and nothing can cut a child off mid-sentence: they
+tap *Som-hi!* when they are ready, or they just ask. If they ask, their doubt is answered first
+and **his quiz question is deferred, not dropped** (`enrucQuizWaiting`, asked when the voice turn
+goes idle). He only invites where asking out loud works (`&mic=0` and `&ask=0` are not set, and
+mic.js loaded): otherwise he would be offering what the screen cannot do.
+
+**The same loop runs in the web app** (`web/voice.js`, done 2026-12-12): the home screen has a
+"Pregunta a l'Enruc" button, his bubble and what the child said. The loop is not copied — it
+lives in `vision/client/ask.js` and both pages pass it callbacks (their own art, activities, the
+vegueria under the finger), because the parts that are easy to get wrong are the same on both:
+mute the mic while he answers, transcribe a sentence once, never talk over himself, always
+release the mute. For that the web app is **served by the vision server at `/app`**
+(`https://<pc>:8443/app/`): a browser gives the microphone only to a secure context, and there
+`/api/*` is same-origin. Its own `python3 -m http.server 8081` still works for everything else —
+the voice button hides and says why. Sound off in Configuració: he writes instead of speaking.
+
+Checked by `vision/tests/test_ask_js.py` (the whole turn in V8: filler first and at most twice,
+one Whisper call, mute released on every path, a turn the child left is dropped),
+`vision/tests/test_mic.py` (the hook), `vision/tests/test_client_ui.py` and
+`vision/tests/test_web_ui.py` (both pages' wiring, and `/app`). **Not yet tried on a phone**: a
+real mic, a child's voice and whether the muting is enough against the phone's own speaker are
+open.
 
 **Live mic captions (phone page).** The caption layer under the ask loop (`vision/client/mic.js`)
 shows what the child says, live. Browser-side energy VAD (20 ms frames,
@@ -401,11 +426,13 @@ on the camera with every tool at once, and the child was only known from `?user=
   *Una altra figura*; when the round is over Casa · *Una altra figura* · Foto). Casa pauses the
   CV like a story does, so Juguem! comes back without re-aligning. No floating buttons over the
   camera, and Enruc's XP and needs are on Home. (Slice 6 replaced the story part with its own screen.)
-- **The mic is hidden unless `&mic=1`.** Commit 1b1d2d9 wired the page to `vision/client/ask.js`
-  but never added the file, so asking out loud only captioned; it is back once `ask.js` is in.
+- **The mic is on again.** It was hidden unless `&mic=1` while `vision/client/ask.js` was missing
+  from the repository (commit 1b1d2d9 wired the page to a file it never added, so asking out loud
+  only captioned). The file is in since 1bf2972, so the flag flipped back: `&mic=0` turns it off
+  for a demo where the microphone misbehaves.
 - `test_client_ui.py` checks the screens (Home first, camera only on Juguem!, picker, Casa on
-  every camera screen, nothing floating, mic flag, CV paused off Play); its 2 `ask.js` tests skip
-  while the file is missing. `make_ui_preview.py` shows the new screens (and no longer pushes the
+  every camera screen, nothing floating, mic flag, CV paused off Play), the voice loop in
+  `ask.js`, and the invitation on the ready card. `make_ui_preview.py` shows the new screens (and no longer pushes the
   camera screens out of the mock phone).
 
 **Slice 6 (done, 2026-12-12): the story screen and the figurines' drawings** (`USERXP.md` §15.2).
@@ -486,8 +513,8 @@ modes), card 7 the why (*"Si jugues, aprens i visites llocs, jo creixeré amb tu
 gegant → savi). Històries and Viatges on Home are the same size.
 
 **Editable texts (no code).**
-- Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; aim for
-  under 50 words). After editing, from `api/`: `../.venv/bin/python ingest_stories.py` (add
+- Stories: `data/cultura/stories/<vegueria>/<tema>/<n>.txt` (title, blank line, text; at most
+  60 words). After editing, from `api/`: `../.venv/bin/python ingest_stories.py` (add
   `--warm all` to pre-record the audio). The first short versions only cut words from the
   reviewed stories; the long originals stay in `histories_revisades.json`.
 - Enruc's lines: `api/enruc_lines.txt`, then restart the data API. No guilt, no photos of the child.

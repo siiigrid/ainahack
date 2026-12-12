@@ -107,6 +107,18 @@ def test_question_speech_has_sentence_and_letters():
     assert "A, " in s and "B, " in s and "C, " in s
 
 
+def test_written_questions_replace_the_automatic_ones():
+    """A story with its own questions asks those (right answer shuffled), not places or years."""
+    own = {**STORY, "questions": [{"ask": "De quin color és?", "options": ["rosa", "verd", "blau"]},
+                                  {"ask": "I la faixa?", "options": ["rosa", "negra", "blanca"]}]}
+    qs = enruc.build_quizzes(own, POOL)
+    assert [q.sentence for q in qs] == ["De quin color és?", "I la faixa?"]   # same answer, both kept
+    assert all(q.kind == "text" and q.options[q.answer] == "rosa" for q in qs)
+    assert qs[0].options == enruc.build_quizzes(own, POOL)[0].options         # seeded
+    s = enruc.question_speech(qs[0])
+    assert s.startswith("Ara una pregunta! De quin color és? A, ") and "Et vaig dir" not in s
+
+
 def test_pick_question_prefers_unsolved():
     qs = enruc.build_quizzes(STORY, POOL)
     assert enruc.pick_question(qs, set()) is qs[0]
@@ -450,6 +462,29 @@ def test_the_thinking_route_is_declared_before_the_user_route():
     src = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     assert src.index('/assistant/enruc/thinking"') < src.index('/assistant/enruc/{user}"')
 
+
+# --------------------------------------------------------------------------- #
+# "Tens algun dubte?": the invitation to ask out loud, after a story
+# --------------------------------------------------------------------------- #
+def test_invite_picks_a_real_line_deterministically():
+    assert E.invite("laia:1") in E.INVITE_LINES
+    assert E.invite("laia:1") == E.invite("laia:1")
+    assert len({E.invite(f"k{i}") for i in range(40)}) > 1
+
+
+def test_invite_lines_invite_a_question_and_nothing_else():
+    """
+    Short, spoken, and each one ASKS: the kid is meant to answer with their own question, not to
+    be told something. No placeholder, because it is said as it is.
+    """
+    assert len(E.INVITE_LINES) >= 3
+    for line in E.INVITE_LINES:
+        assert 0 < len(line) <= 60, line
+        assert "{" not in line
+        # Each line hands the turn to the kid: either it asks them something, or it tells them
+        # to speak ("pregunta-m'ho", "digue-m'ho").
+        invites = "?" in line or "pregunta" in line.lower() or "digue" in line.lower()
+        assert invites, line
 
 # ------------------------------------------------------------------------------------------
 # Travel mode, "Viatges": map stages and photo missions (data/missions.json)

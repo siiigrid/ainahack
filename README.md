@@ -93,7 +93,10 @@ Check it on the laptop: <http://localhost:8000/health> must say `"status":"ok"`.
 
    `https://<laptop-ip>:8443/`
 
-5. Accept the certificate warning (we make our own certificate).
+5. Accept the certificate warning (we make our own certificate) and allow the camera and the
+   microphone. The login/settings app is on the same server at `https://<laptop-ip>:8443/app/`,
+   which is also the only way its "Pregunta a l'Enruc" works: a browser gives no microphone
+   without https.
 6. **Qui juga?**: tap a name. The phone remembers it (*No ets …? Canvia* on Home changes it).
    The first time, Enruc explains the game in five cards: **Som-hi!** goes on, **Salta** skips it.
 7. **Home** shows Enruc, his level and what he wants. Tap him to hear him. Two ways to play:
@@ -125,7 +128,8 @@ always the manual fit.
 | `&splash=0` | skip the cover (title page) and open straight on Home |
 | `&adults=1` | open the grown-ups panel straight away |
 | `&enruc=0` | no Enruc: the plain story narration |
-| `&mic=1` | show the mic (ask Enruc out loud); off for now, `vision/client/ask.js` is missing |
+| `&mic=0` | hide the mic (no asking out loud, no invitation after a story) |
+| `&ask=0` | keep the mic as live captions only, without asking Enruc |
 | `&dev=1` | the cheats below |
 
 Want to look at the screens without a camera? `python3 vision/make_ui_preview.py` writes
@@ -197,7 +201,9 @@ Cheats write to your database, on that user.
 
 ## Changing things
 
-- **Stories:** edit `data/cultura/stories/**.txt`. **Enruc's lines:** `api/enruc_lines.txt`, then
+- **Stories:** edit `data/cultura/stories/**.txt` (one file per story: title, text, Enruc's `?`
+  question with the right answer first, `# Font:` link), then
+  `cd api && ../.venv/bin/python ingest_stories.py --warm all`. **Enruc's lines:** `api/enruc_lines.txt`, then
   restart the API. Details in `PROJECT.md` §6.2.
 - **Sharing database changes:** `cd api && ../.venv/bin/python export_db.py`, then commit
   `data/mongo/`. It leaves out photos uploaded from phones, children's progress and links to the

@@ -240,11 +240,17 @@ challenges (*"Escolta 2 històries de Ponent"*) are still a later idea.
 
 ## 8. Voice interaction
 
-- **MVP: only the ruc asks.** One question per story, 2–3 picture answers, answered by voice
-  (Whisper) or by tapping a picture. Tapping always works, so a failed transcription never blocks.
-- **Later:** the child can ask the ruc ("Pregunta al ruc"), reusing the `ask` action of
-  `api/assistant.py` (answers limited to our stories). Whisper has not been measured on
-  children's voices yet.
+- **The ruc asks:** one question per story, 2–3 picture answers, answered **by tapping** — a tap
+  always works, so a failed transcription never blocks the game.
+- **And the child asks** (built 2026-12-12): when a story ends the ruc invites a question out
+  loud — *"Tens algun dubte o alguna curiositat?"* — and waits ~7 s with the mic button glowing.
+  A question is transcribed (Whisper) and answered **only from our stories** (`ask` action of
+  `api/assistant.py`); if the child says nothing, the ruc asks his own question as before. If the
+  child does ask, his question waits until their doubt is answered: it is deferred, never
+  dropped. Where there is no microphone (or `&ask=0`) he does not offer it at all.
+- The whole spoken turn measures ≈3–4.5 s from the child's last word, of which they hear the ruc
+  after a few hundred ms because his "deixa'm pensar" line is pre-recorded (`PROJECT.md` §6.1).
+  **Whisper has still not been measured on a child's voice**, only on a synthetic one.
 - The ruc has a single Matxa voice, which is what makes it a character.
 
 ## 9. Art
@@ -370,7 +376,8 @@ child touches). The game design above does not change: this is how it is shown a
    right). Nothing floats over the camera window: no tool buttons, no need badges, no XP
    chip. Everything for grown-ups and for the demo (bases/finger source, debug overlay,
    calibration) lives in the **grown-ups panel** (§15.4), which a child cannot open by accident.
-   The mic is hidden unless the link has `&mic=1` (`vision/client/ask.js` is not committed yet).
+   The mic is on (`&mic=0` hides it): tapping it, or his invitation after a story, lets the
+   child ask out loud.
 4. **Every control is a sticker.** White or coloured card, thick ink outline, hard shadow,
    rounded corners, Fredoka, minimum 56 px tall (the big action is 72 px) — the same look as the
    login page (`web/style.css`), so the two screens feel like one game.
@@ -478,6 +485,6 @@ gegant / del llibre → savi) is the art itself, so growing up is something the 
 ### 15.7 What is kept
 
 Everything that worked before still works and is reachable: align/re-align, bases and finger
-sources with the figurine chips, the multi-figurine warning, the mic with its live captions (behind `&mic=1` for now), the
+sources with the figurine chips, the multi-figurine warning, the mic with its live captions and spoken questions, the
 photo upload (`photoTap`, kept for the travel-mode photo missions; the board itself no longer takes photos), the debug overlay and fps status, the
 calibration page, and `?enruc=0` for the plain narration.

@@ -120,6 +120,7 @@ STORY_NEW = _L["story.new"]
 STORY_RETELL = _L["story.retell"][0]
 STORY_NONE = _L["story.none"][0]
 QUESTION = _L["question"][0]
+QUESTION_TEXT = _L["question.text"][0]     # a question written in the story's TXT
 QUIZ_ASK = {"lloc": _L["question.ask.lloc"][0], "any": _L["question.ask.any"][0]}
 HEARD_NO_QUESTION = _L["heard.no_question"][0]
 PHOTO_PLACE = _L["photo.place"]
@@ -133,6 +134,8 @@ MAX_TRIES = 2
 DONT_KNOW_LINES = _L["answer.dont_know"]
 # Said at once while an answer is being prepared (see thinking()).
 THINKING_LINES = _L["thinking"]
+# Said after a story, to invite a spoken question (see invite()).
+INVITE_LINES = _L["invite"]
 NO_QUIZ = _L["answer.no_question"][0]
 LETTERS = "ABC"
 
@@ -292,6 +295,15 @@ def evolution_state(evo: dict) -> dict:
             "next_xp": PHASE_XP[ph + 1] if ph + 1 < len(PHASE_XP) else None}
 
 
+def invite(key: str) -> str:
+    """
+    One line inviting the kid to ask whatever they want, said when a story has just ended. The
+    page only says it when asking out loud is possible (the mic exists and `&ask=0` is not set):
+    he must not offer something the screen cannot do. `key` picks the variant deterministically.
+    """
+    return pick_line(INVITE_LINES, key)
+
+
 def thinking(key: str) -> str:
     """
     One short line to say the moment the child stops talking, while Whisper, ALIA and Matxa do
@@ -343,8 +355,9 @@ class Quiz:
     key: str                 # stable id "story_id:kind:answer" (to avoid repeating solved ones)
     story_id: str
     story_title: str
-    kind: str                # "lloc" | "any"
-    sentence: str            # the story sentence with the answer as "___" (shown on screen)
+    kind: str                # "text" (written in the story's TXT) | "lloc" | "any"
+    sentence: str            # the story sentence with the answer as "___", or the question itself
+                             # for "text" (shown on screen either way)
     spoken: str              # the same sentence with the answer as "un lloc" / "un cert any"
     options: list[str]       # 3 options, shuffled
     answer: int              # index of the right option
@@ -386,9 +399,11 @@ def _lower_first(s: str) -> str:
 
 def build_quizzes(story: dict, place_pool: list[str]) -> list[Quiz]:
     """
-    All quizzes for one story, built ONLY from sentences of its (reviewed) text.
+    All quizzes for one story. If its TXT brings its own questions, exactly those. Otherwise
+    (archive stories) they are built ONLY from sentences of its reviewed text, as follows.
 
-    story: {"_id"/"id", "title", "content", "facts": [{lloc, any, ...}]} as stored in Mongo.
+    story: {"_id"/"id", "title", "content", "questions": [{ask, options (right one first)}],
+            "facts": [{lloc, any, ...}]} as stored in Mongo.
     place_pool: place names to draw wrong options from (all facts' llocs, all stories).
 
     A fact gives a "lloc" quiz if its place appears, whole-word, in a story sentence (the review
@@ -405,12 +420,18 @@ def build_quizzes(story: dict, place_pool: list[str]) -> list[Quiz]:
 
     def add(kind: str, answer: str, sentence: str, blank: str, spoken: str, wrong: list[str]) -> None:
         """Shuffle the options and keep the quiz (first one wins per key)."""
-        key = f"{sid}:{kind}:{norm(answer)}"
+        # Two written questions may share an answer, so those are told apart by the question.
+        key = f"{sid}:{kind}:{norm(sentence if kind == 'text' else answer)}"
         if key in quizzes:
             return
         opts = [answer] + wrong
         rng.shuffle(opts)
         quizzes[key] = Quiz(key, sid, title, kind, blank, spoken, opts, opts.index(answer))
+
+    for w in story.get("questions") or []:
+        add("text", w["options"][0], w["ask"], w["ask"], w["ask"], list(w["options"][1:]))
+    if quizzes:
+        return list(quizzes.values())     # in the order they were written
 
     for fact in story.get("facts") or []:
         lloc = fix_place(fact.get("lloc") or "")
@@ -448,8 +469,10 @@ def build_quizzes(story: dict, place_pool: list[str]) -> list[Quiz]:
 
 
 def question_speech(q: Quiz) -> str:
-    """The question as Enruc says it right after the story: blanked sentence + the 3 options."""
+    """The question as Enruc says it right after the story: question or blanked sentence + 3 options."""
     opts = ". ".join(f"{LETTERS[i]}, {o}" for i, o in enumerate(q.options))
+    if q.kind == "text":
+        return QUESTION_TEXT.format(question=q.spoken, opts=opts)
     return QUESTION.format(sentence=_lower_first(q.spoken.rstrip(".")), ask=QUIZ_ASK[q.kind], opts=opts)
 
 

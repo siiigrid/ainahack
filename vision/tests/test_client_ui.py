@@ -258,8 +258,12 @@ def test_question_waits_for_ready():
     assert "Estàs preparat per a la pregunta?" in HTML
     place = _fn("enrucPlace")
     ready = place.index("await taleReady(seq)")
-    assert ready < place.index("enrucQuizButtons(h.quiz)"), "no question before the child is ready"
-    assert 'taleStage = "ready"' in place and 'taleStage = "quiz"' in place
+    # The quiz itself moved into enrucAskQuiz, so that the child's own question can be answered
+    # first and his asked afterwards; the order it is called in is what matters here.
+    assert ready < place.index("enrucAskQuiz(h, seq)"), "no question before the child is ready"
+    quiz = _fn("enrucAskQuiz")
+    assert "enrucQuizButtons(h.quiz)" in quiz
+    assert 'taleStage = "ready"' in place and 'taleStage = "quiz"' in quiz
 
 
 def test_pause_does_not_end_the_story():
@@ -296,9 +300,12 @@ def test_no_floating_tools_on_the_camera():
     assert re.search(r'body\[data-screen="setup"\] #enruc', HTML), "Map setup shows no Enruc"
 
 
-def test_mic_hidden_unless_asked_for():
-    """client/ask.js is not committed: the mic is off unless the link has &mic=1."""
-    assert 'const MIC = QS.get("mic") === "1"' in HTML
+def test_the_mic_can_still_be_turned_off():
+    """
+    It was off unless the link had &mic=1, while client/ask.js was missing. Now it is on, and
+    &mic=0 is the escape hatch: the demo must be able to run with no microphone at all.
+    """
+    assert 'const MIC = QS.get("mic") !== "0"' in HTML
     assert "const ASK = ENRUC && MIC" in HTML
     assert 'if (!MIC) micBtn.style.display = "none"' in HTML
 
@@ -430,3 +437,42 @@ def test_tutorial_ends_on_conquest_and_growing():
     cards = re.search(r"const TUT = \[(.*?)\n\];", HTML, re.S).group(1)
     texts = re.findall(r'text:\s*"([^"]+)"', cards)
     assert len(texts) == 7 and texts[5].startswith("Per acabar de conquerir") and "creixeré" in texts[6]
+
+
+# --------------------------------------------------------------------------- #
+# After a story he asks for the kid's doubts, while the ready card waits
+# --------------------------------------------------------------------------- #
+def test_he_invites_a_question_on_the_ready_card():
+    """
+    The invitation rides on the "Som-hi!" wait (USERXP.md §8 and §15.2 in one): his line and
+    READY_LINE are said together, so there is no timer that can cut a child off mid-sentence.
+    """
+    place = re.search(r"async function enrucPlace\(vegName, fig\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert "const line = enrucInvite(h) ? h.invite + \" \" + READY_LINE : READY_LINE;" in place
+    assert "const ready = await taleReady(seq);" in place and "enrucInviteEnd();" in place
+    assert place.index("enrucInvite(h)") < place.index("enrucAskQuiz"), "the doubt comes first"
+    assert "INVITE_MS" not in HTML, "the ready card is the wait; no timer of its own"
+
+
+def test_he_only_invites_where_the_kid_can_actually_answer():
+    inv = re.search(r"function enrucInvite\(h\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert 'if (!ASK || !h.invite || micBtn.style.display === "none") return false;' in inv, \
+        "&ask=0, &mic=0, or mic.js failed: he must not offer what the screen cannot do"
+    assert 'micBtn.classList.add("pulse")' in inv, "the mic glows: a non-reader sees what to press"
+    assert "h.invite" in inv, "the line comes from the server (api/enruc_lines.txt [invite])"
+
+
+def test_his_own_question_is_deferred_not_dropped():
+    """The kid's doubt is answered first; his quiz follows, asked from the voice loop's idle."""
+    assert "let enrucQuizWaiting = null;" in HTML
+    assert "async function enrucAskQuiz(h, seq)" in HTML
+    state = re.search(r"state: s => \{(.*?)\n    \},", HTML, re.S).group(1)
+    assert "enrucAskQuiz(pending, askSeq)" in state
+    end = re.search(r"function enrucInviteEnd\(\) \{(.*?)\n\}", HTML, re.S).group(1)
+    assert "enrucQuizWaiting = null;" in end and 'classList.remove("pulse")' in end
+
+
+def test_the_mic_is_on_again_now_that_the_loop_is_committed():
+    """It was behind &mic=1 only while client/ask.js was missing; &mic=0 still turns it off."""
+    assert (CLIENT / "ask.js").exists()
+    assert 'const MIC = QS.get("mic") !== "0";' in HTML

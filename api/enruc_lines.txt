@@ -42,6 +42,8 @@ Mmm, encara no sé cap història {stories} {de_veg}. Prova amb una altra figura!
 
 [question]   # one line
 Ara una pregunta! Et vaig dir que {sentence}. {ask} {opts}?
+[question.text]   # one line; questions written in the story files ("?" lines)
+Ara una pregunta! {question} {opts}?
 [question.ask.lloc]   # one line
 A quin lloc era?
 [question.ask.any]   # one line
@@ -58,26 +60,35 @@ Ohhh, m'encanta! Una foto feta {a_veg}! Gràcies per ensenyar-me-la!
 Iii-haaa! Quina foto més xula! Gràcies per ensenyar-me-la!
 
 [answer.correct]
-Iii-haaa! Molt bé! Era {ans}!
+Iii-haaa! Molt bé! La resposta és: {ans}!
 Iii-haaa! Ho has encertat: {ans}! Quina memòria!
 
 [answer.wrong]
-Gairebé! Era {ans}. La pròxima segur que l'encertes!
-Uix, per poc! Era {ans}. Ja la saps per a la pròxima!
+Gairebé! La resposta és: {ans}. La pròxima segur que l'encertes!
+Uix, per poc! La resposta és: {ans}. Ja la saps per a la pròxima!
 
 [answer.retry]   # a first wrong tap: the answer is NOT said, the question stays open
 Uix, aquesta no és! Torna-ho a intentar!
 Mmm... no! Pensa-hi una mica i torna-ho a intentar!
 
 [answer.dont_know]
-Cap problema! Era {ans}. Ara ja ho saps!
-No passa res, a mi també se m'obliden les coses. Era {ans}!
+Cap problema! La resposta és: {ans}. Ara ja ho saps!
+No passa res, a mi també se m'obliden les coses. La resposta és: {ans}!
 
 [answer.no_question]   # one line
 Ara no t'he fet cap pregunta. Posa una figura al mapa i t'explico una història!
 
 [evolve]   # one line
 Ui, ui, ui... Què em passa? Estic creixent! Ara sóc un {label}!
+
+# After a story, before his own question: he invites the kid to ask whatever they want out loud
+# (the mic turns their sentence into a question, PROJECT.md 6.1). Short, and never a yes/no he
+# would have to answer himself. Only said when asking out loud is possible at all.
+[invite]
+Tens algun dubte o alguna curiositat? Pregunta-m'ho!
+Vols saber res més d'això? Pregunta-m'ho!
+Si tens cap curiositat, digue-m'ho i t'ho explico!
+Alguna cosa que no hagis entès? Pregunta-m'ho!
 
 # What he says the instant the child stops talking, while the answer is being prepared. These
 # are played from a pre-synthesised cache, so they must stay SHORT (about a second of speech):

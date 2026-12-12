@@ -12,7 +12,7 @@
      PLAY  = modes point / story (2, 4, 7 below): Casa · Som-hi! · Mapa; during a story only
            "Una altra figura"; when the round is over Casa · Una altra figura · Foto.
      Casa goes back to Home and pauses the CV; Juguem! returns to PLAY without re-aligning.
-  The mic (6) is hidden unless the link has &mic=1 (client/ask.js is not committed yet).
+  The mic (6) is on; &mic=0 hides it, &ask=0 leaves it as live captions only.
 
   1. GUIDE:  live camera + red map of Catalonia. Drag (1 finger) and pinch/rotate (2 fingers)
              to fit the guide onto the drawn map, then press Align.
@@ -205,7 +205,7 @@
                          to   { box-shadow: var(--pop), 0 0 0 16px rgba(255,210,63,0); } }
   #bar button.pulse { animation: pulsering 1.3s ease-out infinite; }
 
-  /* ---- Round tool button (the mic, only with &mic=1), top right of the camera window ---- */
+  /* ---- Round tool button (the mic; &mic=0 hides it), top right of the camera window ---- */
   .tool { position: fixed; z-index: 6; width: 54px; height: 54px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
           border: var(--line); background: var(--card); color: var(--ink);
@@ -216,6 +216,7 @@
   #mic.listening, #mic.speaking { background: var(--coral); color: #fff; }
   #mic.listening .ico { animation: want .9s ease-in-out infinite alternate; }
   #mic.held { background: #d9d3c8; }      /* muted while Enruc / a story talks */
+  #mic.pulse { animation: pulsering 1.3s ease-out infinite; }   /* he is waiting for a question */
   body:not([data-screen="play"]) #mic { display: none !important; }   /* the mic is a play-screen tool */
 
   /* ----------------------------------------------------------------------------------------
@@ -710,7 +711,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     #cover-ruc, #cover-tap,
-    #bar button.pulse, #home-needs div.want, #home-play, #tale-go, #enruc.content #enruc-body,
+    #bar button.pulse, #mic.pulse, #home-needs div.want, #home-play, #tale-go, #enruc.content #enruc-body,
     body.ruc-talking #tale-ruc, body.ruc-talking #trips-ruc { animation: none; }
   }
 </style>
@@ -2590,19 +2591,18 @@ async function enrucPlace(vegName, fig) {
     if (h.evolved) await enrucEvolve(h.evolved, seq);                // he grows, then asks
     if (seq !== narrSeq) return;
     if (h.kind === "question") {
-      // "Ready?" first: the question only comes when the child says so (USERXP.md §15.2).
+      // "Ready?" first: the question only comes when the child says so (USERXP.md §15.2). While
+      // he waits for that tap he also invites a doubt out loud (§8): one wait serves both, so
+      // nothing hurries the child and no timer can cut them off mid-sentence.
       taleCtrl.hidden = true;
       taleStage = "ready"; enrucTo("waiting");
-      enrucSay(esc(READY_LINE));
-      enrucSpeak(READY_LINE, seq);              // not awaited: the child may tap straight away
-      if (!(await taleReady(seq)) || seq !== narrSeq) return;
-      taleStage = "quiz"; storyBar();
-      enrucTo("asking");
-      enrucQuizButtons(h.quiz);
-      taleQuestion(h.quiz.sentence);
-      enrucSay("Ara una pregunta!");
-      await enrucSpeak(h.say, seq);
-      if (seq === narrSeq && enrucAct === "asking") enrucLastAct = Date.now();   // time to think starts now
+      const line = enrucInvite(h) ? h.invite + " " + READY_LINE : READY_LINE;
+      enrucSay(esc(line));
+      enrucSpeak(line, seq);                    // not awaited: the child may tap straight away
+      const ready = await taleReady(seq);
+      enrucInviteEnd();
+      if (!ready || seq !== narrSeq) return;    // left the round, or asked him something instead
+      await enrucAskQuiz(h, seq);
     } else {
       enrucSay(esc(h.say));
       await enrucSpeak(h.say, seq);
@@ -2612,6 +2612,42 @@ async function enrucPlace(vegName, fig) {
     console.warn("enruc place", vegName, fig, e);
     if (seq === narrSeq) enrucTo("waiting");   // server unreachable: placing it again retries
   }
+}
+
+/**
+ * Offer the child a question of their own while he waits for "Som-hi!": the `invite` line from
+ * the server ("tens algun dubte o alguna curiositat?", `USERXP.md` §8). Returns whether he may
+ * say it: not where asking out loud cannot work (`&ask=0`, or mic.js failed to load and the page
+ * hid its button), because he must not offer what the screen cannot do.
+ *
+ * It needs no timer of its own — the ready card already waits as long as the child likes. The
+ * mic button glows meanwhile, so a child who has not switched it on sees what to press, and his
+ * own question is kept in `enrucQuizWaiting`: if they do ask, the voice loop answers them first
+ * and asks his question afterwards (see the `state` handler of askSetup).
+ */
+let enrucQuizWaiting = null;       // his question, kept while the child asks theirs first
+function enrucInvite(h) {
+  if (!ASK || !h.invite || micBtn.style.display === "none") return false;
+  enrucQuizWaiting = h;
+  micBtn.classList.add("pulse");
+  return true;
+}
+
+/** The invitation is over (tapped, or the round was left): stop glowing, drop his pending question. */
+function enrucInviteEnd() {
+  micBtn.classList.remove("pulse");
+  enrucQuizWaiting = null;
+}
+
+/** His own question about the story: tapped answers only, so nothing has to interpret a voice. */
+async function enrucAskQuiz(h, seq) {
+  taleStage = "quiz"; storyBar();
+  enrucTo("asking");
+  enrucQuizButtons(h.quiz);
+  taleQuestion(h.quiz.sentence);
+  enrucSay("Ara una pregunta!");
+  await enrucSpeak(h.say, seq);
+  if (seq === narrSeq && enrucAct === "asking") enrucLastAct = Date.now();   // time to think starts now
 }
 
 /**
@@ -3241,10 +3277,10 @@ photoFile.addEventListener("change", async () => {
 // kid logged in: there is nobody to answer for, so it just captions.
 // Loaded lazily: if mic.js fails, the button hides and the map keeps working.
 // ------------------------------------------------------------------------------------------
-// The mic is OFF unless the link says &mic=1 (decided 2026-12-12): client/ask.js is not in the
-// repository yet, and a button that half-works is worse on demo day than no button. The code
-// stays as it was, so &mic=1 brings it all back once ask.js is committed.
-const MIC = QS.get("mic") === "1";
+// The mic was OFF unless the link said &mic=1, because client/ask.js was not in the repository
+// and a button that half-works is worse on demo day than no button. ask.js is committed now, so
+// it is ON again; &mic=0 is the escape hatch if the microphone misbehaves at the demo.
+const MIC = QS.get("mic") !== "0";
 const ASK = ENRUC && MIC && QS.get("ask") !== "0";
 // The loop itself lives in client/ask.js, shared with the web app (web/voice.js): filler line,
 // one Whisper call, mute while he answers, release it on every way out. Everything that is this
@@ -3268,7 +3304,13 @@ async function askSetup() {
       if (s === "thinking") enrucTo("thinking");
       else if (s === "answering") enrucTo("telling");
       else if (s === "error") hintAdult("No he pogut preguntar-ho.");
-      else if (s === "idle" && askSeq === narrSeq) enrucTo("waiting");
+      else if (s === "idle" && askSeq === narrSeq) {
+        const pending = enrucQuizWaiting;      // his own question, deferred for the child's
+        enrucQuizWaiting = null;
+        micBtn.classList.remove("pulse");
+        if (pending) enrucAskQuiz(pending, askSeq);
+        else enrucTo("waiting");
+      }
     },
     mute: on => { if (mic) mic.hold(on); },
     play: blob => playBlob(blob, askSeq),

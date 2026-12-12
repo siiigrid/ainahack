@@ -1,0 +1,12 @@
+Una abella despistada
+
+Els Bordegassos de Vilanova són castellers.
+Porten la camisa groga amb els botons negres.
+Un dia, una abella va seguir un casteller durant tot l'assaig.
+Es devia pensar que eren cosins.
+Ell no gosava moure ni un dit.
+El castell els va sortir perfecte.
+
+? De quin color són els botons dels Bordegassos? | negres | roses | verds
+
+# Font: https://ca.wikipedia.org/wiki/Bordegassos_de_Vilanova
