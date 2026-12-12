@@ -50,6 +50,7 @@ RUNS_DIR = HERE / "runs"
 USE_MAP_MASK = False
 ASSETS = HERE / "assets"
 CLIENT = HERE / "client"
+WEB = HERE.parent / "web"        # the login/home app (web/), served here so it is HTTPS too
 CERTS = HERE / "certs"
 CALIB_DIR = HERE / "data" / "calib"
 
@@ -159,6 +160,27 @@ def index():
 def test_page():
     """Figurine detection test page (client/test.html): Align + tracking + bases only, no app modes."""
     return FileResponse(CLIENT / "test.html", headers={"Cache-Control": "no-store"})
+
+
+# The web app (web/) is also served from here, and not only from its own `python3 -m http.server`:
+# a browser gives getUserMedia (the mic) only to a secure context, and this server is the one with
+# HTTPS. Served here it is same-origin with /api/* and with /client/*, so Enruc's voice loop
+# (client/ask.js) and the data API need no CORS and no second certificate. Read-only, like /client.
+@app.get("/app")
+def web_app_index():
+    """The login / home app at /app (its own port still works, without the mic)."""
+    return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/app/{name}")
+def web_app_file(name: str):
+    """Files of web/ (js, css, png). Only files directly in web/, never a path out of it."""
+    path = (WEB / name).resolve()
+    if path.parent != WEB.resolve() or not path.is_file() or path.suffix not in (".js", ".css", ".png", ".html", ".svg"):
+        raise HTTPException(404)
+    types = {".js": "text/javascript", ".css": "text/css", ".png": "image/png",
+             ".html": "text/html", ".svg": "image/svg+xml"}
+    return FileResponse(path, media_type=types[path.suffix], headers={"Cache-Control": "no-store"})
 
 
 @app.get("/assets/{name}")

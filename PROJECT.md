@@ -192,12 +192,15 @@ The local router is also scored by `api/eval_assistant.py` on the team's labelle
 the 38 dev utterances and 6 of the 14 held-out ones, **none wrong**, and deferred the rest to
 CatDecide. `api/tests/test_assistant.py` keeps that property (offline) as a test.
 
-**Whole spoken turn, measured** (`voice/runs/20261212-0322_e2e`, Matxa speaking the questions as
-a stand-in for a child, 20 turns through the browser's own WAV path): p50 **3.0–3.7 s** over two
-runs from the end of the sentence to the answer's audio, p95 4.6–5.5 s. Stage p50: gate 0.2 ms,
-Whisper 0.7–0.8 s, routing 0.1 ms, retrieval 0.3 ms, ALIA 1.1–1.4 s, Matxa 1.2–1.3 s. The
-decision making is out of the budget; what is left is generation and speech, and the spread
-between the two runs is the BSC server's own weather.
+**Whole spoken turn, measured** (`voice/runs/*_e2e`, Matxa speaking the questions as a stand-in
+for a child, 20 turns through the browser's own WAV path, three runs on 2026-12-12): from the WAV
+leaving the phone to the answer's audio, p50 **2.3–3.7 s**, p95 3.6–5.5 s. Stage p50 of the
+fastest run: gate 0.3 ms, Whisper 0.4 s, routing 0.1 ms, retrieval 0.3 ms, ALIA 1.1 s,
+Matxa 0.8 s. Add the browser's own 0.7 s of silence before a sentence counts as finished
+(`vision/client/mic.js` `VAD.END_MS`), so from the child's last word it is **≈3–4.5 s** — of
+which they hear Enruc from about a second in, because his filler line is on disk (ready in 6 ms).
+The decision making is out of the budget; what is left is generation and speech, and the spread
+between runs is the BSC server's own weather.
 
 **Enruc fills the wait (done).** The moment the child stops talking he says a short line from
 `api/enruc_lines.txt` `[thinking]` ("Mmm... deixa'm pensar!", 5 variants, 1.4-2.7 s each) while
@@ -263,9 +266,22 @@ used: he leans in while the child speaks — only from `waiting`, so a story is 
 [thinking] line the moment they stop, and the answer waits for that line to end. **The mic is
 muted while he answers** (the one exception to "the mic keeps listening"): otherwise his own
 filler and answer would be heard as the next question. `action: add_image` ends with the ribbon
-pointing at the photo button. Checked by `vision/tests/test_mic.py` (the hook, in V8) and
-`vision/tests/test_client_ui.py` (the wiring, statically); **not yet tried on a phone**: a real
-mic, a child's voice and whether the muting is enough against the phone's own speaker are open.
+pointing at the photo button. **The same loop runs in the web app** (`web/voice.js`, done 2026-12-12): the home screen has a
+"Pregunta a l'Enruc" button, his bubble and what the child said. The loop is not copied — it
+lives in `vision/client/ask.js` and both pages pass it callbacks (their own art, activities, the
+vegueria under the finger), because the parts that are easy to get wrong are the same on both:
+mute the mic while he answers, transcribe a sentence once, never talk over himself, always
+release the mute. For that the web app is **served by the vision server at `/app`**
+(`https://<pc>:8443/app/`): a browser gives the microphone only to a secure context, and there
+`/api/*` is same-origin. Its own `python3 -m http.server 8081` still works for everything else —
+the voice button hides and says why. Sound off in Configuració: he writes instead of speaking.
+
+Checked by `vision/tests/test_ask_js.py` (the whole turn in V8: filler first and at most twice,
+one Whisper call, mute released on every path, a turn the child left is dropped),
+`vision/tests/test_mic.py` (the hook), `vision/tests/test_client_ui.py` and
+`vision/tests/test_web_ui.py` (both pages' wiring, and `/app`). **Not yet tried on a phone**: a
+real mic, a child's voice and whether the muting is enough against the phone's own speaker are
+open.
 
 **Live mic captions (phone page).** The caption layer under the ask loop (`vision/client/mic.js`)
 shows what the child says, live. Browser-side energy VAD (20 ms frames,

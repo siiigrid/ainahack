@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enruca't · voice bench</title>
+<!--
+  Bench page for the voice loop (voice/bench.py). NOT the kid's screen: it is a measuring
+  instrument, so everything is visible on purpose — per-stage milliseconds, the transcript, the
+  action CatDecide chose and the running p50/p95.
+
+  Speech is segmented by the phone's real VAD (vision/client/mic.js, served at /mic.js), so the
+  numbers here transfer to the app. Two ways to talk:
+    Mans lliures  - the VAD decides when a sentence ended (what the app does)
+    Prem i parla  - hold the button, release = end of the sentence (no VAD delay, a floor on latency)
+  The clock the child feels starts at the end of the sentence, so that is t0 for every client
+  measurement below.
+-->
+<style>
+  :root { --ink:#1a1a1a; --line:#d8d2c4; --bg:#fdf8ef; --accent:#2f6fb3; --warn:#b3452f; }
+  body { margin:0; padding:18px; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  h1 { font-size:19px; margin:0 0 4px; }
+  .sub { color:#6b6459; font-size:13px; margin-bottom:14px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  button { font:inherit; padding:10px 16px; border:2px solid var(--ink); border-radius:10px;
+           background:#fff; cursor:pointer; }
+  #talk { font-size:18px; padding:18px 28px; background:#ffd84d; }
+  #talk.on { background:#8ed081; }
+  #talk.speaking { background:#2f6fb3; color:#fff; }
+  #talk:disabled { opacity:.5; cursor:default; }
+  .meter { width:160px; height:10px; background:#eee; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .meter i { display:block; height:100%; width:0; background:var(--accent); }
+  label { font-size:13px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .you { font-size:17px; font-weight:600; }
+  .enruc { font-size:17px; color:#14532d; }
+  table { border-collapse:collapse; font-size:13px; width:100%; max-width:720px; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 8px; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  .bad { color:var(--warn); }
+  pre { font-size:12px; white-space:pre-wrap; color:#6b6459; margin:6px 0 0; }
+</style>
+</head>
+<body>
+<h1>Voice bench · parla → text → resposta</h1>
+<div class="sub">Mesura cada etapa d'un torn. Els temps de client comencen quan acaba la frase.</div>
+
+<div class="row">
+  <button id="talk">🎤 Comença</button>
+  <div class="meter"><i id="lvl"></i></div>
+  <span id="state" class="sub"></span>
+</div>
+
+<div class="row">
+  <label><input type="radio" name="mode" value="vad" checked> Mans lliures (VAD)</label>
+  <label><input type="radio" name="mode" value="ptt"> Prem i parla</label>
+  <label><input type="checkbox" id="decide" checked> CatDecide (routing)</label>
+  <label><input type="checkbox" id="tts" checked> Matxa (veu)</label>
+  <label>Vegueria <select id="veg"><option value="">(la decideix el model)</option></select></label>
+</div>
+
+<div class="row">
+  <input id="text" placeholder="…o escriu la frase i prova el camí sense micròfon" style="flex:1; min-width:260px; padding:9px; border:2px solid var(--ink); border-radius:10px; font:inherit">
+  <button id="send">Envia text</button>
+</div>
+
+<div class="card">
+  <div class="you" id="said">—</div>
+  <div class="enruc" id="msg"></div>
+  <pre id="meta"></pre>
+</div>
+
+<div class="card">
+  <table id="turns"><thead><tr><th>#</th><th>gate</th><th>stt</th><th>decide</th><th>retrieve</th>
+    <th>llm</th><th>tts</th><th>servidor</th><th>→ farcit</th><th>→ text</th><th>→ veu</th><th>acció</th></tr></thead>
+    <tbody></tbody></table>
+</div>
+
+<div class="card">
+  <b>p50 / p95</b> <span class="sub">(del servidor, per etapa)</span>
+  <pre id="sum">cap torn encara</pre>
+</div>
+
+<script type="module">
+import { Resampler, Segmenter, encodeWav, frameDb, SR } from "./mic.js";
+
+const $ = id => document.getElementById(id);
+const STAGES = ["gate", "stt", "decide", "retrieve", "llm", "tts"];
+let ac, stream, src, proc, res, seg, running = false;
+let ptt = false, pttBuf = [];          // push-to-talk: resampled samples while held
+let audioEl = null;
+// Enruc's filler lines, preloaded (text + an Audio ready to play). The models need ~3 s for a
+// spoken turn; he says one of these at once so the child never faces silence. Nothing is
+// synthesised at that moment: the audio is already in memory.
+let fillers = [], fillerEl = null;
+
+/** Options the page sends with every turn. */
+const opts = () => ({ decide: $("decide").checked ? "1" : "0",
+                      tts: $("tts").checked ? "1" : "0", vegueria: $("veg").value });
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+
+/** Mic level meter: -60..0 dBFS -> 0..100 %. */
+function level(db) { $("lvl").style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + "%"; }
+
+function state(s) { $("state").textContent = s; }
+
+async function start() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  await ac.resume();
+  src = ac.createMediaStreamSource(stream);
+  proc = ac.createScriptProcessor(4096, 1, 1);          // same as the app (mic.js)
+  const mute = ac.createGain(); mute.gain.value = 0;
+  res = new Resampler(ac.sampleRate);
+  seg = new Segmenter(s => onSegment(s));
+  proc.onaudioprocess = e => {
+    const x = e.inputBuffer.getChannelData(0);
+    level(frameDb(x));
+    const y = res.push(x);                              // 16 kHz, what Whisper will get
+    if (mode() === "ptt") { if (ptt) pttBuf.push(y); return; }
+    seg.push(y);
+    $("talk").className = seg.speaking ? "on speaking" : "on";
+    state(seg.speaking ? "parlant…" : "escoltant");
+  };
+  src.connect(proc); proc.connect(mute); mute.connect(ac.destination);
+  running = true;
+  $("talk").className = "on";
+  $("talk").textContent = mode() === "ptt" ? "🎤 Prem i parla" : "🎤 Escoltant (clic per aturar)";
+  state("escoltant");
+}
+
+function stop() {
+  running = false;
+  if (proc) { proc.onaudioprocess = null; proc.disconnect(); }
+  if (src) src.disconnect();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (ac) ac.close().catch(() => {});
+  $("talk").className = ""; $("talk").textContent = "🎤 Comença"; state(""); level(-100);
+}
+
+/** A finished VAD segment (finals only: interims would double the Whisper cost). */
+function onSegment({ audio, final, dropped }) {
+  if (dropped) { state("no era veu"); return; }
+  if (!final) return;
+  send(encodeWav(audio), performance.now());            // t0 = the VAD said the sentence ended
+}
+
+/** Concatenate the push-to-talk chunks and send on release. */
+function sendPtt() {
+  let n = 0; for (const p of pttBuf) n += p.length;
+  const all = new Float32Array(n); let o = 0;
+  for (const p of pttBuf) { all.set(p, o); o += p.length; }
+  pttBuf = [];
+  if (n < SR * 0.3) { state("massa curt"); return; }
+  send(encodeWav(all), performance.now());              // t0 = the moment the button was released
+}
+
+/**
+ * Enruc starts talking at once and keeps the silence filled until the answer arrives: a second
+ * line follows if the first ends first (the lines run 1.4-2.7 s, a slow turn 5 s). At most two,
+ * so he fills a wait instead of babbling. `st.heardMs` is when the child first heard him, which
+ * is the latency that matters; set `st.done` when the answer is in.
+ */
+function startFilling(t0) {
+  const st = { done: false, heardMs: null, played: 0 };
+  const next = () => {
+    if (st.done || st.played >= 2 || !fillers.length) return;
+    const f = fillers[Math.floor(Math.random() * fillers.length)];
+    $("msg").textContent = f.text;                    // he says it and it is on screen
+    if (!f.audio) return;
+    st.played++;
+    const el = f.audio.cloneNode();                   // cloned: turns never share an element
+    fillerEl = el;
+    el.addEventListener("playing", () => { if (st.heardMs == null) st.heardMs = performance.now() - t0; }, { once: true });
+    el.addEventListener("ended", () => { if (!st.done) next(); }, { once: true });
+    el.play().catch(() => {});                        // no autoplay permission yet: stay silent
+  };
+  next();
+  return st;
+}
+
+/** One turn: WAV -> /turn -> text on screen -> answer audio, measuring the client side too. */
+async function send(wav, t0) {
+  state("enviant…");
+  const filler = startFilling(t0);
+  const fd = new FormData();
+  fd.append("audio", new Blob([wav], { type: "audio/wav" }), "segment.wav");
+  const o = opts();
+  for (const k in o) fd.append(k, o[k]);
+  let j;
+  try {
+    const r = await fetch("/turn", { method: "POST", body: fd });
+    j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.status);
+  } catch (e) { filler.done = true; state("error: " + e.message); return; }
+  filler.done = true;                                 // he stops after the line he is on
+  const upload = performance.now() - t0;
+  show(j, t0, upload, filler.heardMs);
+}
+
+/** Same turn from typed text (no mic): isolates the text stages from Whisper. */
+async function sendText() {
+  const text = $("text").value.trim();
+  if (!text) return;
+  const t0 = performance.now();
+  const o = opts();
+  const r = await fetch("/turn/text", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, decide: o.decide === "1", tts: o.tts === "1",
+                           vegueria: o.vegueria || null }) });
+  const j = await r.json();
+  show(j, t0, performance.now() - t0, null);           // typed text: no filler, it is not a turn
+}
+
+/** Render one turn, play its audio, then report the client clock back to the bench. */
+function show(j, t0, upload, fillerMs = null) {
+  $("said").textContent = j.transcript || "(" + (j.rejected || "res") + ")";
+  $("msg").textContent = j.message || "";
+  $("meta").textContent = [
+    j.rejected ? "REFUSAT: " + j.rejected : "",
+    j.wav_ms ? `segment ${Math.round(j.wav_ms)} ms (veu ${Math.round(j.voiced_ms)} ms)` : "",
+    j.hits && j.hits.length ? "hits: " + j.hits.join(", ") : "",
+    j.decision ? `intent ${j.decision.intent.choice} ${j.decision.intent.confidence} (${j.decision.source})` : "",
+    j.degraded && j.degraded.length ? "DEGRADAT: " + j.degraded.join(" | ") : "",
+    j.has_key ? "" : "sense AINA_API_KEY: mode mock",
+  ].filter(Boolean).join("\n");
+
+  const toText = performance.now() - t0;
+  const tr = document.createElement("tr");
+  const cells = [j.turn_id, ...STAGES.map(s => j.stages_ms[s] != null ? Math.round(j.stages_ms[s]) : "·"),
+                 Math.round(j.total_ms), fillerMs == null ? "·" : Math.round(fillerMs),
+                 Math.round(toText), "…", j.rejected ? "—" : j.action];
+  for (const c of cells) { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }
+  if (j.rejected) tr.className = "bad";
+  $("turns").tBodies[0].prepend(tr);
+
+  const timing = { turn_id: j.turn_id, upload_ms: Math.round(upload), to_text_ms: Math.round(toText) };
+  if (fillerMs != null) timing.to_filler_ms = Math.round(fillerMs);
+  const report = () => {
+    fetch("/timing", { method: "POST", headers: { "Content-Type": "application/json" },
+                       body: JSON.stringify(timing) }).then(refresh);
+  };
+  if (j.audio_b64) {
+    if (audioEl) audioEl.pause();
+    audioEl = new Audio("data:audio/wav;base64," + j.audio_b64);
+    audioEl.addEventListener("playing", () => {
+      timing.to_audio_ms = Math.round(performance.now() - t0);
+      tr.cells[tr.cells.length - 2].textContent = timing.to_audio_ms;
+      report();
+    }, { once: true });
+    // Don't talk over himself: if the filler is still playing, the answer waits for its end.
+    const go = () => audioEl.play().catch(() => report());  // autoplay blocked: still log the rest
+    if (fillerEl && !fillerEl.ended && !fillerEl.paused) {
+      fillerEl.addEventListener("ended", go, { once: true });
+      setTimeout(() => { if (audioEl.paused) go(); }, 2500);   // safety: never leave it silent
+    } else go();
+    state("responent");
+  } else { report(); state("llest"); }
+}
+
+/** Running p50/p95 from the bench's own summary (the file it writes). */
+async function refresh() {
+  const s = await (await fetch("/summary")).json();
+  const lines = [`torns ${s.turns} (resposts ${s.answered})`];
+  for (const k of STAGES) if (s.stages_ms[k])
+    lines.push(`${k.padEnd(9)} n=${String(s.stages_ms[k].n).padStart(3)}  p50 ${String(s.stages_ms[k].p50).padStart(7)} ms   p95 ${String(s.stages_ms[k].p95).padStart(7)} ms`);
+  if (s.server_total_ms.p50 != null)
+    lines.push(`${"SERVIDOR".padEnd(9)}        p50 ${String(s.server_total_ms.p50).padStart(7)} ms   p95 ${String(s.server_total_ms.p95).padStart(7)} ms`);
+  for (const k in s.client_ms)
+    lines.push(`${k.padEnd(12)} p50 ${String(s.client_ms[k].p50).padStart(7)} ms   p95 ${String(s.client_ms[k].p95).padStart(7)} ms`);
+  if (Object.keys(s.rejected).length) lines.push("refusats: " + JSON.stringify(s.rejected));
+  lines.push("run: " + s.run);
+  $("sum").textContent = lines.join("\n");
+}
+
+// -- buttons --------------------------------------------------------------- //
+$("talk").addEventListener("click", async () => {
+  if (mode() === "ptt") { if (!running) await start(); return; }
+  running ? stop() : await start();
+});
+// Push-to-talk: hold the button (mouse or finger).
+for (const [down, up] of [["pointerdown", "pointerup"]]) {
+  $("talk").addEventListener(down, async () => {
+    if (mode() !== "ptt") return;
+    if (!running) await start();
+    ptt = true; pttBuf = []; $("talk").className = "on speaking"; state("parlant…");
+  });
+  $("talk").addEventListener(up, () => {
+    if (mode() !== "ptt" || !ptt) return;
+    ptt = false; $("talk").className = "on"; sendPtt();
+  });
+}
+$("send").addEventListener("click", sendText);
+$("text").addEventListener("keydown", e => { if (e.key === "Enter") sendText(); });
+
+// Vegueria options come from the bench's own content.
+fetch("/summary").then(r => r.json()).then(() => {});
+// Preload the filler lines and their audio now, so the first turn pays nothing for them.
+fetch("/fillers").then(r => r.json()).then(list => {
+  fillers = list.map(f => ({ text: f.text,
+                             audio: f.audio_b64 ? new Audio("data:audio/wav;base64," + f.audio_b64) : null }));
+  const withAudio = fillers.filter(f => f.audio).length;
+  state(`${withAudio}/${fillers.length} frases de l'Enruc a punt`);
+}).catch(e => console.warn("fillers", e));
+
+fetch("/vegueries").then(r => r.json()).then(v => {
+  for (const name of v) { const o = document.createElement("option"); o.value = o.textContent = name; $("veg").appendChild(o); }
+}).catch(() => {});
+refresh();
+</script>
+</body>
+</html>

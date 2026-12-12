@@ -97,6 +97,10 @@
 
 </main>
 <script src="app.js"></script>
+<!-- "Pregunta a l'Enruc" on the home screen. A module: it loads the voice loop shared with the
+     map page (/client/ask.js, /client/mic.js), which exists only when this app is served by the
+     vision server over https. Without it the button hides and says so; nothing else changes. -->
+<script type="module" src="voice.js"></script>
 <script src="dev.js"></script> <!-- DEV MODE -->
 </body>
 </html>

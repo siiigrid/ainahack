@@ -94,6 +94,8 @@ Check it on the laptop: <http://localhost:8000/health> must say `"status":"ok"`.
    `https://<laptop-ip>:8443/?user=Laia%20Vilaseca`
 
 5. Accept the certificate warning (we make our own certificate) and allow the camera.
+   The login/settings app is on the same server at `https://<laptop-ip>:8443/app/`, which is also
+   the only way its "Pregunta a l'Enruc" works: a browser gives the microphone only over https.
 6. The first time, Enruc explains the game in five cards: **Som-hi!** goes on, **Salta** skips it.
 7. Then just follow the screen. There is one instruction at the top and the button that answers it
    glows: fit the red outline on the map and tap **Encaixa!**, put a figurine on the map and tap

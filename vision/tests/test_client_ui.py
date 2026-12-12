@@ -129,8 +129,13 @@ def test_the_mic_asks_through_the_shared_module():
     """The page wires mic.js to client/ask.js; the loop itself is not reimplemented here."""
     assert "onAsk: ASK && meId ? askEnruc : null" in HTML
     assert 'import("/client/ask.js")' in HTML and "mod.createAsk({" in HTML
-    # The request itself belongs to ask.js (the header comment may still name the endpoint).
-    assert 'fd.append("audio"' not in HTML and "FormData()" not in HTML
+    # The request itself belongs to ask.js: no code here names the endpoint (the header comment
+    # that explains the flow may, so the comments are stripped before looking).
+    code = HTML
+    for pat in (r"<!--.*?-->", r"/\*.*?\*/"):      # the page's doc block and CSS comments
+        code = re.sub(pat, "", code, flags=re.S)
+    code = re.sub(r"//.*", "", code)
+    assert "/assistant/listen" not in code
     page_cbs = re.search(r"asker = mod\.createAsk\(\{(.*?)\n  \}\);", HTML, re.S).group(1)
     assert "user: () => meId" in page_cbs
     assert "confirmed.hit.veg" in page_cbs, "the answer stays in the vegueria he points at"

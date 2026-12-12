@@ -117,6 +117,18 @@ input[type="text"]:focus { outline: 4px solid var(--ink); outline-offset: 3px; }
 }
 .choice[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: #1b1b1b; }
 
+/* ---- "Pregunta a l'Enruc" (voice.js): his button, his line, what the kid said ---- */
+.voice { display: flex; flex-direction: column; gap: .7rem; }
+.voice .btn.on { background: var(--accent); }        /* while the kid is speaking */
+.voice .bubble {
+  margin: 0; padding: .8rem 1rem; font-size: 1.15rem; line-height: 1.35;
+  background: var(--panel); border: var(--line);
+}
+.voice .said { margin: 0; opacity: .7; font-style: italic; }
+.voice .said .interim { opacity: .55; }              /* mic.js writes interim captions here */
+.voice .msg { margin: 0; font-size: .95rem; opacity: .75; }
+.voice [hidden] { display: none; }
+
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
