@@ -13,6 +13,8 @@ logged too, and make the run fail.
     .venv/bin/python vision/ui_smoke.py                       # child "Mireia Sala Costa"
     .venv/bin/python vision/ui_smoke.py --user "Pau Casals Vidal" --fig casteller
     .venv/bin/python vision/ui_smoke.py --user "Roger Valls Teixidor" --trips   # + a travel mission
+    .venv/bin/python vision/ui_smoke.py --video map.mjpeg   # real map frames: auto-align, no Encaixa!
+(map.mjpeg = concatenated JPEGs of a logged session, e.g. runs/<ts>_track/frames/*.jpg.)
 
 It WRITES to the database like a real child would (stories heard, an answer, XP): use a test
 child, not the one of the demo. Output: vision/runs/<YYYYMMDD-HHMM>_ui_smoke/.
@@ -176,8 +178,11 @@ async def run(args, out: Path, log):
         pump = asyncio.create_task(p.pump())
         await p.call("Runtime.enable")
         await p.call("Page.enable")
-        q = urllib.parse.urlencode({"tut": "0", "splash": "0", "user": args.user})
-        await p.call("Page.navigate", url=f"https://localhost:8443/?{q}")
+        # Without --video the fake camera shows Chrome's test pattern (no map): manual Align.
+        q = {"tut": "0", "splash": "0", "user": args.user}
+        if not args.video:
+            q["autoalign"] = "0"
+        await p.call("Page.navigate", url=f"{args.base}/?{urllib.parse.urlencode(q)}")
         ok = True
 
         async def step(name, cond, timeout=20.0):
@@ -200,8 +205,14 @@ async def run(args, out: Path, log):
         await click("#home-play")
         if not await step("02_setup", "document.body.dataset.screen === 'setup'"):
             return False
-        await click("#bar button.ok")                       # Encaixa!
-        await step("03_play", "document.body.dataset.screen === 'play'")
+        if args.video:
+            # Real map frames as the camera: auto-align must lock on its own, no tap.
+            await step("03_play", "document.body.dataset.screen === 'play'", timeout=15)
+            state = await p.js("document.getElementById('banner').textContent")   # module vars aren't global
+            log(f"     auto-align: {state}")
+        else:
+            await click("#bar button.ok")                   # Encaixa!
+            await step("03_play", "document.body.dataset.screen === 'play'")
         # Choose the figurine chip, then tap the middle of the camera window (inside Catalonia)
         # until the pair is stable and Som-hi! lights up.
         await p.js(f"[...document.querySelectorAll('#chips button')].find(b => b.textContent.toLowerCase()"
@@ -262,6 +273,9 @@ def main():
     ap.add_argument("--user", default="Mireia Sala Costa", help="a TEST child (the run writes to the database)")
     ap.add_argument("--fig", default="gegant", choices=["casteller", "gegant", "llibre"])
     ap.add_argument("--trips", action="store_true", help="then play a travel mission on that vegueria")
+    ap.add_argument("--video", help="MJPEG file of the real map as the fake camera: tests auto-align "
+                    "(without it the page runs with ?autoalign=0 and the manual Align is tapped)")
+    ap.add_argument("--base", default="https://localhost:8443", help="phone page URL (server.py)")
     ap.add_argument("--story-timeout", type=float, default=150, help="seconds to wait for the story to end")
     args = ap.parse_args()
     out = HERE / "runs" / (time.strftime("%Y%m%d-%H%M") + "_ui_smoke")
@@ -274,6 +288,7 @@ def main():
     chrome = subprocess.Popen([CHROME, "--headless=new", f"--remote-debugging-port={PORT}", f"--user-data-dir={prof}",
                                f"--window-size={W},{H}", "--ignore-certificate-errors", "--hide-scrollbars",
                                "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+                               *([f"--use-file-for-fake-video-capture={Path(args.video).resolve()}"] if args.video else []),
                                "--autoplay-policy=no-user-gesture-required", "about:blank"],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:

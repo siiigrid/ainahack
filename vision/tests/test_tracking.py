@@ -28,7 +28,7 @@ def keyframe_and_motion(seed: int, shake: float = 50.0):
         (key_gray, cur_gray, H_key2cur) — H maps keyframe px -> current px.
     """
     rng = np.random.default_rng(seed)
-    sheet = S.make_sheet(seed, with_aruco=False, with_dots=False)  # texture only, like a drawn map
+    sheet = S.make_sheet(seed)  # texture only, like a drawn map
     key, _ = S.random_view(sheet, seed, FRAME, max_tilt=0.05)
     src = np.float32([[0, 0], [640, 0], [640, 480], [0, 480]])
     dst = src + rng.uniform(-shake, shake, (4, 2)).astype(np.float32)
@@ -97,9 +97,9 @@ def scene_with_distractor(seed: int, shake: float = 30.0):
         (key_gray, cur_gray, H_key2cur, map_mask) — mask = map part of the keyframe.
     """
     rng = np.random.default_rng(seed)
-    mp = cv2.cvtColor(S.make_sheet(seed, with_aruco=False, with_dots=False), cv2.COLOR_BGR2GRAY)
-    d1 = cv2.cvtColor(S.make_sheet(seed + 50, with_aruco=False, with_dots=False), cv2.COLOR_BGR2GRAY)
-    d2 = cv2.cvtColor(S.make_sheet(seed + 60, with_aruco=False, with_dots=False), cv2.COLOR_BGR2GRAY)
+    mp = cv2.cvtColor(S.make_sheet(seed), cv2.COLOR_BGR2GRAY)
+    d1 = cv2.cvtColor(S.make_sheet(seed + 50), cv2.COLOR_BGR2GRAY)
+    d2 = cv2.cvtColor(S.make_sheet(seed + 60), cv2.COLOR_BGR2GRAY)
     key = np.zeros((480, 640), np.uint8)
     key[:, :400] = cv2.resize(mp, (400, 480))
     key[:, 400:] = cv2.resize(d1, (240, 480))

@@ -1,11 +1,11 @@
 """
-synth.py — seeded synthetic test sheet and camera views, for tests and for the spike self-check.
+synth.py — seeded synthetic images for the tests.
 
-The synthetic sheet mimics the spike test sheet (VISION.md §5.1) at 60 x 40 cm:
-  * drawn texture (lines, circles, words) in dark inks,
-  * 4 ArUco map markers (IDs 10-13) of 4 cm near the corners,
-  * 5 colour dots of 2 cm: 4 of the main colour (blue) + 1 odd colour (green),
-  * optionally one coloured base disc (a figurine base) at a known map point.
+  * make_sheet: a 60 x 40 cm sheet of drawn texture (lines, circles, words in dark inks), for
+    the keyframe-tracking and feature-matching tests;
+  * make_satellite_map / draw_disc / view_of_map: a painted map in the real map frame with
+    coloured figurine bases, for the base-detection tests;
+  * random_view: any of them seen by a handheld camera under a known homography.
 
 Everything that is random takes an explicit seed.
 """
@@ -13,7 +13,6 @@ Everything that is random takes an explicit seed.
 import cv2
 import numpy as np
 
-from pipeline import ARUCO_DICT_ID, ColourRange
 
 SEED = 1234  # default seed for every synthetic generator in this file
 
@@ -21,49 +20,20 @@ SEED = 1234  # default seed for every synthetic generator in this file
 MAP_W, MAP_H = 1500, 1000
 PX_PER_CM = MAP_W / 60.0
 
-#: Dot colours in BGR, and their HSV ranges for detection.
-DOT_MAIN_BGR = (200, 80, 20)      # blue  (OpenCV hue ≈ 110)
-DOT_ODD_BGR = (40, 170, 40)       # green (OpenCV hue ≈ 60)
-DOT_RANGES = {
-    "dot_main": ColourRange("dot_main", 100, 125, s_min=100, v_min=60),
-    "dot_odd": ColourRange("dot_odd", 45, 75, s_min=100, v_min=60),
-}
-
-#: Base disc colours (BGR) and HSV ranges; magenta / cyan / yellow as proposed in VISION.md §3.
-BASE_BGR = {"casteller": (200, 40, 200), "gegant": (210, 200, 30), "llibre": (30, 210, 230)}
-BASE_RANGES = {
-    "casteller": ColourRange("casteller", 140, 165, s_min=100, v_min=60),
-    "gegant": ColourRange("gegant", 80, 98, s_min=100, v_min=60),
-    "llibre": ColourRange("llibre", 22, 38, s_min=100, v_min=60),
-}
-
-#: Dot centres in the map frame: 4 main (near corners, inside the ArUco markers) + 1 odd.
-DOTS_MAP = {
-    "dot_main": [np.array(p, np.float64) for p in [(260, 140), (1240, 140), (1240, 860), (260, 860)]],
-    "dot_odd": [np.array((750, 120), np.float64)],
-}
-DOT_RADIUS_PX = int(1.0 * PX_PER_CM)   # 2 cm diameter
-ARUCO_SIDE_PX = int(4.0 * PX_PER_CM)   # 4 cm
-ARUCO_MARGIN_PX = 40
-BASE_RADIUS_PX = int(2.2 * PX_PER_CM)  # ~4.5 cm diameter
-
-
-def make_sheet(seed: int = SEED, with_aruco=True, with_dots=True, texture=True,
-               base: tuple[str, tuple[float, float]] | None = None) -> np.ndarray:
+def make_sheet(seed: int = SEED, texture=True) -> np.ndarray:
     """
-    Render the synthetic test sheet in the **map** frame.
+    Render the synthetic textured sheet in the **map** frame.
 
     Args:
         seed: RNG seed for the texture.
-        with_aruco, with_dots, texture: which cues to draw.
-        base: optional (figurine_name, (x_map, y_map)) to draw a coloured base disc.
+        texture: False = a flat, texture-free sheet (feature matching must fail on it).
     Returns:
         BGR image of size (MAP_H, MAP_W).
     """
     rng = np.random.default_rng(seed)
     img = np.full((MAP_H, MAP_W, 3), (235, 240, 245), np.uint8)  # off-white paper
     if texture:
-        # Dark, low-saturation "ink" so it never falls in a dot/base colour range.
+        # Dark, low-saturation "ink" so it never falls in a base colour range.
         for _ in range(250):
             p1 = tuple(int(v) for v in rng.integers(0, [MAP_W, MAP_H]))
             p2 = tuple(int(v) for v in (np.array(p1) + rng.integers(-120, 120, 2)))
@@ -77,23 +47,6 @@ def make_sheet(seed: int = SEED, with_aruco=True, with_dots=True, texture=True,
             org = tuple(int(v) for v in rng.integers([0, 20], [MAP_W - 100, MAP_H]))
             cv2.putText(img, str(rng.choice(words)), org, cv2.FONT_HERSHEY_SIMPLEX,
                         float(rng.uniform(0.5, 1.2)), (40, 40, 40), 2)
-    if with_aruco:
-        d = cv2.aruco.getPredefinedDictionary(ARUCO_DICT_ID)
-        s, m = ARUCO_SIDE_PX, ARUCO_MARGIN_PX
-        tl = {10: (m, m), 11: (MAP_W - m - s, m), 12: (MAP_W - m - s, MAP_H - m - s),
-              13: (m, MAP_H - m - s)}
-        for mid, (x, y) in tl.items():
-            q = 15  # white quiet zone
-            img[y - q:y + s + q, x - q:x + s + q] = 255
-            img[y:y + s, x:x + s] = cv2.cvtColor(cv2.aruco.generateImageMarker(d, mid, s), cv2.COLOR_GRAY2BGR)
-    if with_dots:
-        for name, pts in DOTS_MAP.items():
-            bgr = DOT_MAIN_BGR if name == "dot_main" else DOT_ODD_BGR
-            for p in pts:
-                cv2.circle(img, (int(p[0]), int(p[1])), DOT_RADIUS_PX, bgr, -1, cv2.LINE_AA)
-    if base is not None:
-        fig, (bx, by) = base
-        cv2.circle(img, (int(bx), int(by)), BASE_RADIUS_PX, BASE_BGR[fig], -1, cv2.LINE_AA)
     return img
 
 
@@ -132,26 +85,6 @@ def random_view(sheet_map: np.ndarray, seed: int = SEED, frame_size=(960, 720),
     noise = rng.normal(0, noise_sigma, frame.shape)
     frame = np.clip(frame.astype(np.float64) + noise, 0, 255).astype(np.uint8)
     return frame, np.linalg.inv(H_map2cam)
-
-
-def write_synthetic_video(path: str, n_frames: int = 20, seed: int = SEED, fps: int = 10,
-                          frame_size=(960, 720)) -> None:
-    """
-    Write a short synthetic "handheld" video (one random view per frame) for smoke tests.
-
-    Args:
-        path: output .mp4 path.
-        n_frames: number of frames.
-        seed: base seed; frame i uses seed + i.
-        fps: frames per second written in the container.
-        frame_size: (w, h) of the frames.
-    """
-    sheet = make_sheet(seed, base=("gegant", (500.0, 600.0)))
-    vw = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"mp4v"), fps, frame_size)
-    for i in range(n_frames):
-        frame, _ = random_view(sheet, seed + i, frame_size)
-        vw.write(frame)
-    vw.release()
 
 
 # --------------------------------------------------------------------------------------------

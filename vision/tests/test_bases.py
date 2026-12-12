@@ -222,7 +222,7 @@ def test_figures_on_map_counts_distinct():
 
 def _textured_gray(seed=3, shift=(0, 0)):
     """A textured grey frame (track px), optionally translated by `shift` (track px)."""
-    g = cv2.resize(cv2.cvtColor(S.make_sheet(seed, with_aruco=False, with_dots=False), cv2.COLOR_BGR2GRAY), (640, 427))
+    g = cv2.resize(cv2.cvtColor(S.make_sheet(seed), cv2.COLOR_BGR2GRAY), (640, 427))
     return cv2.warpAffine(g, np.float64([[1, 0, shift[0]], [0, 1, shift[1]]]), (640, 427))
 
 

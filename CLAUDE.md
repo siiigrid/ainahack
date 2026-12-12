@@ -29,17 +29,19 @@ Project context lives in these files, never in this one. Do not duplicate conten
 | **`README.md`** | Setting up and running everything: MongoDB from the JSON files, servers, phone on the same WiFi, port forwarding, cheats (`&dev=1`) | **First session on a machine** — and follow its "Note for Claude": remind the person what the app needs |
 | **`PROJECT.md`** | Product, user flow, MVP scope, AINA resources, architecture, team, add-ons, risks, open decisions | **Always** — read it before proposing or implementing anything |
 | **`USERXP.md`** | Game design: the ruc companion (tamagotchi, phases, mood, regression), home and outdoor loops, conquests, rewards, demo must-haves, variants considered | When designing or implementing anything the child sees or plays |
-| **`VISION.md`** | Vision methodology: physical setup, coordinate frames, map detection, current method (Align guide + keyframe tracking + fingertip), figurine options, vegueria lookup, temporal stability, real-time server, event contract, evaluation, work plan, backlog | When designing, implementing or evaluating anything in the vision pipeline |
+| **`VISION.md`** | Vision methodology: physical setup, coordinate frames, map detection (auto-align + keyframe tracking, manual Align fallback), coloured figurine bases, vegueria lookup, temporal stability, real-time server, event contract, evaluation, tests, backlog |
+| **`PRESENTACIO.md`** | 5-minute pitch script, AI models (Aina Kit or not), closing-sheet briefing, demo shot list (Catalan) | When preparing the presentation or the demo | When designing, implementing or evaluating anything in the vision pipeline |
 
 ## Working principle: minimal first, then escalate
 
 The first implementation of anything is the **smallest version that works end to end**
-(current baseline: Align guide + keyframe tracking + fingertip → vegueria lookup, events on
-`/ws/events`). Do not build the general, configurable version up front. Good but premature ideas go
+(current baseline: auto-align from the map silhouette, with the manual Align as fallback +
+keyframe tracking + coloured figurine bases → vegueria lookup, events on `/ws/events`; finger
+pointing as fallback). Do not build the general, configurable version up front. Good but premature ideas go
 into the backlog in `VISION.md` and get tried once the baseline works.
 
-**Never break the baseline while trying an upgrade.** Figurine detection (or any other
-upgrade) is built behind a flag, never breaking the finger-pointing path. There must always be a working demo path.
+**Never break the baseline while trying an upgrade.** Any upgrade is built behind a flag
+(like `--no-autoalign` / `?autoalign=0`), never breaking the manual-Align and finger paths. There must always be a working demo path.
 
 ## Code conventions
 

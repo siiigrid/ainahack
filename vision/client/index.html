@@ -921,6 +921,15 @@ const multiEl = document.getElementById("multi");
 const IN_FLIGHT = 2;            // frames sent to /ws/track without a reply yet (hides network latency;
                                 // replies are relative to the keyframe, so order does not matter). 1 = old behaviour.
 let inFlight = 0, lastSrvMs = 0, lastRtt = 0, sentAt = [];   // pipeline + timing (debug status)
+// Auto-align (VISION.md §5.0, iteration 7): instead of fitting the red map by hand, the phone
+// sends "A" frames and the server finds the map from its green silhouette. If it does not lock
+// within AUTO_GIVEUP_MS the manual Align comes back. ?autoalign=0 = always manual.
+const AUTOALIGN = new URLSearchParams(location.search).get("autoalign") !== "0";
+const AUTO_GIVEUP_MS = 6000;    // aiming time before the manual Align is offered instead
+const AUTO_PERIOD_MS = 100;     // pause between "A" frames after a failed attempt
+let autoState = "idle";         // idle | running (sending "A" frames) | failed (manual Align)
+let autoT0 = 0;                 // when the current auto-align started
+let serverNoAuto = false;       // /health said this server.py has no auto-align (grown-ups panel)
 
 // Photos (data API through the /api proxy): mine in a column, other users orbiting the finger
 const QS = new URLSearchParams(location.search);
@@ -1274,6 +1283,7 @@ function sendSource() {
 const HINTS = {
   camera:   { ico: "camera",   text: "Encenent la càmera…" },
   guide:    { ico: "map",      text: "Encaixa el mapa vermell amb el dibuix" },
+  auto:     { ico: "camera",   text: "Apunta el mòbil al mapa de la taula" },
   place:    { ico: "pawn",     text: "Posa una figura al mapa!" },
   point:    { ico: "hand",     text: "Assenyala un lloc del mapa amb el dit" },
   ready:    { ico: "sparkle",  text: "Ja ho tens! Prem el botó verd" },
@@ -1356,6 +1366,18 @@ function setMode(m) {
     stopTracking();
     stopStory();
     if (ENRUC && enrucAct !== "asking" && enrucAct !== "dozing") enrucTo("waiting");
+    if (AUTOALIGN && autoState !== "failed") {
+      // Auto-align: nothing to fit, just aim. "A mà" skips straight to the manual Align.
+      autoState = "running";
+      hint("auto");
+      buttons([CASA(),
+               ["A mà", () => { autoState = "failed"; setMode("guide"); },
+                { secondary: true, icon: "map", aria: "Encaixa el mapa a mà" }]]);
+      pulse(null);
+      autoStart();
+      grownRender();
+      return;
+    }
     hint("guide");
     buttons([CASA(),
              ["Encaixa!", align, { ok: true, icon: "check" }],
@@ -1370,7 +1392,7 @@ function setMode(m) {
   } else {
     buttons([CASA(),
              ["Som-hi!", confirmChoice, { ok: true, disabled: true, icon: "play" }],
-             ["Mapa", () => setMode("guide"), { secondary: true, icon: "map", aria: "Torna a encaixar el mapa" }]]);
+             ["Mapa", () => { autoState = "idle"; setMode("guide"); }, { secondary: true, icon: "map", aria: "Torna a encaixar el mapa" }]]);
     okBtn = bar.children[1]; mapBtn = bar.children[2];
     pointHint();
     pulse(null);
@@ -1885,7 +1907,7 @@ const TUT = [
   { ruc: true,
     text: "Hola! Sóc l'Enruc, el teu ruc. Juguem amb el mapa de Catalunya!" },
   { art: () => `<div class="phonebox">${svg("camera")}</div>${svg("arrow")}${catMap()}`,
-    text: "Mira el mapa de la taula amb el mòbil i encaixa el mapa vermell a sobre." },
+    text: "Apunta el mòbil al mapa de la taula. Jo el trobaré sol!" },
   { art: () => figura("casteller") + figura("gegant") + figura("llibre"),
     text: "Posa una figura al mapa, al lloc que vulguis. Només una!" },
   { art: () => `<div class="mockbtn">${svg("play")} Som-hi!</div>`,
@@ -1998,6 +2020,7 @@ function grownRender() {
   if (screen !== "home") add("home", "Torna a l'inici", () => { grownOn = false; goHome(); });
   add("close", "Tanca", () => { grownOn = false; grownRender(); });
   grownEl.insertAdjacentHTML("beforeend",
+    (serverNoAuto ? `<p><b>Servidor sense auto-align: reinicia server.py.</b></p>` : "") +
     `<p>Pantalla: ${esc(screen)} · mode: ${esc(mode)} · nen: ${esc(meId || "—")} · Enruc: ${ENRUC ? esc(enrucAct) : "off"}<br>` +
     `A l'inici, prem i aguanta <b>Com es juga</b> un segon per tornar a obrir aquest panell.</p>`);
 }
@@ -2036,17 +2059,31 @@ async function sendFrame() {
 }
 /** Fill the pipeline up to IN_FLIGHT frames. */
 function pump() { for (let i = inFlight; i < IN_FLIGHT; i++) sendFrame(); }
-function startTracking() {
+/**
+ * Open /ws/track. auto=false: the manual Align (keyframe meta + "K" frame, H from the guide).
+ * auto=true: send "A" frames until the server locks (autoLock) or AUTO_GIVEUP_MS passes.
+ */
+function startTracking(auto = false) {
   stopTracking();
   tcan.width = TRACK_W; tcan.height = Math.round(view.height * TRACK_W / view.width);
   ws = new WebSocket(`wss://${location.host}/ws/track`);
   ws.onopen = async () => {
     lastOk = performance.now(); rateT0 = lastOk; nReplies = 0; inFlight = 0; sentAt = [];
+    sendSource();
+    if (auto) {
+      autoT0 = performance.now(); autoSend();
+      // Give-up timer independent of the replies: an old server (no "autoalign" reply) or a
+      // silent socket must not leave the child stuck on "Apunta el mòbil".
+      const sock = ws;
+      setTimeout(() => {
+        if (ws === sock && mode === "guide" && autoState === "running") { autoState = "failed"; setMode("guide"); }
+      }, AUTO_GIVEUP_MS + 500);
+      return;
+    }
     const [S] = trackScale();
     // Tell the server where the map is in the keyframe (track px), so it only uses features
     // on and around the map (not people, feet or loose objects).
     ws.send(JSON.stringify({ type: "keyframe", H_map2key: mul3(S, Hguide) }));
-    sendSource();
     ws.send(await grab("K"));
   };
   ws.onmessage = ev => {
@@ -2061,12 +2098,58 @@ function startTracking() {
         const [S, Si] = trackScale();
         if (updateSmoothedH(mul3(Si, mul3(j.H, mul3(S, Hguide))))) lastOk = performance.now();
       }
+    } else if (j.type === "autoalign") {
+      if (mode !== "guide" || autoState !== "running") return;   // the child left meanwhile
+      if (j.ok) return autoLock(j.H_map2key);
+      if (performance.now() - autoT0 > AUTO_GIVEUP_MS) {      // not found: manual Align
+        autoState = "failed"; setMode("guide"); return;
+      }
+      setTimeout(autoSend, AUTO_PERIOD_MS);
+      return;
     } else if (j.type === "keyframe" && j.keypoints < 100) {
       hint("weak", "", true);   // few features: the kid can act on this (more light), so it is a hint
     }
     pump();        // refill: at most IN_FLIGHT frames waiting, latest frame wins, no queue
   };
   ws.onclose = () => { statusEl.textContent = "tracking: disconnected"; };
+}
+/**
+ * Ask the server whether it does auto-align (/health "autoalign": true) before sending "A"
+ * frames. An old server.py (not restarted after a pull) answers without the key: then the
+ * manual Align comes at once instead of after AUTO_GIVEUP_MS of silence, and the grown-ups
+ * panel says why.
+ */
+async function autoStart() {
+  let yes = false;
+  try { yes = (await (await fetch("/health", { cache: "no-store" })).json()).autoalign === true; }
+  catch (e) { /* no answer: same as no auto-align */ }
+  if (mode !== "guide" || autoState !== "running") return;       // the child moved on meanwhile
+  if (yes) { serverNoAuto = false; startTracking(true); return; }
+  serverNoAuto = true;
+  console.warn("server.py without auto-align (old process?): manual Align");
+  autoState = "failed"; setMode("guide");
+}
+/** Send one auto-align candidate ("A" + current frame), only while auto-aligning on Setup. */
+async function autoSend() {
+  if (!ws || ws.readyState !== WebSocket.OPEN || mode !== "guide" || autoState !== "running") return;
+  if (screen !== "setup") { setTimeout(autoSend, 300); return; }   // Home on top: wait, keep the socket
+  const blob = await grab("A");
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(blob);
+}
+/**
+ * The server found the map: that frame is already its keyframe, H_map2key (map px -> track px)
+ * its guide. Same state as after align(), without the tap.
+ */
+function autoLock(Hm2k) {
+  const [, Si] = trackScale();
+  Hguide = mul3(Si, Hm2k);         // map px -> img px at the keyframe
+  H = Hguide; Hinv = inv3(H);
+  euro = null; gateCount = 0;
+  lastOk = performance.now(); inFlight = 0; sentAt = [];
+  autoState = "idle";
+  setMode("point");                // does not touch the socket: tracking goes on with "F" frames
+  if (ENRUC) enrucHello();         // audio was unlocked by the Juguem! tap
+  pump();
 }
 function stopTracking() { if (ws) { ws.onclose = null; ws.close(); ws = null; } statusEl.textContent = ""; }
 
@@ -2863,7 +2946,7 @@ function loop() {
   } else {
     ctx.drawImage(video, 0, 0, view.width, view.height);
   }
-  if (mode === "guide") drawMap(guideH(), 0.6);
+  if (mode === "guide" && autoState !== "running") drawMap(guideH(), 0.6);
   if (mode === "point") pointStep();
   if (mode === "story" && confirmed) drawPhotos(confirmed.hit.veg, null, performance.now());  // my column only
   requestAnimationFrame(loop);
@@ -3049,6 +3132,7 @@ function startCamera() {
 async function goSetup() {
   if (!(await startCamera())) return false;
   showScreen("setup");
+  autoState = "idle";             // every setup tries auto-align first (unless ?autoalign=0)
   setMode("guide");
   return true;
 }

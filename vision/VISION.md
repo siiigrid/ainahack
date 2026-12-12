@@ -31,24 +31,21 @@ Three independent sub-problems, each debuggable on its own:
 
 Plus **temporal stability** (don't fire on single frames) and the **server** around it.
 
-## 3. Physical setup (decide with the team first — it affects everyone)
+## 3. Physical setup (as built)
 
-- **Map:** hand-drawn/crafted, at most **40 × 60 cm**, matte surface (no glossy paint or
-  lamination: glare), flat on a rigid board. There is **no design file**.
-- **Map cue:** something on the map that lets us find it in every frame. To be decided by
-  the **spike** (§5.1). Candidates, from least to most visible: none (dense drawn texture),
-  4–5 small colour dots, hand-drawn ArUco corners. Vision gives the illustrators a
-  **drawing spec** once the spike has decided.
-- **Reference image:** a flat top-down photo of the **finished** map, rectified from its 4
-  corners to a fixed size (e.g. 1500 × 1000 px, 60:40) = the **map frame**
-  (`make_reference.py`). If anyone draws on the map afterwards, redo it.
-- **Label mask:** a PNG of the same size as the reference image, made by clicking one polygon
-  per vegueria on the reference (IDs 1–8, 0 = outside / sea). `vegueries.json` maps
-  `id → {slug, name}`.
-- **Figurine bases:** each figurine stands on a thin flat **coloured disc** (≈ 3–4 cm,
-  ≤ 3 mm thick), one saturated, matte colour per figurine: **cyan → casteller, royal blue →
-  llibre, magenta/fluorescent pink → gegant** (§6). The map is ≈ 40 cm wide and painted like a
-  satellite map (greens, browns, ochre) on peach foam: it must **not use the base colours**.
+- **Map:** EVA foam cut along Catalonia's outline (≈ 40 cm wide), textured with plaster and
+  painted **yellow-green**, the vegueria borders inked as **thick black lines**, lying on a
+  **black board**. There is no design file and no marker: the map is found by its silhouette
+  (§5). Matte paint; avoid glare.
+- **Map frame:** Catalonia's real outline (Idescat comarca polygons, equirectangular at lat0
+  41.7°), 1000 × 981 px, built by `make_map_geometry.py` → `assets/map_geometry.json`
+  (outline, comarca and vegueria rings), `assets/vegueries_mask.png` (label mask, IDs 1–8,
+  0 = outside) and `assets/vegueries.json` (`id → {slug, name}`). The physical map is a
+  freehand copy, so the fit is approximate (borders within a few % of the map).
+- **Figurines:** fully painted in one saturated colour, ≤ 5 cm tall on a flat base:
+  **cyan → casteller, royal blue → llibre, magenta/fluorescent pink → gegant** (§6). The map
+  must not use these colours.
+- **Phone:** handheld, portrait, from the child's side; the PC runs the server (§10).
 
 ## 4. Coordinate frames
 
@@ -64,16 +61,27 @@ Valid only for points **on the map plane** — that's why we use the base, not t
 
 ## 5. Map detection
 
-### 5.0 Current implementation (iteration 1 — what runs today)
+### What runs today, in one paragraph
 
-The physical map is a freehand drawing on peach EVA foam, **cut out along Catalonia's outline**
-and laid on a brown/white board. Iteration 1 skips automatic detection:
+On Setup the phone sends frames; the server segments the yellow-green map from the black board,
+fits Catalonia's outline to that silhouette (`pipeline.autoalign_silhouette`, ~55 ms) and, after
+two agreeing fits, takes that frame as the **keyframe** with the fit as its map → image
+homography. From then on every frame is matched to the keyframe with ORB (`KeyframeTracker`),
+the phone smooths the result, and the coloured bases (§6) are located on the map plane → label
+mask → vegueria → `Stability` (§9) → events. If auto-align does not lock in 6 s, the child fits
+the red map by hand (*Encaixa!*) and everything else is the same.
+
+### 5.0 How it got here (iterations)
+
+The map was first a freehand drawing on peach EVA foam, cut out along Catalonia's outline, on a
+brown/white board (finished, painted and inked on 2026-12-12). Iteration 1 skipped automatic
+detection:
 
 - **Map frame** = the Idescat comarca polygons (`stuff/divisions-comarques.json`) projected
   equirectangularly (lat0 41.7°), 1000 × 981 px. `make_map_geometry.py` writes
   `assets/map_geometry.json` (comarca + vegueria rings, outline, 8 landmarks),
   `assets/vegueries_mask.png` and `assets/vegueries.json`.
-- **Align (iteration 2, current):** on the phone (`client/index.html`, served by `server.py`
+- **Align (iteration 2, now the fallback):** on the phone (`client/index.html`, served by `server.py`
   over HTTPS) the red map overlay is fitted to the drawing by dragging / pinching / rotating,
   then *Align* fixes `H_guide` (map → img). Tested by the team: much easier than landmarks.
 - **Tracking:** the frame at *Align* is the **keyframe**. The phone streams 640-px JPEG frames
@@ -112,51 +120,48 @@ and laid on a brown/white board. Iteration 1 skips automatic detection:
 - **Pointing:** MediaPipe Hands (in the phone browser) gives the index fingertip →
   `H^-1` → map px → point-in-polygon → vegueria + comarca name, shown after 5 stable frames.
   Outside Catalonia nothing is observed (the fingertip dot turns grey).
+- **Iteration 7 (auto-align, default):** the child no longer fits the red map. The finished map
+  (2026-12-12) is **yellow-green paint on a black board**, so its silhouette is trivial to
+  segment. On Setup the phone sends `b"A"+JPEG` frames on `/ws/track`;
+  `pipeline.autoalign_silhouette` segments the paint (HSV), fits Catalonia's outline to it
+  (rotation sweep on mask moments → ECC homography, coarse to fine, 400-px template) and accepts
+  it if IoU ≥ 0.85 and the quad passes `check_homography`. Two consecutive fits must agree
+  within 100 map px (was 50: hand shake gave 54–70 px between correct fits; 2.0 → 0.4 s to lock on session 100713); then **that frame becomes the keyframe** with the fit as its guide (same
+  state as *Align*; `meta.json` `"align": "auto"`, attempts in `autoalign.csv`). No lock in
+  6 s → the manual Align comes back ("A mà" skips to it at once; "Mapa" retries auto).
+  `?autoalign=0` (phone) / `--no-autoalign` (server) = manual only. Measured
+  (`eval_autoalign.py`, `runs/20261212-0905_autoalign_eval`, this Mac): **8/8 photos** and
+  **175/208 frames** of a phone session found — the 33 misses are frames with no map in view
+  (correct refusals); **55 ms median** per fit at 640 px; IoU 0.883–0.909 on the real map vs
+  ≤ 0.77 for other green shapes (triangle, rectangle, circle). As an independent check, SIFT
+  against a rectified reference photo (`make_reference.py`) agrees within **5 px median**
+  (0.5 % of map width) where it works — but it works only on 4/8 photos and 10/208 frames (the
+  plaster relief changes with angle and light), so it is **not** used at runtime. Accuracy is
+  bounded by the freehand cut: the outline is a fit to the silhouette, not to the painted
+  ridges (vegueria borders land within a few % of the map). Browser end-to-end
+  (`ui_smoke.py --video`, real frames as the camera): locks on the 2nd frame, round passes.
+  First real test (session `20261212-091335`) failed: the phone page was new but server.py on
+  8443 was still the old process (no "autoalign" reply → stuck). Fixes: give-up timer
+  independent of replies; a small closing (`SIL_CLOSE_FRAC`) for the freshly inked black
+  vegueria lines. Replay: frames with no arm over the map pass (IoU 0.85–0.91); with an arm
+  across the map the fit drops to 0.69–0.84 and is rejected (correct: aim before placing).
+  Second real test (sessions `100151`, `100220`): server.py was STILL the 05:16 process, so
+  auto-align never ran (replay with the new code: `100151` locks on its first frame, IoU 0.91).
+  Now `/health` returns `"autoalign": true` and the phone checks it first: an old or
+  `--no-autoalign` server gets the manual Align at once, and the grown-ups panel says
+  "reinicia server.py". The startup banner prints `Auto-align: ON/OFF`. **After every pull,
+  restart server.py.**
 - *Tap 8 landmarks* (`POST /api/calibration`, iteration 1) is still in the code but hidden:
   too fiddly in practice.
-- Next if needed: auto-snap the guide to the cut-out silhouette; gyro as a predictor between
-  server replies; a second keyframe when the view changes a lot.
+- Next if needed: gyro as a predictor between server replies; a second keyframe when the view
+  changes a lot; silhouette re-fit as a tracking-loss recovery (55 ms: could run per frame).
 
-The subsections below are the earlier, printed-map design, kept for reference.
+Rejected along the way (details in the git history): ArUco corners or colour dots drawn on
+the map (no printing, and a child would cover them); tapping 8 landmarks (too fiddly, still
+reachable from the grown-ups panel); SIFT against a reference photo of the finished map (the
+plaster relief changes with angle and light: 4/8 photos, 10/208 frames, `eval_autoalign.py`).
 
-### 5.1 Spike: choose the map cue by measurement
-
-The map is hand-drawn and the phone handheld, so no cue is a safe assumption. Before
-committing, run `spike_map_cues.py` on a **rough test sheet at real size** (40 × 60 cm) with:
-a densely drawn area, 5 colour dots (≈ 2 cm), 4 hand-drawn ArUco (`DICT_4X4_50`, IDs 10–13;
-two at 4 cm, two at 5 cm; copy the bit grids from `make_markers.py` output onto squared paper)
-and the 3 candidate base discs. Record ~1 min handheld videos at ~50 cm in 3 lightings
-(daylight, warm indoor, dim), with the hand entering and angles from top-down to ~45°.
-
-For each cue × processing size (640, 960 px), log the valid-homography rate, inliers,
-reprojection error (map frame) and ms/frame; plus HSV separability of base colours vs map inks
-vs skin. **Decision rule:** the least visible cue with valid H on ≥ 95 % of frames where its
-cue is not occluded, median reprojection error < 1 % of the map width, and ≤ 60 ms/frame on
-the demo PC.
-
-Pixel budget, for sizing: 60 cm in frame at 640 px ≈ 0.9 px/mm (≈ 1.4 px/mm at 960 px). A
-4 cm ArUco (6 × 6 cells) gets ≈ 6 px per cell at 640 px — marginal when oblique.
-
-### 5.2 Candidate cues
-
-- **Markerless (features):** SIFT/ORB keypoints of the reference image vs the frame, ratio
-  test, `cv2.findHomography(..., cv2.RANSAC)`. Only works if the map is drawn with dense
-  texture (lettering, small drawings, hatching); flat colour fills fail.
-- **Colour dots:** 3 dots of one colour + 1 of an odd colour (fixes orientation) + 1 spare
-  for redundancy. HSV segmentation → dot centres → homography. With only 4 points there is no
-  residual, so always use the 5th dot and check convexity and aspect ratio.
-- **Hand-drawn ArUco:** `cv2.aruco.ArucoDetector`, IDs 10–13, 4 corners each.
-
-### 5.3 Common safeguards (whatever the cue)
-
-- With fewer points than needed, reuse the last homography for up to ~1 s, then report
-  `map_visible: false`.
-- Sanity checks: reprojection error below a threshold; projected map quad is convex, has the
-  right aspect ratio and is not absurdly small.
-- Rejected: **sheet outline only** and **tap corners once + optical-flow tracking** — both
-  break with a hand over the edge, background clutter or drift.
-
-## 6. Option A — coloured bases (implemented, iterations 4–5)
+## 6. Figurines: coloured bases (implemented, iterations 4–6)
 
 **Why the base, not the figurine:** the homography is exact only for points on the map plane.
 A tall figurine seen at an angle projects onto the wrong place; its flat base does not. The
@@ -237,30 +242,11 @@ replay-based tuning, Option B as verification later.
 | E. Base shape (circle/square/triangle) | shape | centre | figurine hides the outline |
 | F. Manual selector + finger/tap | chosen in the app | fingertip | implemented as the **fallback** (Finger mode) |
 
-## 7. Option B — classifier + difference against the empty map
+## 7. Option B (not built): classifier on top of the bases
 
-1. **Reference capture:** at session start (or on request), capture the empty map and warp it
-   to a canonical top-down view with `H_cam2map` (lower resolution, e.g. 800 px wide).
-   Use a photo of *our* map under *our* light.
-2. **Per frame:** warp the current frame to the same canonical view; compute the difference in
-   LAB (or HSV), blur, threshold, morphological open/close.
-3. **Blob:** largest connected component within area limits → candidate figurine.
-   Ignore blobs touching the frame edge (usually the hand/arm).
-4. **Classification:** crop the blob region (from the original frame for detail) and classify
-   with **frozen embeddings (CLIP or DINOv2) + logistic regression or kNN**. Classes:
-   `casteller`, `gegant`, `llibre`, `none` (hand, empty, other). Reject below a confidence
-   threshold.
-5. **Position:** do not use the blob centroid (a tall figurine smears away from the camera in
-   the top-down view). Use the coloured base inside the blob (as in §6); fallback: the blob
-   point closest to the camera's projected position.
-6. **Vegueria:** same lookup as Option A (§8).
-
-Data: ~20–30 photos per class to start (more for `none`), varied angle, distance, light and
-position; recorded as short videos and sampled. Fixed seed for the split. Store embeddings so
-retraining is seconds.
-
-Known failure modes: two figurines at once, strong shadows, big light changes after the
-reference capture (re-capture), very oblique camera, hand covering the figurine.
+Idea kept for later: warp the frame to the map plane, difference against the empty map, crop
+the blob and classify it with frozen embeddings (CLIP/DINOv2) + logistic regression, as a check
+on the colour. Needs ~30 photos per class; the coloured bases have been enough so far.
 
 ## 8. Vegueria lookup
 
@@ -286,20 +272,25 @@ none. "Same vegueria" below means the same key.
 - **Cooldown:** after `removed` of v, a new `placed` of v waits until **T = 3 s** have passed
   (stops the narration re-triggering on/off). Other vegueries are not delayed.
 
-## 10. Real-time server
+## 10. Real-time server (`server.py`)
 
 ```
-Phone browser (getUserMedia) ──WebSocket, binary JPEG ~640 px, q≈70, 10–15 fps──▶
-   FastAPI server: keep only the LATEST frame (drop old ones, no queue)
-   → pipeline (map → figurine → vegueria → stability) → JSON events back on the socket
+Phone (client/index.html, HTTPS 8443) ──/ws/track: "A"/"K"/"F" + JPEG 640 px──▶ server.py
+   auto-align ("A") → keyframe → per frame: tracking (ORB vs keyframe) → coloured bases
+   → vegueria → Stability → events on /ws/events; JSON reply per frame (H, bases, counts)
 ```
 
-- Processing is "latest frame wins" so latency never grows.
-- Endpoints: `/ws` (frames in, events out), `/debug` (latest overlay image or MJPEG),
-  `/health`.
-- **HTTPS is mandatory** for camera access from the phone browser (self-signed cert or tunnel).
-- Bring our own router/hotspot: event Wi-Fi often isolates clients.
-- Log per-frame timings (decode, detect, project, total) to measure where time goes.
+- **Latest frame wins:** the phone keeps at most 2 frames in flight and only sends the next
+  after a reply, so latency never grows (~26–30 frames/s on a laptop over Wi-Fi).
+- Endpoints: `/` (phone page), `/test` (figurine test page), `/app/` (web app), `/health`
+  (`autoalign` flag), `/ws/track`, `/ws/events`, `/api/*` and `/api/assistant*` proxied to the
+  data API (port 8000), `/api/calibration` (landmarks, grown-ups panel).
+- **HTTPS is mandatory** for the phone camera and microphone: a self-signed certificate is
+  generated on first run (`certs/`). Accept the warning once on the phone.
+- Every session is logged to `runs/<ts>_track/` (raw frames, `track.csv`, `bases.csv`,
+  `autoalign.csv`, `events.jsonl`, `meta.json`, an overlay every 20 frames) for offline replay.
+- **After every pull, restart `server.py`:** the phone page is read from disk, the server
+  code is not.
 
 ## 11. Event contract (agreed with the team — change only by agreement)
 
@@ -330,8 +321,9 @@ Subscribe to **`wss://<server-ip>:8443/ws/events`** (server → client only, JSO
 
 ## 12. Debug overlay
 
-Drawn on the frame (and saved in runs): detected map quad, map cue points, base blob, contact
-point, vegueria name, stability counter, fps. Doubles as a "how it works" demo view.
+On the phone: grown-ups panel → *Capes de proves* draws the tracked map outline, the
+detections and the tracking stats. In the logs: every 20th frame is saved with the keyframe
+border, the bases and `figura/vegueria`.
 
 ## 13. Evaluation
 
@@ -374,82 +366,67 @@ With the inside-only rule: 68 frames with a detection lost to pieces outside the
 frames); 2-figurine frames 102 → 95. The remaining ones are real (two pieces on the map, session
 211224) or come from the wrong-H frames above, which the inside-only rule cannot fix.
 
-## 14. Tests
+## 14. Tests (`pytest` in `vision/`, all synthetic and seeded)
 
-- Synthetic: render the reference map with the chosen cue under a known random homography
-  (seeded), paste a coloured base disc at a known map point → assert recovered point within
-  tolerance and correct vegueria.
-- Map cue: one colour dot hidden → homography rejected or flagged (not silently wrong).
-- Mask lookup: known points → known IDs; border points → majority / 0 handling.
-- Stability state machine: scripted per-frame detections → expected event sequence.
-- Contract: events validate against the schema in §11.
+- `test_autoalign.py`: silhouette fit under random rotation and tilt, refusal of non-map green
+  shapes, the `"A"` socket flow, `/health`.
+- `test_tracking.py`: keyframe tracking under known handheld motion, the `/ws/track` round trip.
+- `test_bases.py`: coloured bases on a painted map, contact point, vegueria, "only one figurine".
+- `test_events.py`: the stability state machine and the event contract (§11).
+- `test_homography.py`: homography checks and the reference feature matcher.
+- `test_calibration.py`: the landmark fallback; `test_travel_map.py`: the Viatges map regions.
+- `test_client_*.py`, `test_ask_js.py`, `test_web_ui.py`, `test_mic.py`: the phone page and the
+  voice loop (static checks; the JS ones need `py_mini_racer`).
+- End to end: `ui_smoke.py` plays a full round in headless Chrome (`--video` = real map frames
+  as the camera, to test auto-align).
 
-## 15. Proposed layout (flat)
+## 15. Files (flat)
 
 ```
-assets/           map_reference.png, map_cues.json, vegueries_mask.png, vegueries.json
-make_markers.py   render ArUco bit grids to copy by hand (spike / fallback cue)
-spike_map_cues.py measure the candidate map cues on recorded videos (§5.1)
-make_reference.py rectify the photo of the finished map, detect cues, click the mask
-pipeline.py       map detection, figurine (A/B), vegueria lookup, stability
-classifier.py     Option B: embeddings + classifier train/predict
-server.py         FastAPI + WebSocket, mock mode, debug overlay
-client/index.html minimal camera page for the phone
-eval.py           run the pipeline on recorded videos, compute metrics
-replay_bases.py   replay a logged phone session through tracking + base detection (§6, §13)
-tests/            pytest
-runs/             logs and results (git-ignored except summaries)
-data/             videos and photos (git-ignored)
+assets/             map geometry, label mask, vegueries, Enruc art, travel map, reference photo
+client/             index.html (phone page), test.html (figurines only), ask.js + mic.js (voice)
+pipeline.py         auto-align, tracking, bases, vegueria lookup, stability
+server.py           HTTPS + WebSockets, proxies to the data API, mock mode, session logs
+make_map_geometry.py  map frame from the Idescat polygons
+make_reference.py   rectified photo of the finished map (only for eval_autoalign.py)
+fit_travel_map.py   fits our vegueria borders onto the travel-map drawing
+eval_autoalign.py   auto-align vs SIFT on photos and logged sessions
+replay_bases.py     re-run tracking + bases on a logged session
+eval_mic.py, events_listen.py, make_ui_preview.py, ui_smoke.py, synth.py   tools and test data
+tests/              pytest
+runs/, data/        logs, photos (git-ignored)
 ```
 
-## 16. Work plan
+## 16. Status (2026-12-12)
 
-0. **Mock mode** first (contract only, no vision), so the team is unblocked.
-1. **Spike (§5.1)** on a rough test sheet → choose the map cue → drawing spec for the
-   illustrators (cue, base colours, colours to avoid).
-2. **Reference + mask** with `make_reference.py` once the map is finished.
-3. **Offline baseline (Option A)** on a recorded handheld video: map cue + coloured bases +
-   lookup + overlay. Synthetic tests.
-4. **Stability** state machine and **evaluation** on the test videos.
-5. **Server + client** (WebSocket, HTTPS, latest-frame); measure fps and latency on the demo PC.
-6. **Demo hardening:** lighting tests, own hotspot, recorded backup video, manual fallback.
-7. **Only if time remains: Option B** behind a flag, evaluated against A on the same videos.
-
-Status 2026-12-11: 0, 3 (bases, Option A, server side + `replay_bases.py`), 4 and 5 done on the
-Align + keyframe path; next: a real session with paper bases → replay → tune presets.
+Done: mock mode; map frame + mask; keyframe tracking; coloured bases with replay-tuned presets;
+stability + events; OK button and story pause; auto-align with manual fallback; finger mode as
+fallback. Measured on the finished map: auto-align locks in 0.4–2 s, tracking 90–100 % of
+frames, vegueries correct on every checked placement (§5.0, iteration 7).
 
 ## 17. Risks specific to vision
 
 | Risk | Mitigation |
 |---|---|
-| Hand-drawn map has too little texture for markerless | Spike decides; fall back to dots or drawn ArUco |
-| Map cue covered by a hand | Redundant points (5th dot / features), reuse last H ~1 s |
-| Base colour shifts under venue light | Tap-to-calibrate at session start; saturated, well-separated hues |
-| Map inks share a base colour | "Colours to avoid" in the drawing spec |
-| Glare on the map | Matte materials, test the demo lighting, angle the camera |
-| Cues too small at demo distance | Size from the spike at real distance; process at 960 px if needed |
-| Map changed after the reference photo | Redo `make_reference.py`; freeze the map before the demo |
-| Network / HTTPS problems | Own hotspot, certificate tested before the event |
-| PC too slow | Lower resolution, process every other frame |
+| Auto-align does not lock (arm over the map, map out of frame, odd light) | Manual Align after 6 s ("A mà" at once); aim before placing a figurine |
+| Old `server.py` after a pull | `/health` check: the phone goes straight to manual Align; restart the server |
+| Base colour shifts under venue light | Saturated, well-separated hues; `replay_bases.py` to re-tune presets |
+| Map repainted | Check `MAP_PAINT_*` with `eval_autoalign.py` on new photos |
+| Tracking lost while placing (hand over the map) | Last good H held ≤ 1 s if the camera barely moved; events wait |
+| Network / HTTPS | Own hotspot; certificate accepted on the phone before the demo |
 
-## 18. Backlog (after the baseline works)
+## 18. Backlog
 
-- Option B as verification of the coloured bases.
-- Small detector (e.g. YOLO nano) if we need several figurines at once or free placement.
-- Run on the phone (OpenCV.js / on-device models).
-- Multiple figurines simultaneously; comarques inside vegueries.
-- AR overlay of the character over the figurine (uses `H_map2cam`).
-- **Foot point from the true vertical** (camera nadir from H and an assumed focal length)
-  instead of "lowest in the image" (§6 step 4), if the phone is held from other sides.
-- **Server-side sanity gate on the tracked H** (like the phone's 15 % jump gate): the blank
-  test sheet produced wrong H with ≥ 25 inliers. Re-measure on the painted map first.
-- Gyroscope as a motion predictor while tracking is lost (instead of phase correlation).
+- Silhouette re-fit as tracking-loss recovery (55 ms: could run on every lost frame).
+- Option B (§7) as a check on the colour; a small detector if several figurines at once.
+- Foot point from the true vertical instead of "lowest in the image" (§6 step 4).
+- Server-side sanity gate on the tracked H (like the phone's 15 % jump gate).
+- Run on the phone (OpenCV.js) so no PC is needed.
 
 ## 19. Glossary
 
 - **Homography:** 3×3 transform between two views of a plane (camera ↔ map).
-- **ArUco:** square fiducial marker with an ID, detectable with OpenCV.
 - **Label mask:** image where each pixel value is a vegueria ID.
 - **Contact point:** where the figurine touches the map; the point we project.
 - **Map frame:** pixel coordinates of the reference image / mask.
-- **Spike:** a short measured experiment to decide between options before building.
+- **Silhouette:** the yellow-green map segmented from the black board (§5.0, iteration 7).

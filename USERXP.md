@@ -259,39 +259,40 @@ First pass **AI-generated** with one fixed style: 3 phases × 3 styles (only the
 Ruquet phase), mood variants (content / normal / trist), and accessories as transparent PNG
 layers placed on top. A teammate may redraw by hand later.
 
-## 10. Demo (~3 min)
+## 10. Demo
 
-Seeded demo user with a name, a few conquests and one vegueria at 2 of 3 missions. All four of
-these must be shown:
-1. **Detects and narrates:** the ruc greets the child by name, detects figurine + vegueria and
-   narrates the story with text on screen, then asks its question.
-2. **Live conquest:** in Viatges, the third photo mission of that vegueria (Barcelona, to
-   confirm) is done live: confetti, the region turns gold on the map.
-3. **Live evolution:** the +100 XP of that conquest makes the ruc change phase (the accessory and
-   the easter egg are still to do, §5).
-4. **Passing of time:** a debug "time travel" control jumps days ahead, so the ruc becomes
-   *trist* and regresses a phase (down to its floor), then recovers when the child plays.
+The shot list that touches every feature, with its preparation, is in **`PRESENTACIO.md`** §4
+(in Catalan). The four moments that must be in it:
+1. **Detects and narrates:** Enruc greets the child by name, the map is found by itself, the
+   figurine + vegueria are detected, the story is told with text and voice, the child asks out
+   loud, Enruc asks his question.
+2. **Live conquest:** in Viatges, the third photo mission of a vegueria is done live: the photo
+   check, confetti, the region turns gold.
+3. **Live evolution:** the +100 XP of that conquest makes Enruc change phase.
+4. **Passing of time:** the dev panel (`&dev=1`, `+1 dia`) makes him *trist*; playing brings
+   him back. An insult makes him sad and he falls asleep.
 
-## 11. Data and content needed
+## 11. Data and content (status 2026-12-12)
 
-| What | Where | Notes |
+| What | Where | Status |
 |---|---|---|
-| Ruc state: name of the child, phase, style, XP per figurine, last interaction, accessories, story ids heard | `users` doc (new `ruc` field) | Mood and regression are computed from the last interaction date when the user is read, so no background job |
-| Stories, several per (vegueria, figura) pair | `stories` (exists) | `GET /users/{id}/story` exists; change it to prefer unheard stories |
-| 1 question per story, 2–3 picture answers, the correct one | `stories` (new field) | ALIA draft + human review |
-| 3 photo missions per vegueria | `data/missions.json` (done, Claude draft) | place, town, what to photograph, story, figurine; team review pending |
-| 1 accessory + 1 easter egg per vegueria | new JSON | easter egg reviewed by a person, like the stories |
-| Conquests | `conquestes` (exists) | add `figura` |
-| Narration | `/assistant/speak` (Matxa, exists) | cache the fixed phrases of the ruc |
+| Enruc's state: phase, style, XP per figurine, needs, stories heard, missions and conquests paid | `enruc` collection (`api/enruc.py`) | done; mood and regression computed on read |
+| Stories, 2 per (vegueria, figura) pair, with Enruc's question | `data/cultura/stories/**.txt` → `stories` | done (48), reviewed |
+| 3 photo missions per vegueria | `data/missions.json` | done (24), team review pending |
+| Conquests | `conquestes` (`source: "missions"` or seeded) | done |
+| Enruc's lines | `api/enruc_lines.txt` (fixed lines pre-recorded with Matxa) | done |
+| 1 accessory + 1 easter egg per vegueria | — | not built (§5) |
 
 ## 12. Privacy
 
-- Store **the vegueria only**, not the child's lat/lon. Today `images` stores `lat`/`lon`:
-  this has to change (or the values have to be rounded).
-- No open chat in the MVP. The ruc only asks its own questions.
+- The app does **not** read GPS: a mission photo is tied to its vegueria, not to where it was
+  taken. (The `lat`/`lon` in `images` belong to the public archive photos.)
+- No open chat: Enruc answers only from our stories, and a child in danger or very sad gets
+  fixed, caring words first; that message is not logged.
 - No photos of other children are shown. The galleries show the archive plus the child's own photos.
 - A mission photo is sent to the AINA API once, for the photo check (§4), like the voice clips
-  already go to its Whisper. We keep nothing there; the photo stays private in our database.
+  go to its Whisper. We keep nothing there; the photo stays private in our database.
+- `api/runs/` keeps what children said to the assistant (for evaluation): delete it after the event.
 
 ## 13. Variants considered (log)
 
@@ -333,10 +334,9 @@ Kept for reference. Not in the agreed design unless noted.
 ## 14. Open questions
 
 1. Which accessory and which easter egg for each of the 8 vegueries.
-2. The 24 photo missions (`data/missions.json`, a Claude draft): the team reviews places and stories.
-3. Who writes and reviews the question for each story.
-4. XP thresholds, mood and regression timings: tune after a playtest with a child.
-5. The demo vegueria (hackathon venue) and the seeded demo user's state.
+2. The 24 photo missions (`data/missions.json`): the team reviews places and stories.
+3. XP thresholds, mood and regression timings: tune after a playtest with a child.
+4. Whisper on real children's voices: not measured yet.
 
 ---
 
@@ -402,7 +402,8 @@ child touches). The game design above does not change: this is how it is shown a
 | Mission · not that place | — (Enruc says what he sees; the photo faded, *"No és aquest lloc?"*) | Casa · Viatges | **Torna-ho a provar** | Picks another photo |
 | Mission · done | — (Enruc's reaction; confetti, more on 3/3; the photo with **Canvia la foto**) | Casa · **Viatges** | **Viatges** | Back to the map, the region one step stronger |
 | Tutorial (first time, over Home) | — | *Som-hi!* | *Som-hi!* | Watches 7 cards, listens to Enruc (§15.3) |
-| Setup | *(map)* Encaixa el mapa vermell amb el dibuix | Casa · **Encaixa!** · De nou | **Encaixa!** | Drags and pinches, then presses Encaixa |
+| Setup (auto) | *(camera)* Apunta el mòbil al mapa de la taula | Casa · A mà | — | Points the phone at the map: it is found by itself (≤ 6 s) |
+| Setup (manual fallback) | *(map)* Encaixa el mapa vermell amb el dibuix | Casa · **Encaixa!** · De nou | **Encaixa!** | Drags and pinches, then presses Encaixa |
 | Play · nothing seen | *(figurine)* Posa una figura al mapa! | Casa · Som-hi! (off) · Mapa | nothing | Puts a figurine down |
 | Play · a pair is stable | *(sparkle)* Ja ho tens! Prem el botó verd; Enruc announces it in his bubble (*"Has posat el Gegant al Penedès! T'explico una història!"*) | Casa · **Som-hi!** · Mapa | **Som-hi!** | Presses it (moving the figurine cuts him and announces the new pair) |
 | Story · told | — (story screen, no camera: figurine + place on top, Enruc's line, the story text; no photos yet, one thing at a time) | Una altra figura | nothing | Listens and reads; *Pausa* / *Repeteix* under the text |
@@ -426,7 +427,7 @@ unlocks the audio (iOS), so card 1 speaks on its own; every card also carries a 
 | # | Picture | What he says |
 |---|---|---|
 | 1 | The ruquet himself, animated (`enruc_ruquet_talk.webp`) | *Hola! Sóc l'Enruc, el teu ruc. Juguem amb el mapa de Catalunya!* |
-| 2 | A phone looking at the real outline of Catalonia (`CAT_PATH`, §15.7) | *Mira el mapa de la taula amb el mòbil i encaixa el mapa vermell a sobre.* |
+| 2 | A phone looking at the real outline of Catalonia (`CAT_PATH`, §15.7) | *Apunta el mòbil al mapa de la taula. Jo el trobaré sol!* |
 | 3 | The three mascots: casteller, gegant, llibre | *Posa una figura al mapa, al lloc que vulguis. Només una!* |
 | 4 | A miniature of the real green button | *Prem el botó verd i t'explicaré una història d'aquell lloc.* |
 | 5 | Miniatures of the three answer cards | *Al final et faré una pregunta sobre la història. Escolta-la bé!* |
@@ -484,7 +485,7 @@ gegant / del llibre → savi) is the art itself, so growing up is something the 
 
 ### 15.7 What is kept
 
-Everything that worked before still works and is reachable: align/re-align, bases and finger
+Everything that worked before still works and is reachable: auto-align, the manual align/re-align, bases and finger
 sources with the figurine chips, the multi-figurine warning, the mic with its live captions and spoken questions, the
 photo upload (`photoTap`, kept for the travel-mode photo missions; the board itself no longer takes photos), the debug overlay and fps status, the
 calibration page, and `?enruc=0` for the plain narration.

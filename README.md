@@ -10,6 +10,7 @@ a story about it and asks a question.
 | `PROJECT.md` | Product, architecture, API, what is done |
 | `USERXP.md` | Game design and Enruc's states |
 | `vision/VISION.md` | How the camera part works |
+| `PRESENTACIO.md` | The 5-minute pitch, AI models, closing-sheet briefing and demo shot list (in Catalan) |
 
 > **If you are Claude (or another coding agent):** read "Note for Claude" at the end now.
 
@@ -82,6 +83,10 @@ cd vision && ../.venv/bin/python server.py
 
 Check it on the laptop: <http://localhost:8000/health> must say `"status":"ok"`.
 
+**After every `git pull` (or change to `api/` or `vision/`), restart both servers.** The phone
+page is read from disk, the server code is not: an old `vision/server.py` has no auto-align,
+and the phone then goes straight to the manual fit.
+
 ## Open it on the phone
 
 1. **Phone and laptop on the same WiFi.** The phone also needs internet (the hand model comes from a CDN).
@@ -104,8 +109,9 @@ Check it on the laptop: <http://localhost:8000/health> must say `"status":"ok"`.
    tap a region you have heard a story of, pick a place, listen, **Puja la foto**; three photos
    conquer the vegueria).
 8. Then just follow the screen. There is one instruction at the top and the button that answers it
-   glows: fit the red outline on the map and tap **Encaixa!**, put a figurine on the map and tap
-   Enruc says which story he will tell; tap the green **Som-hi!**. The story then gets its own
+   glows: point the phone at the map (it finds the map by itself in under a second; if it can't
+   within 6 s, the red outline comes back: fit it and tap **Encaixa!**), put a figurine on the
+   map: Enruc says which story he will tell; tap the green **Som-hi!**. The story then gets its own
    screen (text and Enruc's voice); tap **Som-hi!** when ready for the question, answer it, look
    at the photos of the place, then **Una altra figura** (back to the camera) or **Casa**. Casa goes back to Home; Històries comes back without fitting the map again.
 
@@ -116,6 +122,9 @@ Figurine colours: casteller = cyan, llibre = royal blue, gegant = magenta. No fi
 grown-ups panel (on Home, **press and hold *Com es juga* for a second**, or add `&adults=1`), switch
 the detection to **dit**, then choose a figurine at the bottom and point at the map. That panel
 also has the test layers, "re-align" and the calibration: none of it is on the child's screen.
+Auto-align looks for the yellow-green map on the black board: if the map is repainted, check
+`vision/eval_autoalign.py` on new photos. `&autoalign=0` (or `server.py --no-autoalign`) =
+always the manual fit.
 
 | Flag on the link | What it does |
 |---|---|
