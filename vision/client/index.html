@@ -216,6 +216,10 @@
   #mic.listening, #mic.speaking { background: var(--coral); color: #fff; }
   #mic.listening .ico { animation: want .9s ease-in-out infinite alternate; }
   #mic.held { background: #d9d3c8; }      /* muted while Enruc / a story talks */
+  /* Off until it is tapped: say so, or the child talks to a closed mic (2026-12-12). */
+  #mic:not(.listening):not(.speaking):not(.held)::after { content: "Toca i parla"; position: absolute;
+        top: 46px; right: -4px; padding: 2px 8px; white-space: nowrap; font-size: 13px; font-weight: 700;
+        color: #fff; background: var(--coral); border: 2px solid var(--ink); border-radius: 999px; }
   #mic.pulse { animation: pulsering 1.3s ease-out infinite; }   /* he is waiting for a question */
   /* The child can talk to Enruc on every screen where he is (2026-12-12): Home, the camera, the
      story and the travel map. Not while a grown-up fits the map, nor before we know who plays. */
@@ -478,6 +482,16 @@
              left: calc(var(--ax) + 18px); right: calc(100vw - var(--ax) - var(--appw) + 18px);
              z-index: 8; pointer-events: none; }
   body[data-screen="home"] #caption { bottom: 18px; }   /* over "Com es juga", not over the two modes */
+  #mic-now { display: flex; align-items: center; gap: 10px; }
+  #mic-text { flex: 1; }
+  #mic-now i { flex: none; width: 64px; height: 12px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  #mic-now b { display: block; height: 100%; width: 0; background: var(--leaf); }
+  #mic-lines { margin-top: 4px; font-size: 17px; }
+  #caption[data-s="speaking"], #caption[data-s="sent"], #caption[data-s="answer"] { background: #d8f7df; }
+  #caption[data-s="short"], #caption[data-s="quiet"], #caption[data-s="unheard"], #caption[data-s="fail"],
+  #caption[data-s="dead"] { background: #ffe0d6; }
+  /* Room under the content, so the box never hides an answer card for good. */
+  body.micon #tale-scroll, body.micon #trips-scroll, body.micon #home { padding-bottom: 124px; }
   #caption .interim { opacity: .55; font-style: italic; }
 
   /* ---- Warnings and plain-mode story caption ---- */
@@ -741,7 +755,8 @@
 <div id="bar"></div>
 <button id="mic" class="tool" aria-label="Micròfon"></button>
 <input id="photofile" type="file" accept="image/*" hidden>
-<div id="caption"></div>
+<!-- What the mic is doing right now (micNow) with its level, then what it understood (mic.js Captions). -->
+<div id="caption"><div id="mic-now"><span id="mic-text"></span><i><b id="mic-level"></b></i></div><div id="mic-lines"></div></div>
 <div id="enruc"><div id="enruc-body"><div id="enruc-art"><img id="enruc-img" alt=""></div><span id="enruc-zzz">Zzz</span><span id="enruc-cue"></span></div></div>
 <div id="grown"></div>
 <button id="devbtn" aria-label="Panell de desenvolupament">dev</button><div id="devpanel"></div>
@@ -3238,6 +3253,31 @@ const ASK = ENRUC && MIC && QS.get("ask") !== "0";
 // The loop itself lives in client/ask.js, shared with the web app (web/voice.js): filler line,
 // one Whisper call, mute while he answers, release it on every way out. Everything that is this
 // page's own — his activities, his art, the vegueria under the finger — is a callback here.
+/*
+ * Always say what the mic is doing (2026-12-12: at the demo table nobody could tell "processing"
+ * from "ignored"). One line in #caption while the mic is on; keepMs holds a problem on screen so
+ * the next "listening" does not wipe it before it is read.
+ */
+const MIC_SAYS = {
+  opening: "Obrint el micròfon…", listening: "T'escolto. Parla!", speaking: "Et sento…",
+  sent: "T'he sentit! Ho estic entenent…", answer: "L'Enruc et respon",
+  short: "Massa curt. Digues-ho sencer!", quiet: "Gairebé no et sento. Acosta't i parla fort!",
+  unheard: "No t'he entès. Torna-ho a dir!", fail: "No ha arribat a l'Enruc. Torna-ho a provar!",
+  busy: "Espera, que miro la foto…", dead: "El micròfon no rep so. Apaga'l i torna'l a encendre!" };
+const micBox = document.getElementById("caption");
+let micSaid = null, micKeep = 0;       // state on screen, and until when it must stay
+let micAlive = false;                  // any sound at all since it was switched on
+let micPeak = -100, micSince = 0;      // loudest level (dBFS) since it began listening (ms clock)
+function micNow(s, keepMs = 0) {
+  if (s === null) { micSaid = null; micKeep = 0; micBox.style.display = "none"; document.body.classList.remove("micon"); return; }
+  const now = Date.now();
+  if ((s === "listening" || s === "answer") && now < micKeep) return;
+  micKeep = keepMs ? now + keepMs : 0;
+  if (s === micSaid) return;
+  micSaid = s; micPeak = -100; micSince = now;
+  micBox.dataset.s = s; document.getElementById("mic-text").textContent = MIC_SAYS[s];
+  micBox.style.display = "block"; document.body.classList.add("micon");
+}
 let askSeq = 0;                        // narrSeq when the turn started: if it moves, abandon it
 let asker = null;
 let askThen = null;                    // his own quiz, to ask (again) once the child is answered
@@ -3254,8 +3294,13 @@ async function askSetup() {
     // (On Viatges, the region whose sheet or mission is open; on Home, nowhere in particular.)
     vegueria: () => screen === "home" ? null : screen === "trips" || tripMission ? tripSel : (confirmed && confirmed.hit.veg) || (shown && shown.veg) || narrVeg || null,
     say: text => enrucSay(text ? esc(text) : ""),
-    caption: (seg, text) => { if (mic) mic.captions.update({ seg, text, final: true }); },
+    caption: (seg, text) => { if (mic) mic.captions.update({ seg, text: `Has dit: «${text}»`, final: true }); },
     state: s => {
+      if (mic) {
+        if (s === "thinking") micNow("sent");
+        else if (s === "answering") micNow("answer");
+        else if (s === "error") micNow("fail", 6000);
+      }
       if (s === "thinking") enrucTo("thinking");
       else if (s === "answering") enrucTo("telling");
       else if (s === "error") {
@@ -3271,7 +3316,8 @@ async function askSetup() {
         else enrucTo("waiting");
       }
     },
-    mute: on => { if (mic) mic.hold(on); },
+    // Released on every way out, also a turn the kid walked away from: back to "listening".
+    mute: on => { if (mic) { mic.hold(on); if (!on) micNow("listening"); } },
     play: async blob => {
       const home = screen === "home";           // his Home picture has its own talking look
       if (home) { homeRuc.classList.add("talking"); homeRucForm(homeForm()); }
@@ -3279,7 +3325,10 @@ async function askSetup() {
       finally { if (home) { homeRuc.classList.remove("talking"); homeRucForm(homeForm()); } }
     },
     alive: () => askSeq === narrSeq,
-    action: a => { if (a === "add_image") hint("photo"); },   // the photo button is next
+    action: (a, j) => {
+      if (a === "add_image") hint("photo");    // the photo button is next
+      if (mic && !j.transcript) micNow("unheard", 6000);   // Whisper made out no words
+    },
   });
   asker.preload();                     // not awaited: a cold TTS cache must not delay the mic
   return asker;
@@ -3287,8 +3336,8 @@ async function askSetup() {
 /** mic.js hands us every finished sentence (its onAsk hook): the kid interrupts, then asks. */
 async function askEnruc(wav, seg) {
   const a = asker || await askSetup();
-  if (!a || !meId) return;             // no module or no kid: mic.js captions it instead
-  if (tripMission && tripStage === "sending") return;   // a photo is being checked: don't drop it
+  if (!a || !meId) { micNow("fail", 6000); return; }   // no module or no kid
+  if (tripMission && tripStage === "sending") { micNow("busy", 4000); return; }   // a photo is being checked: don't drop it
   // Keep his quiz before the round is stopped: the ready card gives up then and clears enrucQuizWaiting.
   askThen = enrucQuizWaiting || (enrucQuiz ? enrucQuizAsked : null);
   enrucActive();                       // he is awake: the kid just talked to him
@@ -3304,17 +3353,22 @@ const micMod = MIC ? import("/client/mic.js").catch(e => { console.warn("mic.js"
                    : Promise.resolve(null);
 let mic = null;
 micBtn.addEventListener("click", async () => {
-  if (mic) { mic.stop(); mic = null; return; }
+  if (mic) { mic.stop(); mic = null; micNow(null); return; }
+  micNow("opening"); micAlive = false;
   // AudioContext created synchronously inside the tap: iOS only unlocks audio in a user gesture.
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   const mod = await micMod;
-  if (!mod) return;
-  mic = new mod.LiveMic({ audioContext: ac, captionEl: document.getElementById("caption"),
+  if (!mod) { micNow(null); return; }
+  mic = new mod.LiveMic({ audioContext: ac, captionEl: document.getElementById("mic-lines"),
                           // &micprobe=1: upload what the mic heard when it is switched off (debug)
                           probeUrl: QS.has("micprobe") ? "/api/assistant/micprobe" : null,
                           // Finished sentences become questions for Enruc (null = captions only).
                           onAsk: ASK && meId ? askEnruc : null,
+                          onDrop: () => micNow("short", 3500),
                           onState: s => {
+                            // "held" is told by the ask loop (sent / answer); "off" by the tap.
+                            if (s === "speaking") micNow("speaking");
+                            else if (s === "listening" && micSaid !== "quiet") micNow("listening");
                             micBtn.className = "tool" + (s === "off" ? "" : " " + s);   // keep .tool: it is the sticker shape
                             micBtn.innerHTML = svg(s === "held" ? "micoff" : "mic");   // muted while the app talks
                             // He leans in while the kid speaks (USERXP.md §3.1 "listening"),
@@ -3326,12 +3380,24 @@ micBtn.addEventListener("click", async () => {
                           // Level ring: grows with the input level from -60 dBFS (0 px) to -20 (14 px),
                           // so you see the mic hears you even before a caption arrives.
                           onLevel: db => {
+                            document.getElementById("mic-level").style.width = Math.max(0, Math.min(100, (db + 60) * 2.5)) + "%";
+                            // 6 s listening and never above the VAD's -50 dBFS: it cannot hear a thing.
+                            micPeak = Math.max(micPeak, db);
+                            if (db > -99) micAlive = true;
+                            if (micSaid === "listening" && micPeak < -50 && Date.now() - micSince > 6000) micNow("quiet");
+                            else if (micSaid === "quiet" && db > -50) micNow("listening");
                             const px = Math.max(0, Math.min(14, (db + 60) * 14 / 40));
                             micBtn.style.boxShadow = mic && !mic.held ? `0 0 0 ${px.toFixed(1)}px rgba(255,255,255,.55)` : "";
                           } });
   askSetup();                      // loads client/ask.js and preloads his filler lines
-  try { await mic.start(); }
-  catch (e) { mic.stop(); mic = null; hintAdult("No puc obrir el micròfon (" + e.message + "): cal donar-hi permís.");
+  try {
+    await mic.start();
+    const m = mic;
+    if (m) m.captions.update({ seg: -1, text: "", final: true });   // micNow says it already
+    // Opened but no audio block ever came (a phone can leave the audio suspended): say so.
+    setTimeout(() => { if (mic === m && m && !micAlive && !m.held) micNow("dead", 60000); }, 3000);
+  }
+  catch (e) { if (mic) mic.stop(); mic = null; micNow(null); hintAdult("No puc obrir el micròfon (" + e.message + "): cal donar-hi permís.");
               enrucSay("No et sento! Demana a un adult que em deixi fer servir el micròfon."); }
 });
 // The mic keeps listening while Enruc tells a story (decided 2026-12-11: the kid must be able to

@@ -489,6 +489,14 @@ def test_talking_to_him_never_strands_the_round():
     """A spoken question interrupts: his quiz is kept, and a mission still gets its photo button."""
     ask = re.search(r"async function askEnruc\(wav, seg\) \{(.*?)\n\}", HTML, re.S).group(1)
     assert ask.index("askThen = ") < ask.index("stopStory()"), "stopping the round clears his quiz"
-    assert 'tripStage === "sending") return' in ask, "a photo being checked is not dropped"
+    assert 'tripStage === "sending") { micNow("busy", 4000); return; }' in ask, "a photo being checked is not dropped"
     state = re.search(r"state: s => \{(.*?)\n    \},", HTML, re.S).group(1)
     assert "missionReady(tripMission, askSeq)" in state
+
+
+def test_the_mic_always_says_what_it_is_doing():
+    """Nobody could tell "processing" from "ignored": every outcome has a line on screen."""
+    says = re.search(r"const MIC_SAYS = \{(.*?)\};", HTML, re.S).group(1)
+    for state in ("listening", "speaking", "sent", "answer", "short", "quiet", "unheard", "fail", "dead"):
+        assert f"{state}:" in says and re.search(rf'micNow\("{state}"', HTML), state
+    assert "Has dit: «${text}»" in HTML, "the child sees what was understood"
