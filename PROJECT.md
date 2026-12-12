@@ -228,9 +228,11 @@ the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints 
 - Phone page: on by default, `?enruc=0` gives back the plain story narration.
 
 **Slice 2 (done): his visible state.** Enruc is a big donkey peeking from the bottom-right
-corner of the phone page. The art lives in `vision/assets/` (`enruc_<form>.png` for content and
-normal, `enruc_<form>_trist.png` for the droopy look); the 🫏 emoji is only the fallback when
-a file is missing. Above him, state icons: a mood face and one icon
+corner of the phone page. The art lives in `vision/assets/`: stills (`enruc_<form>.png` for
+content and normal, `enruc_<form>_trist.png` for the droopy look) and **animations** picked by
+what he is doing — `_talk` while his voice plays, `_asleep` while he dozes, `_bored` while he is
+trist (`enruc_<form>_<look>.webp`, `.gif` for browsers without animated WebP). The 🫏 emoji is
+only the fallback when a file is missing. Above him, state icons: a mood face and one icon
 per need with a bar showing how full he is.
 - Needs, 0 (just fed) → 100: 📖 `historia` (being listened to: fed by a story heard to the end),
   🎲 `joc` (playing: fed by an answer), 📷 `foto` (fed by the kid's latest photo or conquesta).

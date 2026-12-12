@@ -42,7 +42,8 @@
              tapping A / B / C / "No me'n recordo" (/enruc/answer). Lines read with Matxa via
              /api/assistant/speak. State per kid in Mongo (api/main.py `enruc`).
              Slice 2: he is a big donkey peeking from the bottom-right corner (art: vision/assets/
-             enruc_<mood>.png or enruc.png, else the 🫏 placeholder), with state icons above him:
+             enruc_<form>[_<mood>].png, animated enruc_<form>_<look>.webp/.gif while he talks,
+             dozes or sulks, else the 🫏 placeholder), with state icons above him:
              mood face + 📖 listen to him / 🎲 play / 📷 photos. Ignored needs grow with time and
              make him sad (grey, slumped, a tear). The state comes with every Enruc reply + a poll.
              Slice 3: he evolves (XP per figurine: Ruquet -> Ruc gegant -> Ruc gegant savi, ...),
@@ -115,8 +116,8 @@
              padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.65); display: none; }
   #caption .interim { opacity: .6; font-style: italic; }
   /* Enruc: a big donkey peeking from the bottom-right corner, his need icons above him, and on
-     the left his speech bubble with the answer buttons under it. Art: /assets/enruc_<mood>.png or
-     /assets/enruc.png when they exist (vision/assets/), else the 🫏 emoji placeholder. */
+     the left his speech bubble with the answer buttons under it. Art from vision/assets/, picked
+     by enrucArt(): an animation for what he is doing, else a still, else the 🫏 emoji. */
   :root { --ruc: min(42vw, 210px); }
   #enruc { position: fixed; right: 0; bottom: 56px; width: var(--ruc); height: var(--ruc);
            display: none; pointer-events: none; z-index: 2; }
@@ -890,6 +891,7 @@ function enrucTo(act) {
   enrucAct = act;
   enrucEl.dataset.act = act;
   enrucEl.classList.toggle("sleep", act === "dozing");
+  enrucArtRefresh();                              // dozing has an art of its own
   document.getElementById("enruc-cue").textContent = ENRUC_CUE[act] || "";
   enrucLastAct = Date.now();      // idle time counts from the end of the last activity
   if (act === "waiting" || act === "dozing") enrucPair = null;
@@ -902,19 +904,35 @@ function enrucSay(html) {
 }
 
 /**
- * Art for a form + mood, first that exists in vision/assets/: enruc_<form>_<mood>.png,
- * enruc_<form>.png, enruc_<mood>.png, enruc.png; else the 🫏 placeholder with a badge per form.
- * form = ruquet | casteller | gegant | llibre | <style>_savi. Drop PNGs and reload: no code change.
+ * Art for a form + mood + look, first that exists in vision/assets/. The look comes from what he
+ * is doing (enrucArtLook): talk while his voice plays, asleep while dozing, bored when trist; it
+ * is an animation (`enruc_<form>_<look>.webp`, then `.gif`). Without one, or with no look, the
+ * still art: enruc_<form>_<mood>.png, enruc_<form>.png, enruc_<mood>.png, enruc.png; else the 🫏
+ * placeholder with a badge per form. form = ruquet | casteller | gegant | llibre | <style>_savi.
+ * Drop files in and reload: no code change.
  */
 let enrucArtMood = null;
 const enrucMissing = new Set();
 const FORM_BADGE = { ruquet: "", casteller: "🧣", gegant: "👑", llibre: "📚",
                      casteller_savi: "🧣🎓", gegant_savi: "👑🎓", llibre_savi: "📚🎓" };
+/** Which animation suits what he is doing now; null = the still art for his mood. */
+function enrucArtLook() {
+  if (enrucAv.classList.contains("talking")) return "talk";
+  if (enrucAct === "dozing") return "asleep";
+  if (enrucMood === "trist") return "bored";
+  return null;
+}
+/** Redraw with the look of the moment, keeping his form and mood. */
+function enrucArtRefresh() {
+  if (enrucMood) enrucArt(enrucMood, (enrucState && enrucState.evolution && enrucState.evolution.form) || "ruquet");
+}
 function enrucArt(mood, form = "ruquet") {
-  const id = form + "|" + mood;
+  const look = enrucArtLook();
+  const id = form + "|" + mood + "|" + look;
   if (id === enrucArtMood) return;
   enrucArtMood = id;
-  const tries = [`/assets/enruc_${form}_${mood}.png`, `/assets/enruc_${form}.png`, `/assets/enruc_${mood}.png`,
+  const tries = [...(look ? [`/assets/enruc_${form}_${look}.webp`, `/assets/enruc_${form}_${look}.gif`] : []),
+                 `/assets/enruc_${form}_${mood}.png`, `/assets/enruc_${form}.png`, `/assets/enruc_${mood}.png`,
                  "/assets/enruc.png"].filter(u => !enrucMissing.has(u));
   const badge = document.getElementById("enruc-badge");
   const next = () => {
@@ -973,14 +991,14 @@ function playBlob(blob, seq) {
     narrUrl = URL.createObjectURL(blob);
     narr.src = narrUrl;
     const done = ok => { narr.removeEventListener("ended", onEnd); narr.removeEventListener("pause", onPause);
-                         enrucAv.classList.remove("talking"); resolve(ok); };
+                         enrucAv.classList.remove("talking"); enrucArtRefresh(); resolve(ok); };
     const onEnd = () => done(true);
     const onPause = () => { if (!narr.ended) done(false); };
     // Listeners only once playing: changing src fires a queued "pause" for the previous clip.
     narr.play().then(() => {
       if (seq !== narrSeq) return done(false);
       narr.addEventListener("ended", onEnd); narr.addEventListener("pause", onPause);
-      enrucAv.classList.add("talking");
+      enrucAv.classList.add("talking"); enrucArtRefresh();
     }).catch(() => done(null));      // null = the browser refused to play (caller may show text)
   });
 }
