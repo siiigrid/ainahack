@@ -341,3 +341,91 @@ def test_ws_spare_piece_next_to_map_does_not_freeze(tmp_path, monkeypatch):
             while not any(e["type"] == "placed" for e in got):
                 got.append(json.loads(events.receive_text()))
     assert [(e["figura"], e["vegueria"]) for e in got if e["type"] == "placed"] == [("gegant", "ponent")]
+
+
+# ---- contact point = bottom of the blob in the image (foot), not its centroid -----------------
+
+def test_contact_point_is_bottom_of_blob_near_border():
+    """A fully coloured figurine whose foot (3.5 cm disc) is in vegueria A and whose body smears
+    "up" (towards -y, away from the camera) across the border into B: the blob centroid lies in
+    B, but the contact point (front edge of the foot + FOOT_RADIUS_CM towards the centroid) is
+    the foot -> A, within 1 cm of the disc centre.
+    The scene is searched deterministically in the label mask (raster order, fixed stride)."""
+    body_cm, width_cm = 6.0, 2.2
+
+    def figurine(img, c, bgr):
+        """Disc + body line (map px), like test_fully_coloured_figurine_smear_detected."""
+        S.draw_disc(img, c, 3.5, bgr, PPC)
+        end = c + np.float64([0, -body_cm * PPC])
+        cv2.line(img, tuple(int(v) for v in c), tuple(int(v) for v in end), bgr, int(width_cm * PPC))
+        return img
+
+    # Centroid offset of the painted blob relative to the disc centre (map px), measured once.
+    probe = np.zeros(MASK.shape, np.uint8)
+    c0 = np.float64([MASK.shape[1] / 2, MASK.shape[0] / 2])
+    ys, xs = np.nonzero(figurine(probe, c0, 255))
+    delta = np.float64([xs.mean(), ys.mean()]) - c0
+
+    inside = cv2.distanceTransform((MASK > 0).astype(np.uint8), cv2.DIST_L2, 5)   # to the outline
+    dist = {i: cv2.distanceTransform((MASK == i).astype(np.uint8), cv2.DIST_L2, 5) for i in ID.values()}
+    step = int(PPC)
+    found = None
+    for y in range(0, MASK.shape[0], step):
+        for x in range(0, MASK.shape[1], step):
+            c = np.float64([x, y])
+            g, top = c + delta, c - np.float64([0, body_cm * PPC])   # centroid, body end
+            pts = [g, top, c]
+            if any(not (0 <= p[0] < MASK.shape[1] and 0 <= p[1] < MASK.shape[0]) for p in pts):
+                continue
+            at = lambda p: (int(p[1]), int(p[0]))
+            a, b = MASK[at(c)], MASK[at(g)]                          # foot, centroid labels
+            if (a and b and a != b and dist[a][at(c)] >= 0.7 * PPC and dist[b][at(g)] >= 0.6 * PPC
+                    and inside[at(c)] >= 2.0 * PPC and inside[at(top)] >= 1.5 * PPC):
+                found = (c, a, b)
+                break
+        if found:
+            break
+    assert found is not None, "no suitable border in the label mask"
+    c, a, b = found
+
+    frame, H = S.view_of_map(figurine(MAP.copy(), c, S.PAPER_BGR["gegant"]), SEED)
+    det = P.detect_bases(frame, H, OUTLINE, LOOKUP)
+    assert [(d.figura, d.vegueria) for d in det] == [("gegant", LOOKUP.id2slug[a])], \
+        f"centroid would say {LOOKUP.id2slug[b]}"
+    assert np.linalg.norm(det[0].pt_map - c) < 1.0 * PPC
+
+
+# ---- llibre: blue cover with a beige picture reaching the edge ("U" shape) ------------------
+
+BEIGE_BGR = (150, 190, 215)   # unsaturated cover picture (not a base colour)
+
+
+def test_llibre_u_shaped_cover_detected():
+    """Book lying flat: 5 x 6 cm blue cover with a 3.6 x 4.5 cm beige picture open to the bottom
+    edge -> the blue is a "U" (solidity ~0.46 < 0.6) but thick -> detected as llibre."""
+    c = interior_point("catalunya-central")
+    img = MAP.copy()
+    cm = lambda dx, dy: (int(c[0] + dx * PPC), int(c[1] + dy * PPC))      # cm offsets -> map px
+    cv2.rectangle(img, cm(-2.5, -3.0), cm(2.5, 3.0), S.PAPER_BGR["llibre"], -1)
+    cv2.rectangle(img, cm(-1.8, -1.5), cm(1.8, 3.0), BEIGE_BGR, -1)
+    frame, H = S.view_of_map(img, SEED)
+    det = P.detect_bases(frame, H, OUTLINE, LOOKUP)
+    assert [(d.figura, d.vegueria) for d in det] == [("llibre", "catalunya-central")]
+
+
+def test_thin_curved_blue_river_rejected():
+    """A compact, curved, thin (0.5 cm) blue river arc: solidity ~0.3 would pass the llibre's
+    relaxed minimum, but it is thinner than BASE_MIN_THICK_CM -> rejected."""
+    c = interior_point("ponent")
+    img = MAP.copy()
+    r = int(2.0 * PPC)
+    cv2.ellipse(img, (int(c[0]), int(c[1])), (r, r), 0, 0, 270, S.PAPER_BGR["llibre"], int(0.5 * PPC))
+    frame, H = S.view_of_map(img, SEED)
+    assert P.detect_bases(frame, H, OUTLINE, LOOKUP) == []
+
+
+def test_test_page_served():
+    """/test serves the minimal figurine test page (client/test.html), with the bases source."""
+    with TestClient(server.app) as client:
+        r = client.get("/test")
+    assert r.status_code == 200 and "/ws/track" in r.text and '"bases"' in r.text

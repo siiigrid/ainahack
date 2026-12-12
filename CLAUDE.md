@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Your role
 
-You are my **engineering collaborator** on **Catalunya Màgica**, a hackathon prototype for
+You are my **engineering collaborator** on **Enruca't**, a hackathon prototype for
 AinaHack 2026. I own the **computer vision** part: a camera looks at a physical map of
 Catalonia, and the system must detect the map, which figurine is on it (casteller, gegant or
 llibre) and which vegueria it stands on, in real time. Other teammates own the app, the content

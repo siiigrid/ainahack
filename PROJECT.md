@@ -1,4 +1,4 @@
-# PROJECT.md — Catalunya Màgica
+# PROJECT.md — Enruca't
 
 *AinaHack 2026 · "El mapa de Catalunya cobra vida"*
 
@@ -9,10 +9,13 @@ fits together and what comes later. The computer vision methodology lives in `VI
 
 ## 1. Summary
 
-Catalunya Màgica is an educational game built around a **physical map of Catalonia** and
+Enruca't is an educational game built around a **physical map of Catalonia** and
 **figurines**. A child places a figurine on a vegueria; a camera detects the map, the figurine
 and the vegueria automatically; and the system explains something about that figurine in that
 territory, **as text on screen and as Catalan voice**.
+
+The name plays on the verb *enrucar-se*, on **Enruc**, the little donkey who guides the child
+(`USERXP.md`), and on the "cat" of Catalunya.
 
 Value proposition:
 
@@ -208,8 +211,9 @@ the open question, counters). Logic in `api/enruc.py` (pure, tested), endpoints 
 | `POST /assistant/enruc/heard` | `{user, story_id}` (story played to the end) | the question: `say` + `quiz` (no answer) |
 | `POST /assistant/enruc/answer` | `{user, choice}`: 0–2 = A–C, −1 = "No me'n recordo" | `correct` / `wrong` / `dont_know`, the right answer, reaction line |
 
-- A new stable **(figurine, vegueria)** pair on the phone page (coloured bases, or finger +
-  chosen figurine) → Enruc announces it ("Has posat el Gegant a l'Alt Pirineu i Aran!") and tells
+- A stable **(figurine, vegueria)** pair on the phone page (coloured bases, or finger +
+  chosen figurine), **confirmed by the child with OK** (the CV pauses meanwhile; "📷 Nova figura"
+  resumes it, see `vision/VISION.md`) → Enruc announces it ("Has posat el Gegant a l'Alt Pirineu i Aran!") and tells
   a story of that pair (figurine → culture type). Unheard stories come first (random among them),
   then he retells the one heard longest ago. **Stories are never locked** by conquests.
 - When the story ends, he asks **one question** about it. Answers are **taps** (A/B/C +

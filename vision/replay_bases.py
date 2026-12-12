@@ -97,7 +97,7 @@ def main() -> None:
     map_px = 0
     n_ok, det_count, det_ms, events = 0, {f: 0 for f in P.BASE_COLOURS}, [], []
     with open(out / "frames.csv", "w") as fcsv:
-        fcsv.write("frame,ok,held,n_bases,figura,vegueria,diam_cm,hue,sat,ms\n")
+        fcsv.write("frame,ok,held,n_bases,figura,vegueria,x_map,y_map,diam_cm,hue,sat,ms\n")
         for i, fp in enumerate(frames, 1):
             bgr = cv2.imread(str(fp))
             gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
@@ -132,8 +132,9 @@ def main() -> None:
                 events += stab.update(top.vegueria if top else None, t, i,
                                       figura=top.figura if top else None)
             fcsv.write(f"{i},{int(res.H is not None)},{int(held)},{len(bases)}," + (
-                f"{top.figura},{top.vegueria or ''},{top.diam_cm:.2f},{top.hue:.1f},{top.sat:.0f}"
-                if top else ",,,,") + f",{ms:.1f}\n")
+                f"{top.figura},{top.vegueria or ''},{top.pt_map[0]:.1f},{top.pt_map[1]:.1f},"   # contact, map px
+                f"{top.diam_cm:.2f},{top.hue:.1f},{top.sat:.0f}"
+                if top else ",,,,,,") + f",{ms:.1f}\n")
             if args.video:
                 vis = bgr.copy()
                 for b in bases:

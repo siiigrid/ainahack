@@ -1,4 +1,4 @@
-# USERXP.md — Catalunya Màgica user experience
+# USERXP.md — Enruca't user experience
 
 *Agreed design for the game loop and the companion character, plus the variants we considered.
 Decided 2026-12-11 in a team brainstorm. Numbers marked "start" are starting values, to tune
@@ -13,8 +13,8 @@ The vision event contract (`{figura, vegueria}` on `/ws/events`) does **not** ch
 
 - **Single player**, children of **6–8 years** (target, not a strict range).
 - Every text is available **both as text and as audio** (Matxa TTS), so non-readers can play.
-- The **physical board is the logbook** of Catalonia (8 vegueries). The **ruc** (a little
-  Catalan donkey) is the companion who guides the child. **Family trips** to real places
+- The **physical board is the logbook** of Catalonia (8 vegueries). The **ruc**, a little
+  Catalan donkey called **Enruc**, is the companion who guides the child. **Family trips** to real places
   complete the map.
 - Goal: get children familiar with Catalan culture (castells, gegants, stories and folklore) through a
   physical object, and get them **out to visit** the places. Visiting is what makes the game last.
@@ -102,7 +102,7 @@ what he says is in `api/enruc_lines.txt`.
 stateDiagram-v2
     [*] --> Greeting: map aligned
     Greeting --> Waiting
-    Waiting --> Announcing: figurine placed
+    Waiting --> Announcing: figurine placed + OK
     Announcing --> Telling: there is a story
     Announcing --> Waiting: no story for this pair
     Telling --> Asking: heard to the end
@@ -113,14 +113,14 @@ stateDiagram-v2
     Waiting --> Dozing: 3 remarks ignored
     Dozing --> Waiting: child taps him
     Dozing --> Asking: child taps him, question still open
-    Dozing --> Announcing: figurine placed
+    Dozing --> Announcing: figurine placed + OK
 ```
 
 | State | Starts when | The child sees and hears | The child can | Ends when | |
 |---|---|---|---|---|---|
 | **Greeting** | The map is aligned | He says hello by name; if he is not content, he also says what he would like | Place a figurine | He finishes | ✅ |
 | **Waiting** | Nothing else is going on | He breathes in his corner. Every 40–70 s he does something on his own: hops, looks around, makes a remark or asks for what he needs most | Place a figurine, tap him (he hops) | The child acts, or ignores 3 remarks | ✅ |
-| **Announcing** | A figurine stays on a vegueria | *"Has posat el Gegant al Penedès!"* and a line leading into the story | Tap the bubble to stop him | He finishes; if he knows no story for the pair he says so and suggests another figurine | ✅ |
+| **Announcing** | A figurine stays on a vegueria and the child taps **OK** | *"Has posat el Gegant al Penedès!"* and a line leading into the story | Tap the bubble to stop him | He finishes; if he knows no story for the pair he says so and suggests another figurine | ✅ |
 | **Telling** | The announcement ends | Title and text in the bubble, and the narration. A story not heard before if there is one, else a retelling (*"Recordes…?"*) | Tap the bubble to stop it | The story ends. Stopped early, it doesn't count: no XP, no question | ✅ |
 | **Asking** | The story was heard to the end | One question and 3 answers, plus *"No me'n recordo"* | Tap an answer, even before he finishes speaking | An answer, or a new figurine (the question is dropped, no penalty) | ✅ |
 | **Reacting** | An answer is tapped | Right: *"Iii-haaa!"*. Wrong or don't know: encouragement. **Always** the right answer, highlighted | Listen | He finishes | ✅ |
@@ -132,7 +132,8 @@ stateDiagram-v2
 | **Celebrating** | A cell is conquered; bigger if the vegueria is complete | Party, then accessory + easter egg + badge (§4, §5) | Watch | He finishes | 🔜 |
 
 Rules that hold in every state:
-- **The child is in charge.** Placing a new figurine interrupts whatever he is doing.
+- **The child is in charge.** Tapping **Nova figura** interrupts whatever he is doing; he then
+  waits for the next figurine and its OK.
 - **He never interrupts himself.** Remarks and mood reactions wait until he is not announcing,
   telling, asking, reacting or evolving.
 - **He never nags.** After 3 ignored remarks he goes quiet. Dozing is not a punishment, and he
@@ -287,9 +288,8 @@ Kept for reference. Not in the agreed design unless noted.
 
 ## 14. Open questions
 
-1. The ruc's name: fixed, or chosen by the child at the start?
-2. Which accessory and which easter egg for each of the 8 vegueries.
-3. The curated site list (1–3 per cell): who builds and reviews it.
-4. Who writes and reviews the question for each story.
-5. XP thresholds, mood and regression timings: tune after a playtest with a child.
-6. The demo vegueria (hackathon venue) and the seeded demo user's state.
+1. Which accessory and which easter egg for each of the 8 vegueries.
+2. The curated site list (1–3 per cell): who builds and reviews it.
+3. Who writes and reviews the question for each story.
+4. XP thresholds, mood and regression timings: tune after a playtest with a child.
+5. The demo vegueria (hackathon venue) and the seeded demo user's state.

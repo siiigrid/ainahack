@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<!--
+  Catalunya Màgica — FIGURINE DETECTION TEST page (served at /test by server.py).
+
+  Minimal on purpose: no stories, photos, mic, Enruc, OK flow or finger mode. Only what is needed
+  to test the coloured-figurine detector on the real map (made for the casteller test, works for
+  all three figurines):
+
+  1. GUIDE: live camera + red map. Drag (1 finger), pinch/rotate (2 fingers) to fit it onto the
+           drawn map, then Align.
+  2. TEST:  the frame at Align is the keyframe; frames go to /ws/track with source "bases", so the
+           server tracks the map, runs pipeline.detect_bases and logs everything to
+           runs/<ts>_track/ (raw frames included -> replay_bases.py works on it). On screen:
+           * a ring on every detected figurine (colour = figurine) + "figura · vegueria · Ø · hue · sat";
+           * the big label of the largest detection (or "cap figura");
+           * per figurine, % of the last 100 replies where it was detected;
+           * the last placed/removed event from /ws/events (the real stability path);
+           * tracking status (fps, inliers, server ms, held, LOST).
+
+  Frames: "img"   = pixels of the camera video (the canvas has the same size);
+          "track" = img downscaled to TRACK_W wide (what the server sees);
+          "map"   = pixels of assets/map_geometry.json.
+-->
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Test figures — Catalunya Màgica</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff;
+               font-family: -apple-system, system-ui, sans-serif; overflow: hidden;
+               touch-action: none; -webkit-user-select: none; user-select: none; }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; }
+  #video { display: none; }
+  #banner { position: fixed; top: 0; left: 0; right: 0; padding: 10px 12px;
+            background: rgba(0,0,0,.6); font-size: 15px; }
+  #status { position: fixed; top: 42px; left: 8px; right: 8px; font-size: 13px;
+            text-shadow: 0 1px 3px #000; }
+  #rates { position: fixed; top: 62px; left: 8px; font-size: 15px; line-height: 1.4;
+           text-shadow: 0 1px 3px #000; }
+  #event { position: fixed; top: 132px; left: 8px; right: 8px; font-size: 14px;
+           text-shadow: 0 1px 3px #000; }
+  #name { position: fixed; bottom: 80px; left: 0; right: 0; text-align: center;
+          font-size: 32px; font-weight: 700; text-shadow: 0 2px 8px #000; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 6px;
+         padding: 10px; background: rgba(0,0,0,.6); }
+  #bar button { flex: 1; padding: 12px 4px; font-size: 15px; border: 0;
+                background: #c0392b; color: #fff; }
+  #bar button.secondary { background: #555; }
+</style>
+</head>
+<body>
+<video id="video" playsinline muted autoplay></video>
+<canvas id="view"></canvas>
+<div id="banner">Starting camera…</div>
+<div id="status"></div>
+<div id="rates"></div>
+<div id="event"></div>
+<div id="name"></div>
+<div id="bar"></div>
+
+<script>
+  // The camera needs HTTPS: if opened over plain HTTP on a LAN address, jump to the HTTPS server.
+  if (location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(location.hostname))
+    location.replace("https://" + location.hostname + ":8443" + location.pathname + location.search);
+</script>
+<script type="module">
+// ------------------------------------------------------------------------------------------
+// Constants and state
+// ------------------------------------------------------------------------------------------
+const GUIDE_FILL = 0.8;         // initial guide: map fills 80 % of the frame
+const TRACK_W = 640;            // width of the frames sent to the server (track px)
+const LOST_MS = 1000;           // no good tracking reply for this long -> "LOST"
+const IN_FLIGHT = 2;            // frames sent without a reply yet (latest frame wins, no queue)
+const RATE_N = 100;             // detection rate over the last RATE_N replies
+// Figurines: slug -> label and ring colour (server: pipeline.BASE_COLOURS).
+const FIGURES = { casteller: { label: "Casteller", color: "#00d0e0" },
+                  gegant:    { label: "Gegant",    color: "#ff3cc8" },
+                  llibre:    { label: "Llibre",    color: "#2050ff" } };
+
+const video = document.getElementById("video");
+const view = document.getElementById("view");
+const ctx = view.getContext("2d");
+const $ = id => document.getElementById(id);
+
+let G = null;                   // map geometry (map px)
+let mode = "guide";             // guide | test
+let guide = { dx: 0, dy: 0, s: 1, rot: 0 };   // user adjustment of the guide (img px, ×, rad)
+let Hguide = null;              // map -> img at Align (keyframe)
+let H = null;                   // map -> img now (raw from the server, no smoothing)
+let showMap = true;             // draw the tracked map outline in TEST mode
+let ws = null, evws = null;
+const tcan = document.createElement("canvas");  // track-px canvas used to encode frames
+let inFlight = 0, lastOk = 0, nReplies = 0, rateT0 = 0, fps = 0;
+let last = { inliers: 0, ms: 0, held: false, bases: [], t: 0 };
+let recent = [];                // per reply: Set of figurines detected (last RATE_N replies)
+
+// ------------------------------------------------------------------------------------------
+// Geometry helpers (3x3 homographies as nested arrays)
+// ------------------------------------------------------------------------------------------
+/** Apply homography M to point (x, y). */
+function apply(M, x, y) {
+  const w = M[2][0] * x + M[2][1] * y + M[2][2];
+  return [(M[0][0] * x + M[0][1] * y + M[0][2]) / w, (M[1][0] * x + M[1][1] * y + M[1][2]) / w];
+}
+/** 3x3 matrix product A·B. */
+function mul3(A, B) {
+  return A.map(row => [0, 1, 2].map(j => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
+}
+/** Screen pixels per img pixel (object-fit: contain). */
+function screenScale() {
+  const r = view.getBoundingClientRect();
+  return Math.min(r.width / view.width, r.height / view.height);
+}
+/** img px -> track px scale matrix S, and its inverse. */
+function trackScale() {
+  const sx = tcan.width / view.width, sy = tcan.height / view.height;
+  return [[[sx, 0, 0], [0, sy, 0], [0, 0, 1]], [[1 / sx, 0, 0], [0, 1 / sy, 0], [0, 0, 1]]];
+}
+/**
+ * Guide homography (map -> img): a similarity. The map centre goes to the frame centre plus
+ * (dx, dy), scaled by s0·s and rotated by rot; s0 makes the map fill GUIDE_FILL of the frame.
+ */
+function guideH() {
+  const [mw, mh] = G.size;
+  const s = GUIDE_FILL * Math.min(view.width / mw, view.height / mh) * guide.s;
+  const c = Math.cos(guide.rot) * s, sn = Math.sin(guide.rot) * s;
+  const tx = view.width / 2 + guide.dx, ty = view.height / 2 + guide.dy;
+  return [[c, -sn, tx - (c * mw / 2 - sn * mh / 2)], [sn, c, ty - (sn * mw / 2 + c * mh / 2)], [0, 0, 1]];
+}
+/** Vegueria display name from its slug. */
+function vegName(slug) { const v = G.vegueries.find(v => v.slug === slug); return v ? v.name : slug || "-"; }
+
+// ------------------------------------------------------------------------------------------
+// Drawing
+// ------------------------------------------------------------------------------------------
+/** Vegueria outlines (map px) through homography M (map -> img). */
+function drawMap(M, alpha) {
+  ctx.globalAlpha = alpha; ctx.strokeStyle = "#ff0000"; ctx.lineWidth = Math.max(1, view.width / 240);
+  ctx.beginPath();
+  for (const v of G.vegueries) for (const ring of v.rings) {
+    ring.forEach(([x, y], k) => { const [u, w] = apply(M, x, y); k ? ctx.lineTo(u, w) : ctx.moveTo(u, w); });
+    ctx.closePath();
+  }
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+/** Rings + labels on the detected figurines; base points come in track px -> img px with S^-1. */
+function drawBases(bases) {
+  const [, Si] = trackScale();
+  ctx.font = `bold ${Math.round(view.width / 36)}px sans-serif`;
+  for (const b of bases) {
+    const [x, y] = apply(Si, b.pt[0], b.pt[1]);
+    const col = FIGURES[b.figura] ? FIGURES[b.figura].color : "#fff";
+    ctx.beginPath(); ctx.arc(x, y, view.width / 30, 0, 7);
+    ctx.strokeStyle = col; ctx.lineWidth = view.width / 120; ctx.stroke();
+    const txt = `${b.figura} · ${vegName(b.vegueria)} · Ø${b.diam_cm} · h${b.hue} · s${b.sat}`;
+    ctx.lineWidth = 4; ctx.strokeStyle = "#000"; ctx.strokeText(txt, x + view.width / 25, y);
+    ctx.fillStyle = "#fff"; ctx.fillText(txt, x + view.width / 25, y);
+  }
+}
+
+// ------------------------------------------------------------------------------------------
+// Modes
+// ------------------------------------------------------------------------------------------
+/** Replace the button bar: list of [label, handler, secondary?]. */
+function buttons(list) {
+  $("bar").innerHTML = "";
+  for (const [label, fn, secondary] of list) {
+    const b = document.createElement("button");
+    b.textContent = label; b.onclick = fn; if (secondary) b.className = "secondary";
+    $("bar").appendChild(b);
+  }
+}
+function setMode(m) {
+  mode = m;
+  $("name").textContent = ""; $("rates").textContent = ""; $("status").textContent = "";
+  if (m === "guide") {
+    stopTracking();
+    $("banner").textContent = "Fit the red map on the drawing (drag / pinch), then Align.";
+    buttons([["Align", align], ["Reset guide", () => { guide = { dx: 0, dy: 0, s: 1, rot: 0 }; }, true]]);
+  } else {
+    $("banner").textContent = "TEST: place one figurine on a vegueria.";
+    buttons([["Re-align", () => setMode("guide"), true],
+             [showMap ? "Map: on" : "Map: off", () => { showMap = !showMap; setMode("test"); }, true]]);
+  }
+}
+/** Align: freeze the guide, send the current frame as keyframe, start tracking. */
+function align() {
+  Hguide = guideH(); H = Hguide;
+  recent = []; last = { inliers: 0, ms: 0, held: false, bases: [], t: 0 };
+  setMode("test");
+  startTracking();
+}
+
+// ------------------------------------------------------------------------------------------
+// Tracking + detection (server /ws/track) and events (/ws/events)
+// ------------------------------------------------------------------------------------------
+/** Encode the current video frame at track resolution, with a 1-byte prefix ("K" or "F"). */
+function grab(prefix) {
+  tcan.getContext("2d").drawImage(video, 0, 0, tcan.width, tcan.height);
+  return new Promise(res => tcan.toBlob(b => res(new Blob([prefix, b])), "image/jpeg", 0.7));
+}
+async function sendFrame() {
+  if (!ws || ws.readyState !== WebSocket.OPEN || mode !== "test" || inFlight >= IN_FLIGHT) return;
+  inFlight++;
+  const blob = await grab("F");
+  if (!ws || ws.readyState !== WebSocket.OPEN) { inFlight--; return; }
+  ws.send(blob);
+}
+function pump() { for (let i = inFlight; i < IN_FLIGHT; i++) sendFrame(); }
+
+function startTracking() {
+  stopTracking();
+  tcan.width = TRACK_W; tcan.height = Math.round(view.height * TRACK_W / view.width);
+  ws = new WebSocket(`wss://${location.host}/ws/track`);
+  ws.onopen = async () => {
+    lastOk = performance.now(); rateT0 = lastOk; nReplies = 0; inFlight = 0;
+    const [S] = trackScale();
+    // Where the map is in the keyframe (track px): the server needs it for the bases.
+    ws.send(JSON.stringify({ type: "keyframe", H_map2key: mul3(S, Hguide) }));
+    ws.send(JSON.stringify({ type: "source", source: "bases" }));   // server feeds the events
+    ws.send(await grab("K"));
+  };
+  ws.onmessage = ev => {
+    const j = JSON.parse(ev.data);
+    if (j.type === "track") {
+      nReplies++; inFlight = Math.max(0, inFlight - 1);
+      last = { inliers: j.inliers, ms: j.ms || 0, held: j.held, bases: j.bases || [], t: performance.now() };
+      recent.push(new Set(last.bases.map(b => b.figura))); if (recent.length > RATE_N) recent.shift();
+      if (j.ok) {
+        // H (map -> img now) = S^-1 · H_key2cur (track px) · S · H_guide. Raw, no smoothing.
+        const [S, Si] = trackScale();
+        H = mul3(Si, mul3(j.H, mul3(S, Hguide))); lastOk = performance.now();
+      }
+    } else if (j.type === "keyframe") {
+      $("banner").textContent = j.keypoints < 100 ? `Few features (${j.keypoints}): tracking may be weak.`
+                                                  : `TEST: place one figurine on a vegueria. (${j.keypoints} keypoints)`;
+    }
+    pump();
+  };
+  ws.onclose = () => { $("status").textContent = "tracking: disconnected"; };
+}
+function stopTracking() { if (ws) { ws.onclose = null; ws.close(); ws = null; } }
+
+/** Last placed/removed from /ws/events (the stability state machine on the server). */
+function listenEvents() {
+  evws = new WebSocket(`wss://${location.host}/ws/events`);
+  evws.onmessage = ev => {
+    const e = JSON.parse(ev.data);
+    if (e.type !== "placed" && e.type !== "removed") return;
+    const t = new Date().toLocaleTimeString();
+    $("event").textContent = `event ${t}: ${e.type.toUpperCase()} ${e.figura || "?"} · ${vegName(e.vegueria)}`;
+  };
+  evws.onclose = () => setTimeout(listenEvents, 2000);   // server restarted: reconnect
+}
+
+// ------------------------------------------------------------------------------------------
+// Touch: guide gestures (guide mode only)
+// ------------------------------------------------------------------------------------------
+const pointers = new Map();     // pointerId -> [clientX, clientY]
+let gestureStart = null;        // {guide, pts} at the start of a gesture
+function snapshot() { gestureStart = { guide: { ...guide }, pts: [...pointers.values()].map(p => [...p]) }; }
+view.addEventListener("pointerdown", ev => {
+  if (mode !== "guide") return;
+  pointers.set(ev.pointerId, [ev.clientX, ev.clientY]); snapshot();
+});
+view.addEventListener("pointermove", ev => {
+  if (mode !== "guide" || !pointers.has(ev.pointerId)) return;
+  pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  const pts = [...pointers.values()], g0 = gestureStart.guide, p0 = gestureStart.pts;
+  const k = 1 / screenScale();                       // screen px -> img px
+  if (pts.length === 1 && p0.length === 1) {         // drag
+    guide = { ...g0, dx: g0.dx + (pts[0][0] - p0[0][0]) * k, dy: g0.dy + (pts[0][1] - p0[0][1]) * k };
+  } else if (pts.length >= 2 && p0.length >= 2) {    // pinch: scale + rotate + move midpoint
+    const d = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const m0 = mid(p0[0], p0[1]), m1 = mid(pts[0], pts[1]);
+    guide = { s: g0.s * d(pts[0], pts[1]) / d(p0[0], p0[1]), rot: g0.rot + ang(pts[0], pts[1]) - ang(p0[0], p0[1]),
+              dx: g0.dx + (m1[0] - m0[0]) * k, dy: g0.dy + (m1[1] - m0[1]) * k };
+  }
+});
+const endPointer = ev => { if (pointers.delete(ev.pointerId)) snapshot(); };
+view.addEventListener("pointerup", endPointer);
+view.addEventListener("pointercancel", endPointer);
+
+// ------------------------------------------------------------------------------------------
+// Main loop
+// ------------------------------------------------------------------------------------------
+function loop() {
+  ctx.drawImage(video, 0, 0, view.width, view.height);
+  const now = performance.now();
+  if (mode === "guide") drawMap(guideH(), 0.6);
+  else {
+    const lost = now - lastOk > LOST_MS;
+    if (showMap) drawMap(H, lost ? 0.2 : 0.45);
+    const bases = now - last.t < 500 ? last.bases : [];        // drop stale detections
+    drawBases(bases);
+    const top = bases[0];
+    $("name").textContent = top ? `${FIGURES[top.figura].label} · ${vegName(top.vegueria)}` : "— cap figura —";
+    if (now - rateT0 > 1000) { fps = nReplies * 1000 / (now - rateT0); nReplies = 0; rateT0 = now; }
+    $("status").textContent = `${fps.toFixed(1)} fps · ${last.inliers} inliers · server ${last.ms.toFixed(0)} ms` +
+                              (last.held ? " · held" : "") + (lost ? " · LOST" : "");
+    $("rates").innerHTML = Object.entries(FIGURES).map(([slug, f]) => {
+      const n = recent.filter(s => s.has(slug)).length;
+      return `<span style="color:${f.color}">${f.label}</span>: ${recent.length ? Math.round(100 * n / recent.length) : 0} %`;
+    }).join("<br>") + `<br><small>detected in the last ${recent.length} frames</small>`;
+  }
+  requestAnimationFrame(loop);
+}
+
+async function main() {
+  try {
+    const r = await fetch("/assets/map_geometry.json");
+    if (!r.ok) throw new Error(r.status);
+    G = await r.json();
+  } catch (e) { $("banner").textContent = "Cannot load /assets/map_geometry.json (" + e.message + ")"; return; }
+  if (!navigator.mediaDevices) { $("banner").textContent = "No camera API: needs HTTPS. Now on " + location.protocol; return; }
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  } catch (e) { $("banner").textContent = "Camera error: " + e.message; return; }
+  await video.play();
+  view.width = video.videoWidth; view.height = video.videoHeight;   // canvas = img px
+  listenEvents();
+  setMode("guide");
+  loop();
+}
+main();
+</script>
+</body>
+</html>

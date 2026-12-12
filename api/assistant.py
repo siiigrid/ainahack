@@ -1,4 +1,4 @@
-"""Voice/text assistant for Catalunya Màgica: decide what the user wants, then do it.
+"""Voice/text assistant for Enruca't: decide what the user wants, then do it.
 
 Flow (one user utterance):
 
@@ -426,7 +426,7 @@ def retrieve(query: str, docs: list[Doc], culture: Optional[str] = None,
 
 
 ANSWER_SYSTEM = (
-    "Ets el guia de Catalunya Màgica, un joc per a infants de 6 a 12 anys. Respon sempre en català, "
+    "Ets el guia d'Enruca't, un joc per a infants de 6 a 12 anys. Respon sempre en català, "
     "en 2 o 3 frases curtes i senzilles, amb to alegre. Fes servir NOMÉS la informació dels textos "
     "que et dono. Si els textos no responen la pregunta, digues que encara no ho saps. "
     "No t'inventis noms, dates ni llocs. Si un text és una llegenda, digues que és una llegenda."
