@@ -125,19 +125,20 @@ revisa una persona. La IA no és la font de veritat cultural.
 4. **Pregunta a l'Enruc** → Preguntar a l'enruc, **Quins castellers hi han a tarragona?**".
 5. **Juguem! → Històries**: apuntar el mòbil al mapa. *"Apunta el mòbil al mapa"* → el troba sol,
    sense tocar res.
-6. **Posar el gegant** a una vegueria → *"Gegant · Penedès"* → l'Enruc l'anuncia → **Som-hi!**
-7. **Història**: text a la pantalla i la veu de l'Enruc.
-8. *"Tens algun dubte?"* → el nen **pregunta en veu alta** (p. ex. *"Com es diuen els gegants?"*)
+6. **Moure el llibre pel mapa** Uns segons a cada vagueria
+7. **Posar el gegant** a una vegueria → *"Gegant · Penedès"* → l'Enruc l'anuncia → **Som-hi!**
+8. **Història**: text a la pantalla i la veu de l'Enruc.
+9. *"Tens algun dubte?"* → el nen **pregunta en veu alta** (p. ex. *"Com es diuen els gegants?"*)
    → es veu la transcripció i l'Enruc respon.
-9. **La pregunta de l'Enruc** → resposta correcta → confeti, fotos d'arxiu del lloc.
-10. **Una altra figura**: posar el casteller i el llibre alhora → *"Posa només una figura"*;
+10. **La pregunta de l'Enruc** → resposta correcta → confeti, fotos d'arxiu del lloc.
+11. **Una altra figura**: posar el casteller i el llibre alhora → *"Posa només una figura"*;
    treure'n una → torna a funcionar.
-11. **Casa → Viatges**: el mapa de Catalunya pintat per etapes. Tocar **Barcelona** → la 3a missió
+12. **Casa → Viatges**: el mapa de Catalunya pintat per etapes. Tocar **Barcelona** → la 3a missió
    → **Puja la foto** (trieu de la galeria una foto real del lloc, preparada abans: el model
    rebutja fotos d'una pantalla, i és millor que no ho faci en directe) →
    *"Comprovant la foto…"* → acceptada → **conquesta**: confeti, la regió es torna or.
-12. Amb aquests +100 XP l'**Enruc evoluciona** (si no arriba, un toc a `+50 gegants` del panell dev).
-13. **El pas del temps**: panell dev → `+1 dia` unes quantes vegades → l'Enruc es posa **trist**
+13. Amb aquests +100 XP l'**Enruc evoluciona** (si no arriba, un toc a `+50 gegants` del panell dev).
+14. **El pas del temps**: panell dev → `+1 dia` unes quantes vegades → l'Enruc es posa **trist**
     → jugar una història → torna a estar content.
 
 Si el mapa no es troba en 6 s, surt l'encaix manual (mapa vermell + **Encaixa!**): no talleu la
