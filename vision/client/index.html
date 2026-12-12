@@ -43,7 +43,11 @@
              his mood changes, and dozes (💤) after 3 unanswered remarks. &dev=1 shows a 🛠
              developer panel (time travel, feed/starve, XP, reset, behave now; the data API must
              run with ENRUC_DEV=1).
+             States (USERXP.md §3.1): he does ONE thing at a time, enrucAct = waiting / greeting /
+             announcing / telling / asking / reacting / evolving / dozing. Only enrucTo() changes it.
              Display/audio only: never touches the /ws/events contract.
+  7. PHOTO:   tap 📷 -> pick a photo from the phone -> /enruc/photo feeds his `foto` need. No
+             location is sent or stored, and other children never see it.
   (Landmark calibration, iteration 1, is still in the code but hidden from the UI.)
 
   Frames: "img"   = pixels of the camera video (the canvas has the same size);
@@ -87,6 +91,11 @@
            display: none; }
   #mini { position: fixed; top: 48px; right: 8px; width: 120px; height: 118px;
           background: rgba(255,255,255,.85); display: none; }
+  /* Photo for Enruc: under the mic. Long-press only (adult step); the ring fills while held. */
+  #photo { position: fixed; top: 122px; right: 10px; width: 56px; height: 56px; border-radius: 50%; z-index: 5;
+           border: 0; background: #2d6cdf; color: #fff; font-size: 26px; display: none;
+           touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #photo:disabled { opacity: .5; }
   /* Live mic captions (mic.js). Button top-right, captions under the banner. */
   #mic { position: fixed; top: 56px; right: 10px; width: 56px; height: 56px; border-radius: 50%;
          border: 2px solid #fff; background: rgba(0,0,0,.55); color: #fff; font-size: 26px; padding: 0; }
@@ -123,7 +132,7 @@
   #enruc-needs b { display: block; height: 100%; }
   #enruc-needs div.want { animation: want .9s ease-in-out infinite alternate; }
   @keyframes want { from { transform: scale(1) } to { transform: scale(1.18) } }
-  #enruc-left { position: fixed; left: 10px; right: calc(var(--ruc) - 28px); bottom: 112px; z-index: 3;
+  #enruc-left { position: fixed; left: 10px; right: max(156px, calc(var(--ruc) - 10px)); bottom: 112px; z-index: 3;
                 display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
   #enruc-bubble { pointer-events: auto; background: #fff; color: #222; border-radius: 14px 14px 4px 14px;
                   padding: 8px 11px; font-size: 16px; line-height: 1.3; max-height: 34vh; overflow: auto;
@@ -142,7 +151,7 @@
                  filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
   #enruc.ph0 #enruc-art { scale: .78; } #enruc.ph2 #enruc-art { scale: 1.08; }
   #enruc-xp { position: absolute; right: 6px; bottom: calc(100% + 50px); padding: 2px 7px; border-radius: 9px;
-              background: rgba(0,0,0,.6); font-size: 12px; white-space: nowrap; }
+              background: rgba(0,0,0,.6); font-size: 12px; max-width: 118px; text-align: right; }
   #enruc-xp i { display: inline-block; vertical-align: middle; width: 46px; height: 5px; margin-left: 5px;
                 border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
   #enruc-xp b { display: block; height: 100%; background: #ffd54f; }
@@ -162,6 +171,12 @@
   #enruc-zzz { position: absolute; left: 10%; top: 0; font-size: calc(var(--ruc) * .2); display: none;
                animation: zzz 2s ease-in-out infinite; }
   #enruc.sleep #enruc-zzz { display: block; }
+  /* Activity cue by his head (USERXP.md §3.1), from data-act, set only by enrucTo(). */
+  #enruc-cue { position: absolute; left: 6%; top: 4%; font-size: calc(var(--ruc) * .2); display: none;
+               animation: want .9s ease-in-out infinite alternate; }
+  #enruc[data-act="telling"] #enruc-cue, #enruc[data-act="asking"] #enruc-cue,
+  #enruc[data-act="listening"] #enruc-cue, #enruc[data-act="thinking"] #enruc-cue { display: block; }
+  #enruc[data-act="asking"] #enruc-art { rotate: -7deg; }   /* head tilted: waiting for the answer */
   #enruc.sleep #enruc-art { scale: 1 .94; translate: 0 5%; }
   @keyframes zzz { 50% { translate: 0 -12px; opacity: .5 } }
   /* Developer panel (&dev=1). */
@@ -187,8 +202,10 @@
 <div id="story"></div>
 <div id="bar"></div>
 <button id="mic" aria-label="Micròfon">🎤</button>
+<button id="photo" aria-label="Puja una foto per a l'Enruc">📷</button>
+<input id="photofile" type="file" accept="image/*" hidden>
 <div id="caption"></div>
-<div id="enruc"><div id="enruc-xp"></div><div id="enruc-needs"></div><div id="enruc-body"><div id="enruc-art"><img id="enruc-img" alt=""><span id="enruc-emoji">🫏</span><span id="enruc-badge"></span></div><span id="enruc-tear">💧</span><span id="enruc-zzz">💤</span></div></div>
+<div id="enruc"><div id="enruc-xp"></div><div id="enruc-needs"></div><div id="enruc-body"><div id="enruc-art"><img id="enruc-img" alt=""><span id="enruc-emoji">🫏</span><span id="enruc-badge"></span></div><span id="enruc-tear">💧</span><span id="enruc-zzz">💤</span><span id="enruc-cue"></span></div></div>
 <button id="devbtn">🛠</button><div id="devpanel"></div>
 <div id="enruc-left"><div id="enruc-bubble"></div><div id="enruc-quiz"></div></div>
 
@@ -504,6 +521,7 @@ function setMode(m) {
   if (m === "guide") {
     stopTracking();
     stopStory();
+    if (ENRUC && enrucAct !== "asking" && enrucAct !== "dozing") enrucTo("waiting");
     banner.textContent = "Fit the red map on the drawing: drag with 1 finger, pinch/rotate with 2. Then Align.";
     buttons([["Align", align],
              ["Reset guide", () => { guide = { dx: 0, dy: 0, s: 1, rot: 0 }; }, { secondary: true }]]);
@@ -679,7 +697,7 @@ function ensurePhotos(vegName) {
   if (!id) return null;
   if (photos[id]) return photos[id] === "loading" ? null : photos[id];
   photos[id] = "loading";
-  fetch(`${API}/vegueries/${id}/images?include_data=true&limit=200`).then(r => r.json()).then(list => {
+  fetch(`${API}/vegueries/${id}/images?include_data=true&limit=200${meId ? "&user_id=" + meId : ""}`).then(r => r.json()).then(list => {
     const out = { mine: [], others: [] };
     for (const it of list) {
       const im = new Image(); im.src = "data:image/jpeg;base64," + it.data_base64;
@@ -795,6 +813,33 @@ async function enrucPost(path, body) {
   if (!r.ok) throw new Error(`enruc ${path} ${r.status}`);
   return r.json();
 }
+
+/*
+ * What he is doing now (USERXP.md §3.1): exactly one activity, changed only by enrucTo().
+ *   waiting -> announcing -> telling -> asking -> reacting -> waiting      (the home loop)
+ *   greeting: after Align.  evolving: after a story (then asking) or an answer (then waiting).
+ *   dozing: 3 remarks or a question ignored; any act of the kid wakes him.
+ *   listening / thinking: reserved for voice (the kid speaks / he prepares the reply).
+ * Rules: only the kid interrupts him (stopStory() bumps narrSeq, so the old flow gives up);
+ * remarks and mood reactions happen only while "waiting", so he never cuts himself off.
+ */
+const ENRUC_CUE = { telling: "📖", asking: "❓", listening: "👂", thinking: "💭" };
+const ENRUC_ACTS = ["waiting", "greeting", "announcing", "telling", "asking", "reacting", "evolving",
+                    "dozing", "listening", "thinking"];
+const ASK_DOZE_MS = 90000;        // a question left unanswered this long: he dozes, it stays open
+let enrucAct = "waiting";
+let enrucPair = null;             // "vegueria|figura" being announced / told / asked, or null
+/** Change activity: cue, doze look, idle clock. Back to waiting -> a pending mood reaction. */
+function enrucTo(act) {
+  if (!ENRUC_ACTS.includes(act)) throw new Error("enruc: unknown activity " + act);
+  enrucAct = act;
+  enrucEl.dataset.act = act;
+  enrucEl.classList.toggle("sleep", act === "dozing");
+  document.getElementById("enruc-cue").textContent = ENRUC_CUE[act] || "";
+  enrucLastAct = Date.now();      // idle time counts from the end of the last activity
+  if (act === "waiting" || act === "dozing") enrucPair = null;
+  if (act === "waiting") setTimeout(enrucMoodCheck, 700);
+}
 /** Show Enruc's bubble (html already escaped); empty hides it. */
 function enrucSay(html) {
   enrucEl.style.display = "block";
@@ -832,6 +877,14 @@ function enrucArt(mood, form = "ruquet") {
  * icon per need. A mood change (after the first render) makes him react on his own.
  */
 let enrucMood = null, enrucState = null;
+let enrucSaidMood = null;         // the last mood he talked about; differs from enrucMood -> he reacts
+/** He notices he feels different, but only when free; else enrucTo("waiting") or the poll retries. */
+function enrucMoodCheck() {
+  if (!enrucMood || !enrucSaidMood || enrucMood === enrucSaidMood) return;
+  if (enrucAct !== "waiting" || enrucIdleBusy || mode !== "point") return;
+  enrucSaidMood = enrucMood;
+  enrucIdle("mood");
+}
 function enrucRender(st) {
   if (!st || !st.needs) return;
   enrucState = st;
@@ -844,8 +897,9 @@ function enrucRender(st) {
   const pct = ev.next_xp ? Math.min(100, Math.round(100 * ev.xp_total / ev.next_xp)) : 100;
   document.getElementById("enruc-xp").innerHTML =
     `${esc(ev.label)} · ${ev.xp_total}${ev.next_xp ? "/" + ev.next_xp : ""} XP<i><b style="width:${pct}%"></b></i>`;
-  if (enrucMood && st.mood !== enrucMood) enrucIdle("mood");     // he notices he feels different
   enrucMood = st.mood;
+  if (!enrucSaidMood) enrucSaidMood = st.mood;                   // first render: nothing to react to
+  enrucMoodCheck();
   // Bars show how FULL he is (100 - need): green >= 50, amber >= 20, red below.
   enrucNeeds.innerHTML = `<div>${MOOD_FACE[st.mood] || "🙂"}</div>` + Object.entries(st.needs).map(([k, v]) => {
     const full = 100 - v, col = full >= 50 ? "#4caf50" : full >= 20 ? "#ffb300" : "#e53935";
@@ -855,7 +909,7 @@ function enrucRender(st) {
 
 /**
  * Play a WAV blob on the shared (unlocked) `narr` element. Resolves true when it ends, false if
- * something else stopped it (stopStory, a newer request). `seq` is the narrSeq of the caller.
+ * something else stopped it (stopStory, a tap, a newer request). `seq` is the narrSeq of the caller.
  */
 function playBlob(blob, seq) {
   return new Promise(resolve => {
@@ -872,7 +926,7 @@ function playBlob(blob, seq) {
       if (seq !== narrSeq) return done(false);
       narr.addEventListener("ended", onEnd); narr.addEventListener("pause", onPause);
       enrucAv.classList.add("talking");
-    }).catch(() => done(false));
+    }).catch(() => done(null));      // null = the browser refused to play (caller may show text)
   });
 }
 /** Enruc says `text` aloud (Matxa, cached on the server). No TTS (no key/offline) -> text only. */
@@ -898,54 +952,84 @@ function enrucQuizButtons(q) {
   enrucQuizEl.style.display = "flex";
 }
 
-/** After Align: Enruc says hello (by the kid's first name). */
+/** After Align: Enruc says hello (by the kid's first name), unless he is in the middle of something. */
 async function enrucHello() {
+  const free = () => ["waiting", "dozing", "greeting"].includes(enrucAct) && !enrucQuiz;
+  if (!free()) return;
+  const seq0 = narrSeq;
   try {
     const st = await fetch(`${API}/assistant/enruc/${encodeURIComponent(meId || "-")}`).then(r => r.json());
+    if (seq0 !== narrSeq || !free()) return;         // the kid placed something meanwhile
+    stopStory();
+    const seq = narrSeq;
+    enrucTo("greeting");
     enrucVoice = st.voice || enrucVoice;
     enrucRender(st.state); enrucSay(esc(st.say));
-    stopStory(); await enrucSpeak(st.say, narrSeq);
-  } catch (e) { console.warn("enruc hello", e); }
+    enrucSaidMood = enrucMood;                       // the hello already fits his mood
+    await enrucSpeak(st.say, seq);
+    if (seq === narrSeq) enrucTo("waiting");
+  } catch (e) { console.warn("enruc hello", e); if (enrucAct === "greeting") enrucTo("waiting"); }
+}
+
+/** No sound for a story: leave its text on screen long enough to read it. False if interrupted. */
+async function enrucReadTime(text, seq) {
+  const end = Date.now() + Math.max(5000, text.split(/\s+/).length * 500);   // ~2 words/s, read by an adult
+  while (Date.now() < end && seq === narrSeq) await new Promise(r => setTimeout(r, 250));
+  return seq === narrSeq;
 }
 
 /** The figurine `fig` stood still on vegName: announce, story, then the question. */
 async function enrucPlace(vegName, fig) {
   const pair = vegName + "|" + fig;
-  if (pair === narrVeg) return;              // same pair re-detected while its story plays
+  if (pair === enrucPair) return;            // same pair re-detected while he is busy with it
   enrucActive();
   stopStory();
   enrucQuizButtons(null);                    // a new placement drops an unanswered question
   if (!meId) return enrucHello();
-  const seq = narrSeq;
-  narrVeg = pair;
+  const seq = narrSeq;                       // changes as soon as the kid interrupts: then give up
+  enrucTo("announcing");
+  enrucPair = pair;
   try {
     const j = await enrucPost("place", { user: meId, vegueria: vegName, figura: fig });
     if (seq !== narrSeq) return;
     enrucRender(j.state); enrucSay(esc(j.say));
-    // Fetch the story audio while Enruc announces (Matxa is ~6 s cold for a story).
-    const storyBlob = j.story ? fetch(API + j.story.audio_url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }) : null;
-    const spoke = await enrucSpeak(j.say, seq);
-    if (!j.story || !spoke) { if (seq === narrSeq) narrVeg = null; return; }
-    enrucSay(`⏳ ${esc(j.story.title)}`);
+    // Fetch the story audio while Enruc announces (Matxa is ~6 s cold for a story). null = no audio.
+    const storyBlob = j.story && fetch(API + j.story.audio_url)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .catch(e => { console.warn("enruc story audio", e); return null; });
+    await enrucSpeak(j.say, seq);
+    if (seq !== narrSeq) return;
+    if (!j.story) return enrucTo("waiting");
+    enrucTo("telling");
+    const show = icon => enrucSay(`${icon} <b>${esc(j.story.title)}</b> <small>(toca per aturar)</small><br>${esc(j.story.content)}`);
+    show("⏳");
     const blob = await storyBlob;
     if (seq !== narrSeq) return;
-    enrucSay(`🔊 <b>${esc(j.story.title)}</b> <small>(toca per aturar)</small>`);
-    const heard = await playBlob(blob, seq);
-    storyEl.style.display = "none";
-    if (!heard) return;                      // interrupted: no question, not counted as heard
+    show(blob ? "🔊" : "📖");
+    let heard = blob ? await playBlob(blob, seq) : null;
+    if (seq !== narrSeq) return;
+    if (heard === null) { show("📖"); heard = await enrucReadTime(j.story.content, seq); }
+    if (seq !== narrSeq) return;
+    if (!heard) return enrucTo("waiting");   // stopped early: no question, not counted as heard
     const h = await enrucPost("heard", { user: meId, story_id: j.story.id });
     if (seq !== narrSeq) return;
     enrucRender(h.state);
-    if (h.evolved && !(await enrucEvolve(h.evolved, seq))) return;   // he grows, then asks
+    if (h.evolved) await enrucEvolve(h.evolved, seq);                // he grows, then asks
+    if (seq !== narrSeq) return;
     if (h.kind === "question") {
+      enrucTo("asking");
       enrucQuizButtons(h.quiz);
       enrucSay(`Ara una pregunta!<br><b>${esc(h.quiz.sentence)}</b>`);
-    } else enrucSay(esc(h.say));
-    await enrucSpeak(h.say, seq);
+      await enrucSpeak(h.say, seq);
+      if (seq === narrSeq && enrucAct === "asking") enrucLastAct = Date.now();   // time to think starts now
+    } else {
+      enrucSay(esc(h.say));
+      await enrucSpeak(h.say, seq);
+      if (seq === narrSeq) enrucTo("waiting");
+    }
   } catch (e) {
     console.warn("enruc place", vegName, fig, e);
-  } finally {
-    if (seq === narrSeq) narrVeg = null;     // done: placing the same pair again starts over
+    if (seq === narrSeq) enrucTo("waiting");   // server unreachable: placing it again retries
   }
 }
 
@@ -954,22 +1038,35 @@ async function enrucAnswer(choice) {
   if (!enrucQuiz || !meId) return;
   stopStory();                        // stop Enruc mid-question if the kid already knows
   enrucActive();
+  const quiz = enrucQuiz;
   enrucQuiz = null;                   // one answer per question (no double taps)
+  enrucTo("reacting");
   const seq = narrSeq;
   const bs = [...enrucQuizEl.querySelectorAll("button")];
   bs.forEach(b => b.disabled = true);
   try {
     const j = await enrucPost("answer", { user: meId, choice });
+    if (seq !== narrSeq) return;
     enrucRender(j.state); enrucSay(esc(j.say));
     if (j.kind !== "no_quiz") {
       bs.find(b => +b.dataset.choice === j.answer)?.classList.add("right");
       if (j.kind === "wrong") bs.find(b => +b.dataset.choice === j.choice)?.classList.add("wrong");
     }
+    if (j.kind === "correct") enrucAnim("hop");
     setTimeout(() => { if (!enrucQuiz) enrucQuizButtons(null); }, 4000);
-    if (await enrucSpeak(j.say, seq) && j.evolved) await enrucEvolve(j.evolved, seq);
-  } catch (e) { console.warn("enruc answer", e); }
+    await enrucSpeak(j.say, seq);
+    if (seq === narrSeq && j.evolved) await enrucEvolve(j.evolved, seq);
+    if (seq === narrSeq) enrucTo("waiting");
+  } catch (e) {
+    console.warn("enruc answer", e);
+    if (seq === narrSeq) { enrucQuizButtons(quiz); enrucTo("asking"); }   // not sent: let the kid tap again
+  }
 }
-enrucBubble.addEventListener("click", stopStory);   // tap the bubble to make Enruc stop talking
+/** Tap the bubble: an announcement or a story stops for good; any other line is just cut short. */
+enrucBubble.addEventListener("click", () => {
+  if (enrucAct === "announcing" || enrucAct === "telling") { stopStory(); enrucSay(""); enrucActive(); enrucTo("waiting"); }
+  else narr.pause();                  // the flow goes on (the question stays, he still evolves)
+});
 if (ENRUC) setInterval(() => {
   if (meId && mode === "point") fetch(`${API}/assistant/enruc/${encodeURIComponent(meId)}`)
     .then(r => r.json()).then(st => enrucRender(st.state)).catch(() => {});
@@ -978,6 +1075,7 @@ if (ENRUC) setInterval(() => {
 // ---- Slice 3: evolution playback, a life of his own, developer panel ----------------------
 /** He evolved ({form, label, say}): flash + spin, new look, he says it. Resolves like enrucSpeak. */
 async function enrucEvolve(ev, seq) {
+  enrucTo("evolving");                // the caller decides what comes next
   enrucEl.classList.add("evolving");
   setTimeout(() => enrucEl.classList.remove("evolving"), 2700);
   enrucSay(`✨ <b>${esc(ev.label)}</b> ✨<br>${esc(ev.say)}`);
@@ -987,9 +1085,10 @@ async function enrucEvolve(ev, seq) {
 /*
  * Autonomy. The phone decides WHEN, the server (/enruc/idle) decides WHAT from his state.
  * - Idle timer: no kid activity for a random 40-70 s and he is not busy -> one behaviour.
- * - Mood change seen in enrucRender -> he reacts at once ("Snif... em sento sol").
- * - After MAX_REMARKS (server) unanswered remarks he only dozes (💤) until the kid acts.
- * Busy = talking, a story playing, a question open, or a placement in progress: never interrupt.
+ * - Mood change -> he reacts as soon as he is free (enrucMoodCheck).
+ * - After MAX_REMARKS (server) unanswered remarks he only dozes (💤, silent) until the kid acts.
+ * - A question ignored for ASK_DOZE_MS -> he dozes too; its buttons stay and still work.
+ * All of it only while he is "waiting" (enrucAct): never interrupt.
  */
 const IDLE_MIN_MS = 40000, IDLE_JITTER_MS = 30000;   // dev panel can shorten these
 let enrucLastAct = Date.now(), enrucRemarks = 0, enrucNextIdle = IDLE_MIN_MS + Math.random() * IDLE_JITTER_MS;
@@ -999,28 +1098,29 @@ const nextIdleMs = () => enrucFast ? 8000 : IDLE_MIN_MS + Math.random() * IDLE_J
 function enrucActive() {
   enrucLastAct = Date.now(); enrucRemarks = 0;
   enrucNextIdle = nextIdleMs();
-  enrucEl.classList.remove("sleep");
+  if (enrucAct === "dozing") enrucTo(enrucQuiz ? "asking" : "waiting");
 }
-function enrucBusy() { return enrucIdleBusy || !narr.paused || !!enrucQuiz || !!narrVeg; }
-/** Play one animation class for its duration. */
+/** Play one animation class for its duration ("sleep" = go to doze). */
 function enrucAnim(name) {
-  if (!name || name === "sleep") { if (name) enrucEl.classList.add("sleep"); return; }
+  if (!name) return;
+  if (name === "sleep") { enrucSay(""); enrucTo("dozing"); return; }
   enrucEl.classList.add("anim-" + name);
   setTimeout(() => enrucEl.classList.remove("anim-" + name), 2200);
 }
 /**
  * Ask the server for a spontaneous behaviour and perform it (reason: "timer" | "mood").
- * force (dev panel): even if busy or not aligned yet.
+ * Dropped if the kid does something before he speaks. force (dev panel): even if not aligned yet.
  */
 async function enrucIdle(reason = "timer", force = false) {
-  if (!ENRUC || !meId || (!force && (mode !== "point" || enrucBusy()))) return;
+  if (!ENRUC || !meId || enrucIdleBusy || enrucAct !== "waiting" || (!force && mode !== "point")) return;
   enrucIdleBusy = true;
+  const seq0 = narrSeq;
   try {
     const b = await enrucPost("idle", { user: meId, reason, remarks: enrucRemarks });
-    if (b.anim !== "sleep") enrucEl.classList.remove("sleep");
+    if (seq0 !== narrSeq || enrucAct !== "waiting") return;
     enrucAnim(b.anim);
     if (b.say) {
-      enrucRemarks++;
+      if (reason === "timer") enrucRemarks++;
       enrucSay(esc(b.say));
       stopStory(); await enrucSpeak(b.say, narrSeq);
     }
@@ -1031,7 +1131,11 @@ async function enrucIdle(reason = "timer", force = false) {
     enrucNextIdle = nextIdleMs();
   }
 }
-if (ENRUC) setInterval(() => { if (Date.now() - enrucLastAct > enrucNextIdle) enrucIdle("timer"); }, 3000);
+if (ENRUC) setInterval(() => {
+  const idle = Date.now() - enrucLastAct;
+  if (enrucAct === "waiting" && idle > enrucNextIdle) enrucIdle("timer");
+  if (enrucAct === "asking" && narr.paused && idle > ASK_DOZE_MS) enrucTo("dozing");
+}, 3000);
 document.getElementById("enruc-body").style.pointerEvents = "auto";
 document.getElementById("enruc-body").addEventListener("click", () => {   // tap him: he reacts
   enrucActive(); enrucAnim("hop");
@@ -1060,7 +1164,7 @@ if (ENRUC && DEV) {
   const out = () => document.getElementById("devout");
   async function devShow() {
     try { const st = await fetch(`${API}/assistant/enruc/${encodeURIComponent(meId || "-")}`).then(r => r.json());
-          enrucRender(st.state); out().textContent = JSON.stringify(st.state, null, 1); } catch (e) { out().textContent = String(e); }
+          enrucRender(st.state); out().textContent = `activitat: ${enrucAct}\n` + JSON.stringify(st.state, null, 1); } catch (e) { out().textContent = String(e); }
   }
   panel.addEventListener("click", async e => {
     const f = e.target.dataset && e.target.dataset.f;
@@ -1068,7 +1172,7 @@ if (ENRUC && DEV) {
     if (!meId) { out().textContent = "Cap nen: obre la pàgina amb ?user=..."; return; }
     const [act, a1, a2] = f.split(":");
     try {
-      if (act === "idle") { stopStory(); enrucQuizButtons(null); narrVeg = null;
+      if (act === "idle") { stopStory(); enrucQuizButtons(null); enrucActive(); enrucTo("waiting");
                             await enrucIdle(a1, true); return devShow(); }
       if (act === "hello") { await enrucHello(); return devShow(); }
       if (act === "fast") { enrucFast = !enrucFast; enrucNextIdle = nextIdleMs();
@@ -1081,9 +1185,10 @@ if (ENRUC && DEV) {
                                                             body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) { out().textContent = `${r.status}: ${j.detail || ""}`; return; }
-      if (act === "reset") enrucMood = null;                 // a fresh Ruquet: no "mood change" reaction
+      if (act === "reset") enrucSaidMood = null;                 // a fresh Ruquet: no "mood change" reaction
       enrucRender(j.state); out().textContent = JSON.stringify(j.state, null, 1);
-      if (j.evolved) { stopStory(); await enrucEvolve(j.evolved, narrSeq); }
+      if (j.evolved) { stopStory(); enrucQuizButtons(null); const seq = narrSeq;
+                       await enrucEvolve(j.evolved, seq); if (seq === narrSeq) enrucTo("waiting"); }
     } catch (err) { out().textContent = String(err); }
   });
 }
@@ -1225,6 +1330,77 @@ async function main() {
   loadHands().then(h => { hands = h; if (mode === "point") banner.textContent = pointBanner(); })
              .catch(e => { console.warn(e); if (source === "finger") banner.textContent = "Hand model failed (" + e.message + "). Tap to test."; });
 }
+
+// ------------------------------------------------------------------------------------------
+// Photo for Enruc: tap 📷 -> pick a photo the family already has -> it is shrunk here (which also
+// drops its EXIF data, GPS included) -> POST /enruc/photo. No location is sent: where the phone is
+// now says nothing about where an old photo was taken.
+// ------------------------------------------------------------------------------------------
+const photoBtn = document.getElementById("photo"), photoFile = document.getElementById("photofile");
+const PHOTO_MAX_PX = 1280;
+if (ENRUC) photoBtn.style.display = "block";
+
+/** Enruc says one line as an activity of his own, so his idle remarks wait until he is done. */
+async function photoSay(text) {
+  const seq = narrSeq;
+  enrucSay(esc(text));
+  await enrucSpeak(text, seq);
+  return seq === narrSeq;         // false: something newer took over (it also owns his activity)
+}
+/** Stop whatever he is doing; returns once he is ready for the photo. */
+function photoBegin() {
+  enrucActive(); stopStory(); enrucQuizButtons(null);
+  if (typeof enrucTo === "function") enrucTo("reacting");
+}
+const photoEnd = () => { if (typeof enrucTo === "function") enrucTo("waiting"); };
+
+photoBtn.addEventListener("click", async () => {
+  if (meId) { photoFile.value = ""; photoFile.click(); return; }   // the picker must open inside the tap
+  photoBegin();
+  if (await photoSay("Entra amb el teu nom i em podràs ensenyar fotos!")) photoEnd();
+});
+
+/** File -> base64 JPEG (no data: prefix), longest side <= PHOTO_MAX_PX, EXIF dropped. */
+async function photoShrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();        // <img> applies the EXIF rotation
+    const k = Math.min(1, PHOTO_MAX_PX / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82).split(",")[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+/** The picker (or its own camera option) may have stopped our live video (iOS): bring the map back. */
+async function photoResumeVideo() {
+  try {
+    const t = video.srcObject && video.srcObject.getVideoTracks()[0];
+    if (!t || t.readyState === "ended") video.srcObject = await navigator.mediaDevices.getUserMedia({
+      audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    if (video.paused) await video.play();
+  } catch (e) { console.warn("resume video", e); banner.textContent = "Torna a carregar la pàgina per veure el mapa"; }
+}
+photoFile.addEventListener("cancel", photoResumeVideo);
+photoFile.addEventListener("change", async () => {
+  const file = photoFile.files[0];
+  photoResumeVideo();
+  if (!file) return;
+  photoBtn.disabled = true;
+  photoBegin(); enrucSay("📷 A veure, a veure...");
+  const seq = narrSeq;
+  let say = "Ui, no he pogut veure la foto. Ho tornem a provar?", j = null;
+  try {
+    j = await enrucPost("photo", { user: meId, data_base64: await photoShrink(file) });
+    say = j.say;
+    if (j.vegueria) delete photos[vegIds[norm(j.vegueria)]];   // show it on the map next time
+  } catch (e) { console.warn("enruc photo", e); }
+  photoBtn.disabled = false;
+  if (j) enrucRender(j.state);
+  if (seq !== narrSeq) return;    // the kid already moved on to something else
+  if (j) enrucAnim("hop");
+  if (await photoSay(say)) photoEnd();
+});
 
 // ------------------------------------------------------------------------------------------
 // Live mic captions (client/mic.js): tap the mic, speak, see what you said. Captions only, no

@@ -43,9 +43,10 @@ FILL = {"historia": 100.0, "joc": 100.0, "foto": 100.0}
 
 def test_need_levels_linear_capped_and_never_fed_is_full(monkeypatch):
     last = {"historia": T0, "joc": T0 - timedelta(seconds=50), "foto": None}
-    assert enruc.need_levels(last, T0, FILL) == {"historia": 0, "joc": 50}   # foto off by default
-    monkeypatch.setattr(enruc, "ACTIVE_NEEDS", enruc.NEEDS)
     assert enruc.need_levels(last, T0, FILL) == {"historia": 0, "joc": 50, "foto": 100}
+    monkeypatch.setattr(enruc, "ACTIVE_NEEDS", ("historia", "joc"))   # ENRUC_NEEDS=historia,joc
+    assert enruc.need_levels(last, T0, FILL) == {"historia": 0, "joc": 50}
+    monkeypatch.undo()
     assert enruc.need_levels({"historia": T0 - timedelta(seconds=900)}, T0, FILL)["historia"] == 100
 
 
@@ -177,9 +178,26 @@ def place(c, veg="Camp de Tarragona", fig="casteller", user="Laia Vilaseca"):
     return c.post("/assistant/enruc/place", json={"user": user, "vegueria": veg, "figura": fig}).json()
 
 
+def age_enruc(c, d, user="Laia Vilaseca", days=30):
+    """Create the kid's Enruc and pretend he was born `days` ago (so needs never fed are full)."""
+    c.get(f"/assistant/enruc/{user}")
+    uid = d.users.find_one({"name": user})["_id"]
+    d.enruc.update_one({"user_id": uid}, {"$set": {"created_at": datetime.now(timezone.utc) - timedelta(days=days)}})
+
+
+def test_new_kid_meets_a_content_enruc(api):
+    """Never-fed needs count from his birth: content at first, sad only if ignored since."""
+    c, d, _ = api
+    r = c.get("/assistant/enruc/Laia Vilaseca").json()
+    assert r["state"]["mood"] == "content" and "trobat a faltar" not in r["say"]
+    age_enruc(c, d)
+    r = c.get("/assistant/enruc/Laia Vilaseca").json()
+    assert r["state"]["mood"] == "trist" and "trobat a faltar" in r["say"]
+
+
 def test_hello_and_one_enruc_per_kid(api):
     c, d, _ = api
-    assert c.get("/assistant/enruc/Laia Vilaseca").json()["say"].startswith("Hola Laia!")   # sad: asks for a need
+    assert c.get("/assistant/enruc/Laia Vilaseca").json()["say"].startswith("Hola Laia! Sóc l'Enruc")   # new kid: content
     c.get("/assistant/enruc/laia vilaseca")
     c.get("/assistant/enruc/Other")
     assert d.enruc.count_documents({}) == 2                       # one per kid, never duplicated
@@ -219,6 +237,7 @@ def test_home_loop_story_question_answer(api):
 def test_needs_are_fed_by_story_answer_and_photo(api, monkeypatch):
     c, d, ids = api
     monkeypatch.setattr(enruc, "ACTIVE_NEEDS", enruc.NEEDS)   # foto on for this test
+    age_enruc(c, d)
     st = c.get("/assistant/enruc/Laia Vilaseca").json()["state"]
     assert {k: st[k] for k in ("needs", "mood", "worst_need")} == {
         "needs": {"historia": 100, "joc": 100, "foto": 100}, "mood": "trist", "worst_need": "historia"}
@@ -297,7 +316,8 @@ def test_story_and_answer_give_xp_to_the_story_figurine(api):
 
 
 def test_idle_endpoint(api):
-    c, _, _ = api
+    c, d, _ = api
+    age_enruc(c, d)
     r = c.post("/assistant/enruc/idle", json={"user": "Laia Vilaseca", "reason": "timer"}).json()
     assert r["state"]["mood"] == "trist" and r["anim"]
     assert c.post("/assistant/enruc/idle", json={"user": "Nobody"}).status_code == 404
@@ -311,6 +331,7 @@ def test_dev_tools_are_off_by_default_and_force_state(api, monkeypatch):
     assert dev(action="feed").status_code == 403
     monkeypatch.setattr(main, "ENRUC_DEV", True)
     assert dev(action="feed").json()["state"]["mood"] == "content"
+    monkeypatch.setitem(enruc.FILL_S, "foto", enruc.FILL_S["joc"])   # same pace, so all age alike
     st = dev(action="travel", seconds=int(enruc.FILL_S["joc"] * 0.6)).json()["state"]
     assert 55 <= min(st["needs"].values()) and max(st["needs"].values()) <= 65 and st["mood"] == "normal"
     st = dev(action="starve", need="foto").json()["state"]
@@ -342,13 +363,38 @@ def test_lines_file_is_loaded_and_bad_files_are_reported(tmp_path):
 
 
 def test_lines_are_kid_safe():
-    """No photos of the child, no guilt about his feelings, and no foto request while foto is off."""
+    """No photos of the child, no guilt about his feelings, and no foto request when foto is not a need."""
     lines = [l for v in enruc._L.values() for l in v]
     for l in lines:
         low = l.lower()
         for bad in ("foto teva", "foto de tu", "selfie", "fa cas", "sol.", "trist", "snif", "m'avorr", "bueno"):
             assert bad not in low, f"{bad!r} in {l!r}"
-    assert "foto" not in enruc.ACTIVE_NEEDS
     worst = {"historia": 100, "joc": 100}
     for k in range(30):
         assert "foto" not in enruc.idle_behaviour(worst, "timer", 0, key=str(k))["say"]
+
+
+# ---- photo button ------------------------------------------------------------------------- #
+def test_photo_feeds_him_and_stays_private(api, monkeypatch):
+    """Stored without coordinates, feeds `foto`, and only its own child sees it in the gallery."""
+    import base64
+    c, d, ids = api
+    monkeypatch.setattr(enruc, "ACTIVE_NEEDS", enruc.NEEDS)
+    camp = d.vegueries.find_one({"name": "Camp de Tarragona"})
+    d.comarques.insert_one({"name": "Alt Camp", "vegueria_id": camp["_id"], "geometry": {
+        "type": "Polygon", "coordinates": [[[1, 41], [2, 41], [2, 42], [1, 42], [1, 41]]]}})
+    jpg = base64.b64encode(b"\xff\xd8\xff\xe0" + b"x" * 50).decode()
+    send = lambda **kw: c.post("/assistant/enruc/photo", json={"user": "Laia Vilaseca", "data_base64": jpg, **kw})
+    r = send(lat=41.3, lon=1.2).json()
+    assert r["vegueria"] == "Camp de Tarragona" and "al Camp de Tarragona" in r["say"]
+    assert r["state"]["needs"]["foto"] < 5
+    img = d.images.find_one({})
+    assert "lat" not in img and "lon" not in img and img["private"] is True
+    gallery = lambda **p: len(c.get(f"/vegueries/{ids['camp']}/images", params=p).json())
+    other = str(d.users.insert_one({"name": "Altre nen"}).inserted_id)
+    assert gallery() == 0 and gallery(user_id=other) == 0 and gallery(user_id=str(img["user_id"])) == 1
+    for kw in ({}, {"lat": 48.8, "lon": 2.3}):          # no location / outside Catalonia: still fine
+        r = send(**kw)
+        assert r.status_code == 200 and r.json()["vegueria"] is None and "{" not in r.json()["say"]
+    assert len(c.get(f"/users/{img['user_id']}/images").json()) == 3
+    assert send(data_base64="bm90IGEganBlZw==").status_code == 422 and send(user="Ningú").status_code == 404

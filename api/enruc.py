@@ -64,12 +64,13 @@ MAX_SENTENCE = 240       # longer story sentences are not used as questions (too
 # change is visible in a demo; for real families this would be about a day (USERXP.md §13: a fast
 # pace is too much pressure for 6-8 years). Override per need: ENRUC_FILL_HISTORIA_S, ...
 NEEDS = ("historia", "joc", "foto")
-# Needs that count for his mood and are shown. "foto" is off until the app can take photos: an
-# unfeedable need would make him sad for ever and ask for something the kid can't do. Turn it on
-# with ENRUC_NEEDS=historia,joc,foto.
+# Needs that count for his mood and are shown (all by default). ENRUC_NEEDS=historia,joc turns the
+# photos off: an unfeedable need would make him sad for ever.
 ACTIVE_NEEDS = tuple(n for n in NEEDS
-                     if n in os.getenv("ENRUC_NEEDS", "historia,joc").replace(" ", "").split(","))
-FILL_S = {n: float(os.getenv(f"ENRUC_FILL_{n.upper()}_S", "600")) for n in NEEDS}
+                     if n in os.getenv("ENRUC_NEEDS", "historia,joc,foto").replace(" ", "").split(","))
+# foto takes a day: nobody at home can photograph a gegant every 10 minutes.
+FILL_DEFAULT_S = {"historia": 600, "joc": 600, "foto": 86400}
+FILL_S = {n: float(os.getenv(f"ENRUC_FILL_{n.upper()}_S", FILL_DEFAULT_S[n])) for n in NEEDS}
 
 # Figurines (vision slugs, VISION.md event contract) -> story culture type and how Enruc names them.
 FIGURES = {
@@ -121,6 +122,8 @@ STORY_NONE = _L["story.none"][0]
 QUESTION = _L["question"][0]
 QUIZ_ASK = {"lloc": _L["question.ask.lloc"][0], "any": _L["question.ask.any"][0]}
 HEARD_NO_QUESTION = _L["heard.no_question"][0]
+PHOTO_PLACE = _L["photo.place"]
+PHOTO_NO_PLACE = _L["photo.no_place"]
 CORRECT = _L["answer.correct"]
 WRONG = _L["answer.wrong"]
 DONT_KNOW_LINES = _L["answer.dont_know"]

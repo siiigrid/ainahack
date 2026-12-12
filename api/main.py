@@ -20,6 +20,7 @@ Run:  uvicorn main:app --reload      (from the api/ folder)
 Env:  MONGO_URI (default mongodb://localhost:27017), MONGO_DB (default ainahack),
       AINA_BASE_URL / AINA_API_KEY (or api/.env, git-ignored) for the assistant
 """
+import base64
 import hashlib
 import json
 import os
@@ -267,10 +268,13 @@ def vegueria_comarques(vegueria_id: str, include_geometry: bool = False):
 
 
 @app.get("/vegueries/{vegueria_id}/images", tags=["vegueries"])
-def vegueria_images(vegueria_id: str, include_data: bool = False, skip: int = 0, limit: int = Query(50, le=200)):
+def vegueria_images(vegueria_id: str, include_data: bool = False, skip: int = 0, limit: int = Query(50, le=200),
+                    user_id: Optional[str] = None):
+    """Photos of a vegueria. Family photos (private) are left out, except those of `user_id`."""
     must_exist("vegueries", vegueria_id)
     proj = None if include_data else {"data_base64": 0}
-    cur = db.images.find({"vegueria_id": oid(vegueria_id)}, proj).sort("created_at", -1).skip(skip).limit(limit)
+    visible: list[dict] = [{"private": {"$ne": True}}] + ([{"user_id": oid(user_id)}] if user_id else [])
+    cur = db.images.find({"vegueria_id": oid(vegueria_id), "$or": visible}, proj).sort("created_at", -1).skip(skip).limit(limit)
     return [ser(d) for d in cur]
 
 
@@ -847,7 +851,9 @@ def enruc_doc(user_oid: ObjectId) -> dict:
 def enruc_state(doc: dict) -> dict:
     """
     Enruc's needs and mood now. Last-fed times come from what the kid did: the last story heard
-    to the end (historia), the last answer (joc), the latest photo or conquesta (foto).
+    to the end (historia), the last answer (joc), the latest photo or conquesta (foto). A need
+    never fed counts from the day he was born (the doc's created_at), so a new kid meets a content
+    Enruc, not one who says he missed them (USERXP.md §3.2).
     """
     uid = doc["user_id"]
     # dev time travel can't move the kid's photos, so it stores a shifted `foto_at` and a cut:
@@ -863,9 +869,10 @@ def enruc_state(doc: dict) -> dict:
     photo += [utc(clock.get("foto_at"))]
     photo = [t for t in photo if t]
     heard = [utc(h["at"]) for h in doc.get("heard", [])]
-    last = {"historia": max(heard) if heard else None,
-            "joc": utc(doc.get("last_answer_at")),
-            "foto": max(photo) if photo else None}
+    born = utc(doc.get("created_at"))
+    last = {"historia": max(heard) if heard else born,
+            "joc": utc(doc.get("last_answer_at")) or born,
+            "foto": max(photo) if photo else born}
     st = enruc.state(enruc.need_levels(last, now()))
     st["evolution"] = enruc.evolution_state(evo_of(doc))
     return st
@@ -1050,6 +1057,46 @@ def enruc_answer(body: EnrucAnswerIn):
     return out
 
 
+MAX_PHOTO_B64 = 4_000_000   # ~3 MB; the phone sends ~0.2 MB (1280 px JPEG)
+
+
+class EnrucPhotoIn(BaseModel):
+    """A photo taken in the app. lat/lon only find the vegueria: they are never stored or logged."""
+    user: str
+    data_base64: str = Field(min_length=8, max_length=MAX_PHOTO_B64)   # JPEG, no data: prefix
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lon: Optional[float] = Field(None, ge=-180, le=180)
+
+
+@app.post("/assistant/enruc/photo", tags=["enruc"])
+def enruc_photo(body: EnrucPhotoIn):
+    """
+    The family took a photo: store it (feeds the `foto` need) and Enruc thanks them.
+    Privacy (USERXP.md §12): only the vegueria is kept, and private=True keeps the photo out of
+    other children's galleries. No location, or outside Catalonia: stored without a vegueria.
+    """
+    u = resolve_user(body.user)
+    if not u:
+        raise HTTPException(404, "user not found")
+    try:
+        raw = base64.b64decode(body.data_base64, validate=True)
+    except ValueError:
+        raw = b""
+    if not raw.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(422, "data_base64 must be a JPEG")
+    found = find_vegueria_by_point(body.lat, body.lon) if None not in (body.lat, body.lon) else None
+    veg = found["vegueria"] if found else None
+    doc = enruc_doc(u["_id"])
+    res = db.images.insert_one({"user_id": u["_id"], "vegueria_id": oid(veg["id"]) if veg else None,
+                                "data_base64": body.data_base64, "private": True, "created_at": now()})
+    line = enruc.pick_line(enruc.PHOTO_PLACE if veg else enruc.PHOTO_NO_PLACE, key=str(res.inserted_id))
+    say = enruc.fmt(line, veg["name"]) if veg else line
+    enruc_log({"call": "photo", "user": str(u["_id"]), "vegueria": veg["name"] if veg else None,
+               "bytes": len(raw)})
+    return {"kind": "photo", "say": say, "vegueria": veg["name"] if veg else None,
+            "voice": enruc.VOICE, "state": enruc_state(doc)}
+
+
 class EnrucIdleIn(BaseModel):
     """The phone's idle timer fired (reason=timer) or his mood just changed (reason=mood)."""
     user: str
@@ -1133,13 +1180,14 @@ def enruc_dev(body: EnrucDevIn):
 
 
 def enruc_last_fed(doc: dict) -> dict:
-    """Last-fed time per need, exactly as enruc_state computes it (None = never fed)."""
+    """Last-fed time per need, exactly as enruc_state computes it (never fed = his created_at)."""
     st = enruc_state(doc)
     t = now()
     heard = [utc(h["at"]) for h in doc.get("heard", [])]
-    out = {"historia": max(heard) if heard else None, "joc": utc(doc.get("last_answer_at"))}
-    lv = st["needs"].get("foto", 100)   # foto mixes photos + dev clock: from its level (off: never fed)
-    out["foto"] = None if lv >= 100 else t - timedelta(seconds=enruc.FILL_S["foto"] * lv / 100)
+    born = utc(doc.get("created_at"))
+    out = {"historia": max(heard) if heard else born, "joc": utc(doc.get("last_answer_at")) or born}
+    lv = st["needs"].get("foto", 100)   # foto mixes photos + dev clock: from its level (off: full)
+    out["foto"] = t - timedelta(seconds=enruc.FILL_S["foto"] * lv / 100)
     return out
 
 

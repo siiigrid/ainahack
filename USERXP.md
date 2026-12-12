@@ -108,9 +108,11 @@ stateDiagram-v2
     Telling --> Asking: heard to the end
     Telling --> Waiting: child stops it
     Asking --> Reacting: child taps an answer
+    Asking --> Dozing: ignored for 90 s
     Reacting --> Waiting
     Waiting --> Dozing: 3 remarks ignored
     Dozing --> Waiting: child taps him
+    Dozing --> Asking: child taps him, question still open
     Dozing --> Announcing: figurine placed
 ```
 
@@ -119,11 +121,13 @@ stateDiagram-v2
 | **Greeting** | The map is aligned | He says hello by name; if he is not content, he also says what he would like | Place a figurine | He finishes | ✅ |
 | **Waiting** | Nothing else is going on | He breathes in his corner. Every 40–70 s he does something on his own: hops, looks around, makes a remark or asks for what he needs most | Place a figurine, tap him (he hops) | The child acts, or ignores 3 remarks | ✅ |
 | **Announcing** | A figurine stays on a vegueria | *"Has posat el Gegant al Penedès!"* and a line leading into the story | Tap the bubble to stop him | He finishes; if he knows no story for the pair he says so and suggests another figurine | ✅ |
-| **Telling** | The announcement ends | Story title in the bubble and the narration. A story not heard before if there is one, else a retelling (*"Recordes…?"*) | Tap the bubble to stop it | The story ends. Stopped early, it doesn't count: no XP, no question | ✅ |
+| **Telling** | The announcement ends | Title and text in the bubble, and the narration. A story not heard before if there is one, else a retelling (*"Recordes…?"*) | Tap the bubble to stop it | The story ends. Stopped early, it doesn't count: no XP, no question | ✅ |
 | **Asking** | The story was heard to the end | One question and 3 answers, plus *"No me'n recordo"* | Tap an answer, even before he finishes speaking | An answer, or a new figurine (the question is dropped, no penalty) | ✅ |
 | **Reacting** | An answer is tapped | Right: *"Iii-haaa!"*. Wrong or don't know: encouragement. **Always** the right answer, highlighted | Listen | He finishes | ✅ |
 | **Evolving** | XP reaches a new phase, after a story (before the question) or after an answer (after the reaction) | Flash, new look, *"Estic creixent! Ara sóc un Ruc gegant!"* | Watch | He finishes, then the loop continues | ✅ |
-| **Dozing** | 3 remarks in a row ignored | 💤, silent | Tap him or place a figurine: he wakes at once | The child acts | ✅ |
+| **Dozing** | 3 remarks in a row ignored, or a question ignored for 90 s (it stays open) | 💤, silent | Tap him, answer, or place a figurine: he wakes at once | The child acts | ✅ |
+| **Receiving a photo** | The family taps 📷 and uploads a photo they already have | He looks at it, hops and thanks them | Wait, or place a figurine | He finishes | ✅ |
+| **Listening / thinking** | The child talks to him (§8, later) | Visible sign that he is listening, then preparing a reply | Talk | He answers | 🔜 names reserved in the app |
 | **Hinting a trip** | After the reaction, if the cell is not conquered | *"Vine a veure'm a Solsona!"* (§2, §7) | Pick another figurine, or plan the trip | He finishes | 🔜 |
 | **Celebrating** | A cell is conquered; bigger if the vegueria is complete | Party, then accessory + easter egg + badge (§4, §5) | Watch | He finishes | 🔜 |
 
@@ -133,7 +137,8 @@ Rules that hold in every state:
   telling, asking, reacting or evolving.
 - **He never nags.** After 3 ignored remarks he goes quiet. Dozing is not a punishment, and he
   can doze in any mood.
-- **Nothing blocks.** Without sound the text is still on screen, and every question has a way out.
+- **Nothing blocks.** Without sound the text is still on screen (stories stay long enough to be
+  read), every question has a way out, and an answer lost by the network can be tapped again.
 
 #### 3.2 Mood: what he needs
 
@@ -144,7 +149,7 @@ satisfied each one is, and a neglected need pulses.
 |---|---|---|---|
 | 📖 **Història** | Hearing a story to the end | *"Tinc moltes ganes d'explicar-te una història!"* | ✅ |
 | 🎲 **Joc** | Answering his question, right or wrong | *"Juguem?"* | ✅ |
-| 📷 **Foto** | A photo or a conquest | *"…fes-ne una foto i me l'ensenyes!"* | 🔜 hidden until the app takes photos |
+| 📷 **Foto** | A photo or a conquest | *"…fes-ne una foto i me l'ensenyes!"* | ✅ |
 
 | Mood | When (most neglected need) | How he looks | How he behaves |
 |---|---|---|---|
@@ -152,8 +157,11 @@ satisfied each one is, and a neglected need pulses.
 | 🙂 **Normal** | 50–79 % | Calm | Looks around, sometimes asks for what he needs |
 | 😢 **Trist** | 80 % or more | Grey, slumped, a tear | Sighs and yawns, says he missed the child, asks for what he needs |
 
-- When his mood changes he says so. One full round (story + answer) always brings him back to *content*.
-- A need takes **10 minutes** to fill in the demo and should take **about a day** at home.
+- When his mood changes he says so, once he is free. One round (story + answer) brings him back to
+  *content*, unless he has been waiting for a photo for long.
+- A new child always meets a *content* Enruc: needs start counting when he is born.
+- 📖 and 🎲 take **10 minutes** to fill in the demo and should take **about a day** at home.
+  📷 takes a day already; at home it should take longer, since trips are weeks apart.
 - **Tone:** he misses the child but never blames them. Neglect never costs XP or stories.
 
 #### 3.3 Form: how he grows

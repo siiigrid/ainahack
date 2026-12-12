@@ -231,7 +231,8 @@ per need with a bar showing how full he is.
 - Needs, 0 (just fed) → 100: 📖 `historia` (being listened to: fed by a story heard to the end),
   🎲 `joc` (playing: fed by an answer), 📷 `foto` (fed by the kid's latest photo or conquesta).
   Each grows linearly with the time since it was last fed: 10 minutes to 100 for the hackathon
-  demo (`ENRUC_FILL_<NEED>_S`); for real families it would be about a day.
+  demo, one day for `foto` (`ENRUC_FILL_<NEED>_S`); for real families all would be a day or more.
+  A need never fed counts from his `created_at`, so a new kid meets a content Enruc.
 - Mood follows the worst need: content (< 50), normal, trist (≥ 80: grey, slumped, a tear, and
   his hello asks for that need). Levels are computed from timestamps already in Mongo when read,
   so nothing runs in the background. Every Enruc reply carries `state`; the page also polls.
@@ -247,6 +248,10 @@ per need with a bar showing how full he is.
   worst need (`POST /assistant/enruc/idle`, lines in `api/enruc.py`, never facts). He reacts when
   his mood changes, and after 3 unanswered remarks he dozes (💤) until the kid acts. Tapping him
   makes him hop.
+- States (`USERXP.md` §3.1–3.3): the page keeps one explicit activity, `enrucAct`, changed only by
+  `enrucTo()` (waiting, greeting, announcing, telling, asking, reacting, evolving, dozing;
+  `listening` / `thinking` reserved for voice). Remarks and mood reactions run only while
+  `waiting`. Without story audio the text stays on screen long enough to read, then he asks.
 - Developer mode: `&dev=1` on the phone page shows a 🛠 panel: time travel (+10 min / +1 h /
   +1 day), feed or starve each need, ± XP per figurine (evolves like the real thing), reset his
   Enruc, trigger a behaviour or a mood reaction, idle every 8 s. It writes the database on
@@ -259,7 +264,15 @@ per need with a bar showing how full he is.
   `--warm all` to pre-record the audio). The first short versions only cut words from the
   reviewed stories; the long originals stay in `histories_revisades.json`.
 - Enruc's lines: `api/enruc_lines.txt`, then restart the data API. No guilt, no photos of the child.
-- The 📷 need is off until the app can take photos (`ENRUC_NEEDS=historia,joc,foto` turns it on).
+- The 📷 need is on by default; `ENRUC_NEEDS=historia,joc` turns it off.
+
+**Photo button.** Tap 📷 → pick a photo already on the phone → it is shrunk there to 1280 px (which
+drops its EXIF, GPS included) → `POST /assistant/enruc/photo`. It feeds the `foto` need. The page
+sends no location: where the phone is now says nothing about where the photo was taken.
+Family photos are `private`:
+`GET /vegueries/{id}/images` returns them only for their own `user_id`. This hides them from the
+app, it is not access control: the API has no login. Nothing checks what is in the photo, it gives
+no XP, and it is not a conquest yet (§4 needs the figurine).
 
 Next slices (`USERXP.md`), each on its own: accessories (§5); regression with a conquest floor
 (§3); conquest per cell with `figura` and celebration (§4); trip hints from the curated sites (§7).

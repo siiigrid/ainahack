@@ -50,6 +50,13 @@ Quin any era?
 [heard.no_question]   # one line
 I així va ser! T'ha agradat?
 
+# A photo arrived (the app can't see what is in it, so don't name things)
+[photo.place]
+Iii-haaa! Quina foto més xula! L'heu feta {a_veg}!
+Ohhh, m'encanta! Una foto feta {a_veg}! Gràcies per ensenyar-me-la!
+[photo.no_place]   # we don't know where it was taken
+Iii-haaa! Quina foto més xula! Gràcies per ensenyar-me-la!
+
 [answer.correct]
 Iii-haaa! Molt bé! Era {ans}!
 Iii-haaa! Ho has encertat: {ans}! Quina memòria!
